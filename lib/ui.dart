@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'web.dart';
+import 'web_windows.dart';
 
 /// Colores de Cinammon (rosa, morado y cian sobre fondo oscuro).
 class C {
@@ -142,7 +145,7 @@ class _LoaderState<T> extends State<Loader<T>> {
 Future<void> openUrl(BuildContext context, String url, {String? title, bool external = false}) async {
   final u = Uri.tryParse(url);
   if (!external && u != null && webInside && isCinammon(u)) {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => WebPage(url: url, title: title)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => Platform.isWindows ? WinWebPage(url: url, title: title) : WebPage(url: url, title: title)));
     return;
   }
   final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);

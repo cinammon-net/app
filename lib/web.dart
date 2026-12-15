@@ -8,8 +8,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'api.dart';
 import 'ui.dart';
 
-/// En móvil y Mac las webs de Cinammon se abren dentro de la app. En Windows, en el navegador.
-bool get webInside => Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+/// Las webs de Cinammon se abren dentro de la app: en móvil y Mac con webview_flutter, en Windows con WebView2
+/// (web_windows.dart, desde la 1.0.7). En Linux, en el navegador.
+bool get webInside => Platform.isAndroid || Platform.isIOS || Platform.isMacOS || Platform.isWindows;
 
 bool isCinammon(Uri u) => u.host == 'cinammon.net' || u.host.endsWith('.cinammon.net');
 
