@@ -70,6 +70,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/logo-a.png
+    - assets/logo-b.png
     - assets/icon/app-icon.png
     - assets/cineta.png
     - assets/cinabrio.png

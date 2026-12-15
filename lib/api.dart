@@ -12,7 +12,9 @@ class Api {
 
   static const base = 'https://panel.cinammon.net/api/app/v1';
   // En Mac sin firma de Apple el llavero «data protection» no está disponible: se usa el clásico
-  static const _store = FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false));
+  static const _store = FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
   String? _token;
 
   /// Se puede cambiar en las pruebas (capturas con datos de ejemplo).
@@ -21,9 +23,19 @@ class Api {
 
   bool get loggedIn => _token != null;
 
+  // En Linux el llavero (libsecret) cierra la app de golpe si no hay servicio de llavero, sin poder
+  // capturar el error: allí la sesión va en las preferencias de la app (carpeta del usuario).
+  static bool get _sinLlavero => Platform.isLinux;
+
   Future<void> load() async {
     if (testing) {
       _token = 'prueba';
+      return;
+    }
+    if (_sinLlavero) {
+      _token = (await SharedPreferences.getInstance()).getString(
+        'token_respaldo',
+      );
       return;
     }
     try {
@@ -32,23 +44,36 @@ class Api {
       _token = null;
     }
     // Si el llavero falló al guardar, la sesión quedó en las preferencias
-    _token ??= (await SharedPreferences.getInstance()).getString('token_respaldo');
+    _token ??= (await SharedPreferences.getInstance()).getString(
+      'token_respaldo',
+    );
   }
 
   Future<void> _save(String token) async {
     _token = token;
+    if (_sinLlavero) {
+      await (await SharedPreferences.getInstance()).setString(
+        'token_respaldo',
+        token,
+      );
+      return;
+    }
     try {
       await _store.write(key: 'token', value: token);
     } catch (_) {
-      await (await SharedPreferences.getInstance()).setString('token_respaldo', token);
+      await (await SharedPreferences.getInstance()).setString(
+        'token_respaldo',
+        token,
+      );
     }
   }
 
   Future<void> _forget() async {
     _token = null;
-    try {
-      await _store.delete(key: 'token');
-    } catch (_) {}
+    if (!_sinLlavero)
+      try {
+        await _store.delete(key: 'token');
+      } catch (_) {}
     await (await SharedPreferences.getInstance()).remove('token_respaldo');
   }
 
@@ -60,18 +85,25 @@ class Api {
   }
 
   Map<String, String> get _headers => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        if (_token != null) 'Authorization': 'Bearer $_token',
-        // Para los roles «Android» e «iPhone» de Discord
-        'X-Cinammon-Platform': Platform.isAndroid ? 'android' : (Platform.isIOS ? 'ios' : Platform.operatingSystem),
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    if (_token != null) 'Authorization': 'Bearer $_token',
+    // Para los roles «Android» e «iPhone» de Discord
+    'X-Cinammon-Platform': Platform.isAndroid
+        ? 'android'
+        : (Platform.isIOS ? 'ios' : Platform.operatingSystem),
+  };
 
-  String get _device => '${Platform.operatingSystem} ${Platform.operatingSystemVersion}'.trim();
+  String get _device =>
+      '${Platform.operatingSystem} ${Platform.operatingSystemVersion}'.trim();
 
   /// Primer paso: devuelve null si ya entró, o el "challenge" si pide 2FA.
   Future<String?> login(String email, String password) async {
-    final j = await post('/login', {'email': email, 'password': password, 'device': _device});
+    final j = await post('/login', {
+      'email': email,
+      'password': password,
+      'device': _device,
+    });
     if (j['two_factor'] == true) return j['challenge'] as String;
     await _save(j['token'] as String);
     return null;
@@ -83,7 +115,8 @@ class Api {
   }
 
   /// Entrar con el navegador (cuentas de Discord): la web confirma el código y la app recoge el token.
-  Future<Map<String, dynamic>> deviceStart() => post('/login/device', {'device': _device});
+  Future<Map<String, dynamic>> deviceStart() =>
+      post('/login/device', {'device': _device});
 
   /// true cuando ya ha entrado; false si sigue esperando.
   Future<bool> devicePoll(String deviceCode) async {
@@ -96,24 +129,48 @@ class Api {
   }
 
   Future<Map<String, dynamic>> get(String path) async {
-    final r = await client.get(Uri.parse('$base$path'), headers: _headers).timeout(const Duration(seconds: 20));
+    final r = await client
+        .get(Uri.parse('$base$path'), headers: _headers)
+        .timeout(const Duration(seconds: 20));
     return _decode(r);
   }
 
-  Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body) async {
-    final r = await client.post(Uri.parse('$base$path'), headers: _headers, body: jsonEncode(body)).timeout(const Duration(seconds: 40));
+  Future<Map<String, dynamic>> post(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final r = await client
+        .post(
+          Uri.parse('$base$path'),
+          headers: _headers,
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 40));
     return _decode(r);
   }
 
   /// Respuesta de ticket con imágenes (multipart).
-  Future<Map<String, dynamic>> reply(int ticket, String text, List<File> images) async {
-    final req = http.MultipartRequest('POST', Uri.parse('$base/tickets/$ticket/messages'))
-      ..headers.addAll({'Accept': 'application/json', if (_token != null) 'Authorization': 'Bearer $_token'})
-      ..fields['message'] = text;
+  Future<Map<String, dynamic>> reply(
+    int ticket,
+    String text,
+    List<File> images,
+  ) async {
+    final req =
+        http.MultipartRequest(
+            'POST',
+            Uri.parse('$base/tickets/$ticket/messages'),
+          )
+          ..headers.addAll({
+            'Accept': 'application/json',
+            if (_token != null) 'Authorization': 'Bearer $_token',
+          })
+          ..fields['message'] = text;
     for (final f in images) {
       req.files.add(await http.MultipartFile.fromPath('images[]', f.path));
     }
-    final r = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 60)));
+    final r = await http.Response.fromStream(
+      await req.send().timeout(const Duration(seconds: 60)),
+    );
     return _decode(r);
   }
 
@@ -134,7 +191,12 @@ class Api {
         final v = errors.values.first;
         first = v is List && v.isNotEmpty ? '${v.first}' : '$v';
       }
-      throw ApiError(first ?? (j['message'] as String?) ?? 'Algo ha fallado (${r.statusCode}). Prueba otra vez.', r.statusCode);
+      throw ApiError(
+        first ??
+            (j['message'] as String?) ??
+            'Algo ha fallado (${r.statusCode}). Prueba otra vez.',
+        r.statusCode,
+      );
     }
     return j;
   }

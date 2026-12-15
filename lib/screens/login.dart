@@ -146,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: AutofillGroup(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Image.asset('assets/logo.png', height: 84),
+                    const SeasonLogo(height: 84),
                     const SizedBox(height: 26),
                     Text(challenge == null ? 'Entra en tu cuenta' : 'Verificación en dos pasos',
                         textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),

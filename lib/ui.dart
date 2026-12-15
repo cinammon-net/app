@@ -211,3 +211,17 @@ class Cinabrio extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Image.asset('assets/cinabrio.png', width: size, height: size, filterQuality: FilterQuality.medium);
 }
+
+/// Logo «cinammon.app» pintado con los colores de la temporada: las letras con el color principal
+/// y «.app» con el segundo, como hace season.js en las webs (2026-12-15).
+class SeasonLogo extends StatelessWidget {
+  const SeasonLogo({super.key, this.height = 84});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget capa(String asset, Color color) =>
+        Image.asset(asset, height: height, color: color, colorBlendMode: BlendMode.modulate);
+    return Stack(children: [capa('assets/logo-a.png', C.pink), capa('assets/logo-b.png', C.purple)]);
+  }
+}
