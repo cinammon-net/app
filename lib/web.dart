@@ -139,13 +139,11 @@ class WebsScreen extends StatelessWidget {
               _Tile(name: 'Panel de servidores', icon: LucideIcons.server, url: 'https://panel.cinammon.net'),
               for (final g in groups) ...[
                 SectionTitle('${g['title']}'),
-                GridView.count(
-                  crossAxisCount: MediaQuery.sizeOf(context).width > 700 ? 4 : 2,
+                GridView(
+                  // Botones de la misma altura en el móvil y en el ordenador
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisExtent: 52, mainAxisSpacing: 8, crossAxisSpacing: 8),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 2.9,
                   children: [
                     for (final w in (g['webs'] as List).cast<Map<String, dynamic>>()) _Tile(name: '${w['name']}', icon: icon('${w['icon']}'), url: '${w['url']}', grid: true),
                   ],
