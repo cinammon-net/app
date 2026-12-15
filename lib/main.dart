@@ -16,9 +16,19 @@ import 'ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Api.i.load();
-  await Avisos.i.init();
-  await Season.i.loadCached();
+  // Nada de esto puede dejar la ventana sin dibujar: como mucho unos segundos cada cosa
+  Future<void> step(String name, Future<void> Function() f) async {
+    try {
+      await f().timeout(const Duration(seconds: 4));
+    } catch (e) {
+      debugPrint('Arranque: $name no respondió ($e)');
+    }
+  }
+
+  await step('sesión', Api.i.load);
+  await step('avisos', Avisos.i.init);
+  await step('temporada', Season.i.loadCached);
+  debugPrint('Arranque: dibujando la app');
   runApp(const CinammonApp());
 }
 
