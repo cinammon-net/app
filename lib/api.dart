@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Conexión con Cinammon (panel.cinammon.net/api/app/v1).
 class Api {
@@ -10,7 +11,8 @@ class Api {
   static final Api i = Api._();
 
   static const base = 'https://panel.cinammon.net/api/app/v1';
-  static const _store = FlutterSecureStorage();
+  // En Mac sin firma de Apple el llavero «data protection» no está disponible: se usa el clásico
+  static const _store = FlutterSecureStorage(mOptions: MacOsOptions(usesDataProtectionKeychain: false));
   String? _token;
 
   /// Se puede cambiar en las pruebas (capturas con datos de ejemplo).
@@ -19,25 +21,50 @@ class Api {
 
   bool get loggedIn => _token != null;
 
-  Future<void> load() async => _token = testing ? 'prueba' : await _store.read(key: 'token');
+  Future<void> load() async {
+    if (testing) {
+      _token = 'prueba';
+      return;
+    }
+    try {
+      _token = await _store.read(key: 'token');
+    } catch (_) {
+      _token = null;
+    }
+    // Si el llavero falló al guardar, la sesión quedó en las preferencias
+    _token ??= (await SharedPreferences.getInstance()).getString('token_respaldo');
+  }
 
   Future<void> _save(String token) async {
     _token = token;
-    await _store.write(key: 'token', value: token);
+    try {
+      await _store.write(key: 'token', value: token);
+    } catch (_) {
+      await (await SharedPreferences.getInstance()).setString('token_respaldo', token);
+    }
+  }
+
+  Future<void> _forget() async {
+    _token = null;
+    try {
+      await _store.delete(key: 'token');
+    } catch (_) {}
+    await (await SharedPreferences.getInstance()).remove('token_respaldo');
   }
 
   Future<void> logout() async {
     try {
       await post('/logout', {});
     } catch (_) {}
-    _token = null;
-    await _store.delete(key: 'token');
+    await _forget();
   }
 
   Map<String, String> get _headers => {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
         if (_token != null) 'Authorization': 'Bearer $_token',
+        // Para los roles «Android» e «iPhone» de Discord
+        'X-Cinammon-Platform': Platform.isAndroid ? 'android' : (Platform.isIOS ? 'ios' : Platform.operatingSystem),
       };
 
   String get _device => '${Platform.operatingSystem} ${Platform.operatingSystemVersion}'.trim();
@@ -97,8 +124,7 @@ class Api {
       if (d is Map<String, dynamic>) j = d;
     } catch (_) {}
     if (r.statusCode == 401) {
-      _token = null;
-      _store.delete(key: 'token');
+      _forget();
       throw ApiError('Tu sesión ha terminado. Vuelve a entrar.', 401);
     }
     if (r.statusCode >= 400) {

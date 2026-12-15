@@ -1,0 +1,33 @@
+name: Mac
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Versión
+        run: |
+          echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')" >> $GITHUB_ENV
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Disco de instalación (.dmg)
+        run: |
+          mkdir -p dmg build/instalador
+          cp -R build/macos/Build/Products/Release/Cinammon.app dmg/
+          ln -s /Applications dmg/Aplicaciones
+          lipo -info dmg/Cinammon.app/Contents/MacOS/Cinammon
+          hdiutil create -volname "Cinammon" -srcfolder dmg -ov -format UDZO "build/instalador/Cinammon_${APP_VERSION}_universal.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cinammon-Mac
+          path: build/instalador/*
