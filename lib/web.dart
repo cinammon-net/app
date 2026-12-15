@@ -33,9 +33,10 @@ class _WebPageState extends State<WebPage> {
   void initState() {
     super.initState();
     title = widget.title ?? Uri.parse(widget.url).host;
-    web = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(C.bg)
+    web = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted);
+    // En Mac el visor no admite color de fondo y lanza un error: la pantalla se quedaba en gris (1.0.6)
+    if (!Platform.isMacOS) web.setBackgroundColor(C.bg);
+    web
       ..setNavigationDelegate(NavigationDelegate(
         onProgress: (p) => mounted ? setState(() => progress = p) : null,
         onPageFinished: (_) async {
