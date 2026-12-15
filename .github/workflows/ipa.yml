@@ -33,3 +33,35 @@ jobs:
         with:
           name: Cinammon-iPhone-ipa
           path: build/instalador/*
+
+  simulador:
+    # Abre la app en el Simulador de iPhone (el emulador de Apple) y hace capturas
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug
+      - name: Abrir la app en un iPhone simulado
+        continue-on-error: true
+        run: |
+          mkdir -p capturas
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d,reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][0])")
+          NOMBRE=$(xcrun simctl list devices available | grep "$UDID" | sed 's/ (.*//; s/^ *//')
+          echo "Simulador: $NOMBRE" | tee capturas/iphone.txt
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance dark || true
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$UDID" net.cinammon.app
+          sleep 40
+          xcrun simctl io "$UDID" screenshot capturas/iphone.png
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Captura-iPhone
+          path: capturas/*
