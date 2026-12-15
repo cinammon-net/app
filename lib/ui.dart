@@ -222,6 +222,6 @@ class SeasonLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget capa(String asset, Color color) =>
         Image.asset(asset, height: height, color: color, colorBlendMode: BlendMode.modulate);
-    return Stack(children: [capa('assets/logo-a.png', C.pink), capa('assets/logo-b.png', C.purple)]);
+    return Stack(alignment: Alignment.center, children: [capa('assets/logo-a.png', C.pink), capa('assets/logo-b.png', C.purple)]);
   }
 }
