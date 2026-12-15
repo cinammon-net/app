@@ -4,10 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Mac de GitHub (si no hay Mac con chip Apple libres: macos-15-intel)'
+        default: macos-latest
 
 jobs:
   macos:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
