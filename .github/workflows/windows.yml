@@ -17,7 +17,8 @@ jobs:
           cache: true
       - name: Versión
         shell: bash
-        run: echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')" >> $GITHUB_ENV
+        run: |
+          echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')" >> $GITHUB_ENV
       - run: flutter pub get
       - run: flutter build windows --release
       - name: Instalador
