@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api.dart';
 import '../avisos.dart';
 import '../ui.dart';
+import '../update.dart';
 import '../web.dart';
 
 /// Inicio: saludo, cinetas, lo que vence, avisos y novedades.
@@ -12,12 +13,13 @@ class InicioScreen extends StatelessWidget {
   final void Function(int tab) go;
 
   Future<Map<String, dynamic>> _load() async {
+    final up = checkUpdate();
     final me = await Api.i.get('/me');
     List<Map<String, dynamic>> avisos = [];
     try {
       avisos = await Avisos.i.list();
     } catch (_) {}
-    return {...me, 'avisos': avisos};
+    return {...me, 'avisos': avisos, 'update': await up};
   }
 
   @override
@@ -32,7 +34,26 @@ class InicioScreen extends StatelessWidget {
               final avisos = (d['avisos'] as List).cast<Map<String, dynamic>>();
               final cl = d['changelog'] as Map<String, dynamic>?;
               final eco = d['eco'] as Map<String, dynamic>?;
+              final up = d['update'] as Map<String, String>?;
               return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+                if (up != null) ...[
+                  Box(
+                    color: C.tint,
+                    child: Row(children: [
+                      Icon(LucideIcons.download, color: C.pink, size: 26),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Versión ${up['version']} disponible', style: const TextStyle(fontWeight: FontWeight.w800)),
+                          const Text('Tienes la $appVersion. Descarga la nueva y reemplaza esta.', style: TextStyle(color: C.muted, fontSize: 13)),
+                        ]),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(onPressed: () => openUrl(context, up['url']!, external: true), child: const Text('Actualizar')),
+                    ]),
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 Row(children: [
                   Avatar(url: user['avatar'] as String?, name: '${user['name']}', size: 48),
                   const SizedBox(width: 12),
