@@ -1,0 +1,447 @@
+{
+ "publicidad": {
+  "networks": [
+   {
+    "key": "whatsapp",
+    "name": "WhatsApp",
+    "color": "#25d366",
+    "unit": "miembros",
+    "what": "grupo o comunidad",
+    "chat": true,
+    "link_hint": "https://chat.whatsapp.com/…",
+    "proof_members": "la pantalla de información del grupo, donde sale «X participantes»",
+    "proof_ad": "el mensaje del anuncio ya enviado en el grupo",
+    "min": 5
+   },
+   {
+    "key": "telegram",
+    "name": "Telegram",
+    "color": "#229ed9",
+    "unit": "miembros",
+    "what": "grupo o canal",
+    "chat": true,
+    "link_hint": "https://t.me/…",
+    "proof_members": "la información del grupo",
+    "proof_ad": "el mensaje del anuncio",
+    "min": 5
+   },
+   {
+    "key": "tiktok",
+    "name": "TikTok",
+    "color": "#ff0050",
+    "unit": "seguidores",
+    "what": "perfil",
+    "chat": false,
+    "link_hint": "https://www.tiktok.com/@…",
+    "proof_members": "tu perfil con los seguidores",
+    "proof_ad": "el vídeo publicado",
+    "min": 50
+   },
+   {
+    "key": "twitch",
+    "name": "Twitch",
+    "color": "#9146ff",
+    "unit": "seguidores",
+    "what": "canal",
+    "chat": false,
+    "link_hint": "https://twitch.tv/…",
+    "proof_members": "tu canal con los seguidores",
+    "proof_ad": "el anuncio en el chat",
+    "min": 25
+   }
+  ],
+  "tiers": [
+   {
+    "id": 1,
+    "min_members": 5,
+    "ram": "512 MB",
+    "cpu_pct": 50,
+    "disk_gb": 2
+   },
+   {
+    "id": 2,
+    "min_members": 100,
+    "ram": "2 GB",
+    "cpu_pct": 100,
+    "disk_gb": 10
+   },
+   {
+    "id": 3,
+    "min_members": 500,
+    "ram": "4 GB",
+    "cpu_pct": 150,
+    "disk_gb": 20
+   }
+  ],
+  "every": 7,
+  "grace": 2,
+  "count": 14,
+  "promoters": [
+   {
+    "name": "Mods y Mapas",
+    "network": "whatsapp",
+    "members": 320
+   },
+   {
+    "name": "Survival Latino",
+    "network": "telegram",
+    "members": 180
+   },
+   {
+    "name": "Pixel Club",
+    "network": "tiktok",
+    "members": 2400
+   }
+  ],
+  "mine": [
+   {
+    "id": 4,
+    "name": "Amigos del Bloque",
+    "network": "whatsapp",
+    "status": "active",
+    "label": "Activa"
+   }
+  ],
+  "per_user": 3,
+  "eggs": [
+   {
+    "id": 1,
+    "name": "Paper",
+    "category": "minecraft"
+   }
+  ]
+ },
+ "anuncio": {
+  "c": {
+   "id": 4,
+   "name": "Amigos del Bloque",
+   "network": "whatsapp",
+   "network_name": "WhatsApp",
+   "color": "#25d366",
+   "unit": "miembros",
+   "status": "active",
+   "label": "Activa",
+   "members_reported": 240,
+   "members_verified": 236,
+   "link": "https://cinammon.net/promo/amigos-del-bloque",
+   "public": "https://publicidad.cinammon.net/whatsapp/amigos-del-bloque",
+   "clicks": 57,
+   "signups": 9,
+   "last_ad_at": "2026-12-12T12:00:00",
+   "next_ad_due": "2026-12-19T12:00:00",
+   "staff_note": null,
+   "server": {
+    "id": 7,
+    "name": "Survival con amigos"
+   },
+   "server_name": "Survival",
+   "proof_ad": "el mensaje del anuncio ya enviado en el grupo",
+   "proof_members": "la pantalla de información del grupo",
+   "members_blocked": "Ya comprobados."
+  },
+  "tier": {
+   "id": 2,
+   "ram": "2 GB",
+   "cpu_pct": 100,
+   "disk_gb": 10,
+   "label": "100 miembros"
+  },
+  "tiers": [
+   {
+    "id": 1,
+    "ram": "512 MB",
+    "label": "5 miembros",
+    "can": true,
+    "current": false
+   },
+   {
+    "id": 2,
+    "ram": "2 GB",
+    "label": "100 miembros",
+    "can": true,
+    "current": true
+   },
+   {
+    "id": 3,
+    "ram": "4 GB",
+    "label": "500 miembros",
+    "can": false,
+    "current": false
+   }
+  ],
+  "texts": [
+   {
+    "label": "Mensaje para el grupo",
+    "text": "*¿Quieres tu propio servidor?*\n\nEn *Cinammon* puedes tener Minecraft, bots y webs.\n\nEntra aquí: https://cinammon.net/promo/amigos-del-bloque",
+    "hint": "Mándalo como pie de foto de la imagen."
+   }
+  ],
+  "proofs": [
+   {
+    "kind": "ad",
+    "status": "approved",
+    "note": null,
+    "members": null,
+    "at": "2026-12-12T12:00:00"
+   },
+   {
+    "kind": "members",
+    "status": "approved",
+    "note": null,
+    "members": 236,
+    "at": "2026-11-25T12:00:00"
+   }
+  ],
+  "every": 7,
+  "grace": 2
+ },
+ "patrocinio": {
+  "tiers": [
+   {
+    "id": 1,
+    "name": "Inicio",
+    "min_audience": 0,
+    "spec": "2 GB RAM · 100 % CPU · 15 GB",
+    "players": 10
+   },
+   {
+    "id": 2,
+    "name": "Creador",
+    "min_audience": 300,
+    "spec": "4 GB RAM · 150 % CPU · 25 GB",
+    "players": 20
+   },
+   {
+    "id": 3,
+    "name": "Estrella",
+    "min_audience": 1500,
+    "spec": "6 GB RAM · 200 % CPU · 35 GB",
+    "players": 35
+   }
+  ],
+  "networks": [
+   {
+    "key": "whatsapp",
+    "name": "WhatsApp",
+    "color": "#25d366",
+    "unit": "miembros",
+    "what": "grupo o comunidad",
+    "chat": true,
+    "link_hint": "https://chat.whatsapp.com/…",
+    "proof_members": "la pantalla de información del grupo, donde sale «X participantes»",
+    "proof_ad": "el mensaje del anuncio ya enviado en el grupo",
+    "min": 5
+   },
+   {
+    "key": "telegram",
+    "name": "Telegram",
+    "color": "#229ed9",
+    "unit": "miembros",
+    "what": "grupo o canal",
+    "chat": true,
+    "link_hint": "https://t.me/…",
+    "proof_members": "la información del grupo",
+    "proof_ad": "el mensaje del anuncio",
+    "min": 5
+   },
+   {
+    "key": "tiktok",
+    "name": "TikTok",
+    "color": "#ff0050",
+    "unit": "seguidores",
+    "what": "perfil",
+    "chat": false,
+    "link_hint": "https://www.tiktok.com/@…",
+    "proof_members": "tu perfil con los seguidores",
+    "proof_ad": "el vídeo publicado",
+    "min": 50
+   },
+   {
+    "key": "twitch",
+    "name": "Twitch",
+    "color": "#9146ff",
+    "unit": "seguidores",
+    "what": "canal",
+    "chat": false,
+    "link_hint": "https://twitch.tv/…",
+    "proof_members": "tu canal con los seguidores",
+    "proof_ad": "el anuncio en el chat",
+    "min": 25
+   }
+  ],
+  "duties": [
+   {
+    "key": "discord",
+    "name": "Anuncio en tu Discord",
+    "how": "Publica el anuncio de Cinammon en tu Discord con tu enlace.",
+    "proof": "el anuncio publicado"
+   },
+   {
+    "key": "stream",
+    "name": "Mención en tus directos",
+    "how": "Pon el comando !cinammon en tu chat y menciona Cinammon en cada directo.",
+    "proof": "un directo donde se ve Cinammon"
+   }
+  ],
+  "kinds": {
+   "serie": "Serie o SMP",
+   "streamer": "Streamer o creador"
+  },
+  "welcome_coins": 25,
+  "sponsors": [
+   {
+    "name": "Isla Bloques SMP",
+    "kind": "Serie o SMP",
+    "audience": 800,
+    "url": "x"
+   }
+  ],
+  "mine": [
+   {
+    "id": 3,
+    "name": "Isla Bloques SMP",
+    "status": "active",
+    "label": "Activo"
+   }
+  ],
+  "can_apply": true,
+  "eggs": [
+   {
+    "id": 1,
+    "name": "Paper",
+    "category": "minecraft"
+   }
+  ]
+ },
+ "patrocinado": {
+  "sp": {
+   "id": 3,
+   "name": "Isla Bloques SMP",
+   "kind": "Serie o SMP",
+   "status": "active",
+   "label": "Activo",
+   "spec": "4 GB RAM · 150 % CPU · 25 GB",
+   "tier": "Creador",
+   "link": "https://patrocinio.cinammon.net/isla-bloques",
+   "link_works": true,
+   "clicks": 41,
+   "signups": 6,
+   "audience": 800,
+   "starts_at": "2026-12-01",
+   "ends_at": "2027-03-01",
+   "days_left": 76,
+   "reject_reason": null,
+   "server": {
+    "id": 7,
+    "name": "Isla Bloques"
+   },
+   "server_name": "Isla Bloques",
+   "egg": "Paper"
+  },
+  "duties": [
+   {
+    "key": "discord",
+    "name": "Anuncio en tu Discord",
+    "how": "…",
+    "proof": "el anuncio de Cinammon publicado en tu Discord, con tu enlace",
+    "due": "2026-12-18T12:00:00"
+   },
+   {
+    "key": "stream",
+    "name": "Mención en tus directos",
+    "how": "…",
+    "proof": "un directo donde se ve Cinammon",
+    "due": "2026-12-20T12:00:00"
+   }
+  ],
+  "texts": [
+   {
+    "label": "Anuncio para tu Discord",
+    "text": "# Isla Bloques va en Cinammon\nNuestro servidor está alojado en Cinammon.",
+    "hint": null,
+    "duty": "discord"
+   }
+  ],
+  "proofs": [
+   {
+    "kind": "discord",
+    "kind_name": "Anuncio en tu Discord",
+    "status": "approved",
+    "note": null,
+    "at": "2026-12-11T12:00:00"
+   }
+  ],
+  "chart": [
+   {
+    "d": "x",
+    "visits": 2,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 4,
+    "signups": 1
+   },
+   {
+    "d": "x",
+    "visits": 1,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 6,
+    "signups": 1
+   },
+   {
+    "d": "x",
+    "visits": 3,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 5,
+    "signups": 1
+   },
+   {
+    "d": "x",
+    "visits": 2,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 7,
+    "signups": 2
+   },
+   {
+    "d": "x",
+    "visits": 3,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 1,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 4,
+    "signups": 1
+   },
+   {
+    "d": "x",
+    "visits": 2,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 5,
+    "signups": 0
+   },
+   {
+    "d": "x",
+    "visits": 3,
+    "signups": 1
+   }
+  ]
+ }
+}

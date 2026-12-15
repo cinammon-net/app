@@ -5,6 +5,7 @@ import '../api.dart';
 import '../ui.dart';
 import 'dudas.dart';
 import 'partners.dart';
+import 'promo.dart';
 
 /// Comunidad: tus comunidades partner (nivel, puntos, puesto), alianzas que has subido y niveles.
 class ComunidadScreen extends StatelessWidget {
@@ -31,6 +32,8 @@ class ComunidadScreen extends StatelessWidget {
                   _Acceso(icon: LucideIcons.handshake, title: 'Partners', sub: 'Comunidades', onTap: () => ir(const PartnersScreen())),
                   _Acceso(icon: LucideIcons.bookMarked, title: 'Mi pasaporte', sub: 'Sellos y premios', onTap: () => ir(const PasaporteScreen())),
                   _Acceso(icon: LucideIcons.messageCircleQuestion, title: 'Dudas', sub: 'Pregunta y ayuda', onTap: () => ir(const DudasScreen())),
+                  _Acceso(icon: LucideIcons.sparkles, title: 'Patrocinio', sub: 'Para creadores', onTap: () => ir(const PatrocinioScreen())),
+                  _Acceso(icon: LucideIcons.megaphone, title: 'Publicidad', sub: 'Servidor por anunciar', onTap: () => ir(const PublicidadScreen())),
                   if (mine.isEmpty) _Acceso(icon: LucideIcons.sprout, title: 'Hacerme partner', sub: 'Trae tu comunidad', onTap: () => ir(const SolicitarScreen())),
                 ],
               ),

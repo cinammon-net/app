@@ -11,6 +11,7 @@ import 'screens/cuenta.dart';
 import 'screens/dudas.dart';
 import 'screens/economia.dart';
 import 'screens/partners.dart';
+import 'screens/promo.dart';
 import 'screens/gestion.dart';
 import 'screens/inicio.dart';
 import 'screens/servidores.dart';
@@ -60,7 +61,27 @@ Widget? _native(Uri u) {
       _ => null,
     };
   }
+  // Patrocinio y Publicidad (1.1.2); la página pública de cada patrocinado o grupo sigue en la web
+  Widget? promo(List<String> s) {
+    if (s.isEmpty) return null;
+    final id = int.tryParse(u.queryParameters['p'] ?? u.queryParameters['c'] ?? '');
+    if (s.first == 'patrocinio') {
+      if (s.length == 1) return const PatrocinioScreen();
+      if (s[1] == 'mi-patrocinio' && s.length == 2) return id != null ? MiPatrocinioScreen(id: id) : const PatrocinioScreen();
+    }
+    if (s.first == 'publicidad') {
+      if (s.length == 1) return const PublicidadScreen();
+      if (s[1] == 'mi-cuenta' && s.length == 2) return id != null ? MiAnuncioScreen(id: id) : const PublicidadScreen();
+      if (s.length == 2 && RegExp(r'^[a-z]+$').hasMatch(s[1]) && s[1] != 'soy-staff') return const PublicidadScreen();
+    }
+    return null;
+  }
+
+  if (h == 'patrocinio.cinammon.net') return promo(['patrocinio', ...seg]);
+  if (h == 'publicidad.cinammon.net') return promo(['publicidad', ...seg]);
   if (web && seg.isNotEmpty) {
+    final pr = promo(seg);
+    if (pr != null) return pr;
     if (seg.first == 'partners' && seg.length == 1) return const PartnersScreen();
     if (seg.first == 'pasaporte') return const PasaporteScreen();
     if (seg.first == 'bosque' && seg.length > 1) return seg[1] == 'solicitar' ? const SolicitarScreen() : MiComunidadScreen(slug: u.queryParameters['c']);
