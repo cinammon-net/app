@@ -1,0 +1,35 @@
+name: iPhone (.ipa sin firmar)
+
+# App de iPhone sin firmar, para instalarla gratis en tu propio iPhone con tu Apple ID
+# (por ejemplo con Sideloadly). Caduca a los 7 días y se reinstala.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Versión
+        run: |
+          echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')" >> $GITHUB_ENV
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+      - name: Empaquetar el .ipa
+        run: |
+          mkdir -p ipa/Payload build/instalador
+          cp -R build/ios/iphoneos/Runner.app ipa/Payload/
+          cd ipa && zip -qry "../build/instalador/Cinammon-${APP_VERSION}-iPhone.ipa" Payload
+          ls -la ../build/instalador
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cinammon-iPhone-ipa
+          path: build/instalador/*
