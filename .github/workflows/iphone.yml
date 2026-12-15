@@ -1,0 +1,59 @@
+name: iPhone (TestFlight)
+
+# Compila la app de iPhone y la sube a TestFlight.
+# Necesita estos secretos del repositorio (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID              Team ID de la cuenta de desarrollador (developer.apple.com → Membership)
+#   ASC_KEY_ID                 Key ID de la clave de App Store Connect (Users → Integrations → App Store Connect API)
+#   ASC_ISSUER_ID              Issuer ID de esa misma página
+#   ASC_PRIVATE_KEY            El contenido entero del archivo .p8 de la clave
+# Y en App Store Connect una app creada con el identificador net.cinammon.app.
+# Sin los secretos no hace nada (se salta sola).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  iphone:
+    runs-on: macos-latest
+    env:
+      HAS_KEY: ${{ secrets.ASC_PRIVATE_KEY != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - name: Sin cuenta de Apple todavía
+        if: env.HAS_KEY != 'true'
+        run: echo "Faltan los secretos de Apple, se salta la compilación de iPhone."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: subosito/flutter-action@v2
+        if: env.HAS_KEY == 'true'
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Clave de App Store Connect
+        if: env.HAS_KEY == 'true'
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          sed -i '' "s/EQUIPO_APPLE/${{ secrets.APPLE_TEAM_ID }}/" ios/ExportOptions.plist
+      - name: Compilar
+        if: env.HAS_KEY == 'true'
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+      - name: Firmar y subir a TestFlight
+        if: env.HAS_KEY == 'true'
+        run: |
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}"
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/Cinammon.xcarchive" archive \
+            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic $AUTH
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Cinammon.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" $AUTH
+      - name: Borrar la clave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
