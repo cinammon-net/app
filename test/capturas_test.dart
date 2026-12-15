@@ -9,6 +9,8 @@ import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
 import 'package:cinammon/screens/economia.dart';
 import 'package:cinammon/screens/gestion.dart';
+import 'package:cinammon/screens/dudas.dart';
+import 'package:cinammon/screens/partners.dart';
 import 'package:cinammon/screens/login.dart';
 import 'package:cinammon/season.dart';
 import 'package:cinammon/screens/servidores.dart';
@@ -28,7 +30,12 @@ bool staff = false;
 
 final eco = jsonDecode(File('test/eco.json').readAsStringSync()) as Map<String, dynamic>;
 
+final partners = jsonDecode(File('test/partners.json').readAsStringSync()) as Map<String, dynamic>;
+
 Map<String, dynamic> datos(String path) {
+  if (path == '/partners') return partners['partners'] as Map<String, dynamic>;
+  if (path.startsWith('/partners/mia')) return partners['mia'] as Map<String, dynamic>;
+  if (path.startsWith('/dudas')) return partners['dudas'] as Map<String, dynamic>;
   if (path == '/eco') return eco['eco'] as Map<String, dynamic>;
   if (path == '/eco/torre') return eco['torre'] as Map<String, dynamic>;
   if (path == '/eco/tienda') return eco['tienda'] as Map<String, dynamic>;
@@ -314,6 +321,9 @@ void main() {
   testWidgets('eco-tienda', (t) => shot(t, const EconomiaScreen(tab: 3), '22-eco-tienda'));
   testWidgets('eco-ranking', (t) => shot(t, const EconomiaScreen(tab: 4), '23-eco-ranking'));
   testWidgets('pc-eco', (t) => shot(t, const EconomiaScreen(), 'pc-7-economia', pc: true));
+  testWidgets('partners', (t) => shot(t, const PartnersScreen(), '24-partners'));
+  testWidgets('mi-comunidad', (t) => shot(t, const MiComunidadScreen(), '25-mi-comunidad'));
+  testWidgets('dudas', (t) => shot(t, const DudasScreen(), '26-dudas'));
   testWidgets('webs', (t) => shot(t, const WebsScreen(), '10-webs'));
   testWidgets('servidores', (t) => shot(t, Shell(onLogout: () {}), '11-servidores', then: () => tab(t, 'Servidores')));
   testWidgets('servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'address': 'survival-7a2c.cinammon.net', 'node': 'Nodo Cinammon 1', 'game': 'Paper', 'category': 'minecraft', 'web': 'https://panel.cinammon.net/servers/7/console'}), '12-consola'));

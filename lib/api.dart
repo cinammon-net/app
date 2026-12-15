@@ -149,6 +149,28 @@ class Api {
     return _decode(r);
   }
 
+  Future<Map<String, dynamic>> delete(String path) async {
+    final r = await client.delete(Uri.parse('$base$path'), headers: _headers).timeout(const Duration(seconds: 20));
+    return _decode(r);
+  }
+
+  /// Envío con archivos (multipart): campos de texto, listas (`campo[]`) y archivos.
+  Future<Map<String, dynamic>> multipart(String path, Map<String, String> fields, {Map<String, List<String>> lists = const {}, String fileField = 'files[]', List<File> files = const []}) async {
+    final req = http.MultipartRequest('POST', Uri.parse('$base$path'))
+      ..headers.addAll({'Accept': 'application/json', if (_token != null) 'Authorization': 'Bearer $_token'})
+      ..fields.addAll(fields);
+    lists.forEach((k, v) {
+      for (var i = 0; i < v.length; i++) {
+        req.fields['$k[$i]'] = v[i];
+      }
+    });
+    for (final f in files) {
+      req.files.add(await http.MultipartFile.fromPath(fileField, f.path));
+    }
+    final r = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 120)));
+    return _decode(r);
+  }
+
   /// Respuesta de ticket con imágenes (multipart).
   Future<Map<String, dynamic>> reply(
     int ticket,

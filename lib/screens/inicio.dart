@@ -46,11 +46,11 @@ class InicioScreen extends StatelessWidget {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('Versión ${up['version']} disponible', style: const TextStyle(fontWeight: FontWeight.w800)),
-                          const Text('Tienes la $appVersion. Descarga la nueva y reemplaza esta.', style: TextStyle(color: C.muted, fontSize: 13)),
+                          const Text('Tienes la $appVersion. Se descarga y se instala sola.', style: TextStyle(color: C.muted, fontSize: 13)),
                         ]),
                       ),
                       const SizedBox(width: 8),
-                      FilledButton(onPressed: () => openUrl(context, up['url']!, external: true), child: const Text('Actualizar')),
+                      FilledButton(onPressed: () => installUpdate(context, up), child: const Text('Actualizar')),
                     ]),
                   ),
                   const SizedBox(height: 14),

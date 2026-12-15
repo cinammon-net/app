@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'dudas.dart';
+import 'partners.dart';
 
 /// Comunidad: tus comunidades partner (nivel, puntos, puesto), alianzas que has subido y niveles.
 class ComunidadScreen extends StatelessWidget {
@@ -19,7 +21,20 @@ class ComunidadScreen extends StatelessWidget {
             final uploaded = list.where((c) => c['mine'] != true).toList();
             final al = d['alliances'] as Map<String, dynamic>?;
             final levels = (d['levels'] as List? ?? []).cast<Map<String, dynamic>>();
+            void ir(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w)).then((_) => reload());
             return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
+              GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 260, mainAxisExtent: 74, mainAxisSpacing: 8, crossAxisSpacing: 8),
+                children: [
+                  _Acceso(icon: LucideIcons.handshake, title: 'Partners', sub: 'Comunidades', onTap: () => ir(const PartnersScreen())),
+                  _Acceso(icon: LucideIcons.bookMarked, title: 'Mi pasaporte', sub: 'Sellos y premios', onTap: () => ir(const PasaporteScreen())),
+                  _Acceso(icon: LucideIcons.messageCircleQuestion, title: 'Dudas', sub: 'Pregunta y ayuda', onTap: () => ir(const DudasScreen())),
+                  if (mine.isEmpty) _Acceso(icon: LucideIcons.sprout, title: 'Hacerme partner', sub: 'Trae tu comunidad', onTap: () => ir(const SolicitarScreen())),
+                ],
+              ),
+              const SizedBox(height: 12),
               if (al != null)
                 Box(
                   color: C.tint,
@@ -42,7 +57,7 @@ class ComunidadScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 const Text('Hazte partner: cada persona que traigas te suma puntos para ganar un servidor de juego gratis.', textAlign: TextAlign.center, style: TextStyle(color: C.muted)),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: () => openUrl(context, '${d['apply']}'), child: const Text('Hacerme partner')),
+                FilledButton(onPressed: () => ir(const SolicitarScreen()), child: const Text('Hacerme partner')),
               ],
               if (mine.isNotEmpty) ...[
                 SectionTitle(mine.length == 1 ? 'Mi comunidad' : 'Mis comunidades'),
@@ -102,7 +117,7 @@ class _Community extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Box(
-        onTap: () => openUrl(context, '${c['manage']}'),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MiComunidadScreen(slug: '${c['slug']}'))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             ClipRRect(
@@ -138,13 +153,35 @@ class _Community extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: () => openUrl(context, '${c['page']}'), icon: const Icon(LucideIcons.globe, size: 18), label: const Text('Página'))),
+              Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PartnerScreen(slug: '${c['slug']}'))), icon: const Icon(LucideIcons.globe, size: 18), label: const Text('Página'))),
               const SizedBox(width: 8),
-              Expanded(child: FilledButton.icon(onPressed: () => openUrl(context, '${c['manage']}'), icon: const Icon(LucideIcons.slidersHorizontal, size: 18), label: const Text('Gestionar'))),
+              Expanded(child: FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MiComunidadScreen(slug: '${c['slug']}'))), icon: const Icon(LucideIcons.slidersHorizontal, size: 18), label: const Text('Gestionar'))),
             ]),
           ],
         ]),
       ),
     );
   }
+}
+
+class _Acceso extends StatelessWidget {
+  const _Acceso({required this.icon, required this.title, required this.sub, required this.onTap});
+  final IconData icon;
+  final String title, sub;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Box(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        onTap: onTap,
+        child: Row(children: [
+          Icon(icon, color: C.pink, size: 26),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 12)),
+            ]),
+          ),
+        ]),
+      );
 }

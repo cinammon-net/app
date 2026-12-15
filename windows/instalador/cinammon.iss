@@ -19,6 +19,9 @@ UninstallDisplayIcon={app}\Cinammon.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+CloseApplications=force
+RestartApplications=no
+UsePreviousPrivileges=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
@@ -37,3 +40,5 @@ Name: "{autodesktop}\Cinammon"; Filename: "{app}\Cinammon.exe"; Tasks: desktopic
 
 [Run]
 Filename: "{app}\Cinammon.exe"; Description: "Abrir Cinammon"; Flags: nowait postinstall skipifsilent
+; Al actualizarse sola desde la app (instalador en silencio), vuelve a abrirla
+Filename: "{app}\Cinammon.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent

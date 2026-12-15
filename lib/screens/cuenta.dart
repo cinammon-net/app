@@ -83,11 +83,11 @@ class CuentaScreen extends StatelessWidget {
                     context: context,
                     builder: (c) => AlertDialog(
                       title: Text('Versión ${up['version']} disponible'),
-                      content: Text('Tienes la $appVersion. Descarga la nueva y reemplaza esta.'),
+                      content: Text('Tienes la $appVersion. Se descarga y se instala sola.'),
                       actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Más tarde')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Actualizar'))],
                     ),
                   );
-                  if (ok == true && context.mounted) openUrl(context, up['url']!, external: true);
+                  if (ok == true && context.mounted) await installUpdate(context, up);
                 },
               ),
               const SizedBox(height: 18),

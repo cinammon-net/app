@@ -8,7 +8,9 @@ import 'avisos.dart';
 import 'season.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
+import 'screens/dudas.dart';
 import 'screens/economia.dart';
+import 'screens/partners.dart';
 import 'screens/gestion.dart';
 import 'screens/inicio.dart';
 import 'screens/servidores.dart';
@@ -45,6 +47,25 @@ Widget? _native(Uri u) {
     if (p.startsWith('/yo/')) return null; // cartera de otra persona: sigue en la web
     final tab = p.contains('ranking') || p.contains('rangos') ? 4 : (p.contains('tienda') ? 3 : (p.contains('recolect') ? 2 : (h == 'babel.cinammon.net' && (p == '' || p == '/') ? 1 : 0)));
     return EconomiaScreen(tab: tab);
+  }
+  // Partners y pasaporte (1.1.1)
+  final seg = u.pathSegments.where((x) => x.isNotEmpty).toList();
+  if (h == 'partners.cinammon.net') {
+    if (seg.isEmpty) return const PartnersScreen();
+    return switch (seg.first) {
+      'mi-comunidad' => MiComunidadScreen(slug: u.queryParameters['c']),
+      'solicitar' => const SolicitarScreen(),
+      'pasaporte' => const PasaporteScreen(),
+      _ when seg.length == 1 && RegExp(r'^[a-z0-9-]+$').hasMatch(seg.first) => PartnerScreen(slug: seg.first),
+      _ => null,
+    };
+  }
+  if (web && seg.isNotEmpty) {
+    if (seg.first == 'partners' && seg.length == 1) return const PartnersScreen();
+    if (seg.first == 'pasaporte') return const PasaporteScreen();
+    if (seg.first == 'bosque' && seg.length > 1) return seg[1] == 'solicitar' ? const SolicitarScreen() : MiComunidadScreen(slug: u.queryParameters['c']);
+    if (seg.first == 'p' && seg.length == 2) return PartnerScreen(slug: seg[1]);
+    if (seg.first == 'dudas') return seg.length == 2 && int.tryParse(seg[1]) != null ? DudaScreen(id: int.parse(seg[1])) : (seg.length == 1 ? const DudasScreen() : null);
   }
   return null;
 }
@@ -160,7 +181,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         FilledButton(
           onPressed: () {
             m.hideCurrentMaterialBanner();
-            openUrl(context, up['url']!, external: true);
+            installUpdate(context, up);
           },
           child: const Text('Actualizar'),
         ),
