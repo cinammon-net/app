@@ -8,6 +8,7 @@ import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
 import 'package:cinammon/screens/login.dart';
 import 'package:cinammon/season.dart';
+import 'package:cinammon/screens/servidores.dart';
 import 'package:cinammon/screens/tickets.dart';
 import 'package:cinammon/screens/tienda.dart';
 import 'package:cinammon/ui.dart';
@@ -94,6 +95,37 @@ Map<String, dynamic> datos(String path) {
         {'id': 4, 'amount': 200, 'reason': 'referral', 'detail': 'Tu amigo creó su cuenta', 'at': iso(const Duration(days: 6))},
       ],
     };
+  }
+  if (path.startsWith('/servers?')) {
+    return {
+      'scope': 'mine', 'staff': false, 'lock': {'active': false, 'unlocked': false},
+      'servers': [
+        {'id': 7, 'name': 'Survival con amigos', 'status': 'online', 'installed': true, 'game': 'Paper', 'category': 'minecraft', 'icon': null, 'plan': 'De pago', 'address': 'survival-7a2c.cinammon.net', 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'https://panel.cinammon.net/servers/7/console'},
+        {'id': 9, 'name': 'Bot de mi Discord', 'status': 'offline', 'installed': true, 'game': 'node.js generic', 'category': 'bots', 'icon': null, 'plan': 'Gratis', 'address': null, 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 50, 'memory': 512, 'disk': 2048}, 'web': 'https://panel.cinammon.net/servers/9/console'},
+      ],
+    };
+  }
+  if (RegExp(r'^/servers/\d+/usage$').hasMatch(path)) {
+    return path.contains('/7/')
+        ? {'state': 'running', 'players': {'online': 3, 'max': 20}, 'utilization': {'cpu_absolute': 37.5, 'memory_bytes': 2147483648, 'disk_bytes': 6442450944, 'uptime': 3600}}
+        : {'state': 'offline', 'utilization': null};
+  }
+  if (path.startsWith('/servers/7/runtime')) {
+    return {'state': 'running', 'installed': true, 'eula_accepted': true, 'bot_status': null,
+      'utilization': {'cpu_absolute': 37.5, 'memory_bytes': 2147483648, 'disk_bytes': 6442450944},
+      'logs': '[12:00:01] [Server thread/INFO]: Starting minecraft server version 1.21.4\n[12:00:03] [Server thread/INFO]: Preparing level "world"\n[12:00:09] [Server thread/INFO]: Done (8.1s)! For help, type "help"\n[12:04:12] [Server thread/INFO]: Lucia joined the game\n[12:05:40] [Server thread/INFO]: <Lucia> hola!\n[12:06:02] [Server thread/INFO]: Marcos joined the game'};
+  }
+  if (path.startsWith('/servers/7/files/list')) {
+    return {'directory': '', 'data': [
+      {'name': 'world', 'directory': true, 'size': 4096, 'private': false},
+      {'name': 'plugins', 'directory': true, 'size': 4096, 'private': false},
+      {'name': 'server.properties', 'directory': false, 'size': 1380, 'private': false},
+      {'name': 'eula.txt', 'directory': false, 'size': 10, 'private': false},
+      {'name': 'paper.jar', 'directory': false, 'size': 52428800, 'private': false},
+    ]};
+  }
+  if (path.startsWith('/servers/7/usage/history')) {
+    return {'range': '24h', 'step': 300, 'points': [for (var i = 0; i < 288; i++) i > 60 && i < 80 ? {'t': i, 'cpu': null, 'memory': null, 'disk': null} : {'t': i, 'cpu': 20 + 15 * ((i % 37) / 37), 'memory': 1800 + (i % 50) * 8, 'disk': 6100}]};
   }
   if (path == '/tickets') {
     return {
@@ -219,6 +251,21 @@ void main() {
   testWidgets('comunidad', (t) => shot(t, Shell(onLogout: () {}), '8-comunidad', then: () => tab(t, 'Comunidad')));
   testWidgets('cuenta', (t) => shot(t, Shell(onLogout: () {}), '9-cuenta', then: () => tab(t, 'Cuenta')));
   testWidgets('webs', (t) => shot(t, const WebsScreen(), '10-webs'));
+  testWidgets('servidores', (t) => shot(t, Shell(onLogout: () {}), '11-servidores', then: () => tab(t, 'Servidores')));
+  testWidgets('servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'https://panel.cinammon.net/servers/7/console'}), '12-consola'));
+  testWidgets('archivos', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'x'}), '13-archivos', then: () async {
+        await t.tap(find.text('Archivos'));
+        for (var i = 0; i < 6; i++) {
+          await t.pump(const Duration(milliseconds: 400));
+        }
+      }));
+  testWidgets('uso', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'x'}), '14-uso', then: () async {
+        await t.tap(find.text('Uso'));
+        for (var i = 0; i < 6; i++) {
+          await t.pump(const Duration(milliseconds: 400));
+        }
+      }));
+  testWidgets('pc-servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'x'}), 'pc-6-consola', pc: true));
   testWidgets('pc-inicio', (t) => shot(t, Shell(onLogout: () {}), 'pc-1-inicio', pc: true));
   testWidgets('pc-tienda', (t) => shot(t, Shell(onLogout: () {}), 'pc-2-tienda', pc: true, then: () => tab(t, 'Tienda')));
   testWidgets('pc-tickets', (t) => shot(t, Shell(onLogout: () {}), 'pc-3-tickets', pc: true, then: () => tab(t, 'Tickets')));

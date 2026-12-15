@@ -9,6 +9,7 @@ import 'season.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
 import 'screens/inicio.dart';
+import 'screens/servidores.dart';
 import 'screens/login.dart';
 import 'screens/tickets.dart';
 import 'screens/tienda.dart';
@@ -111,6 +112,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final pages = [
       InicioScreen(go: (i) => setState(() => tab = i)),
+      const ServidoresScreen(),
       const TiendaScreen(),
       const TicketsScreen(),
       const ComunidadScreen(),
@@ -119,6 +121,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     const items = [
       (LucideIcons.house, 'Inicio'),
+      (LucideIcons.server, 'Servidores'),
       (LucideIcons.store, 'Tienda'),
       (LucideIcons.headset, 'Tickets'),
       (LucideIcons.users, 'Comunidad'),

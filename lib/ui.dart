@@ -43,7 +43,7 @@ ThemeData cinTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: const Color(0xFF120B1D),
       indicatorColor: C.pink.withValues(alpha: .22),
-      labelTextStyle: WidgetStatePropertyAll(const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+      labelTextStyle: WidgetStatePropertyAll(const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, letterSpacing: -.2)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
