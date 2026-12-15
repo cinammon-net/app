@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p capturas
           build/macos/Build/Products/Release/Cinammon.app/Contents/MacOS/Cinammon > capturas/mac-log.txt 2>&1 &
-          sleep 30
+          sleep 60
           screencapture -x capturas/mac.png
           pgrep -fl Cinammon > capturas/mac.txt || echo "no está abierta" > capturas/mac.txt
       - uses: actions/upload-artifact@v4
