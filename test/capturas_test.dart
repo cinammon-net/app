@@ -7,9 +7,11 @@ import 'package:cinammon/api.dart';
 import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
 import 'package:cinammon/screens/login.dart';
+import 'package:cinammon/season.dart';
 import 'package:cinammon/screens/tickets.dart';
 import 'package:cinammon/screens/tienda.dart';
 import 'package:cinammon/ui.dart';
+import 'package:cinammon/web.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -35,6 +37,7 @@ Map<String, dynamic> datos(String path) {
           {'id': 3, 'name': 'Servidor gratis', 'status': 'active', 'renews_at': null, 'free': true},
         ],
       },
+      'eco': {'cartera': 840, 'camara': 3200, 'nivel': 6, 'racha': 4, 'piso': 40, 'puesto': 18, 'url': 'https://economia.cinammon.net'},
       'changelog': {
         'version': 'v2.12.0', 'title': 'Apelaciones, verificación y mascotas que viajan',
         'changes': ['Apelaciones en apelar.cinammon.net', 'Verificación al entrar con Cinammon Security', 'Tus mascotas traen regalos de sus viajes'],
@@ -117,6 +120,7 @@ Map<String, dynamic> datos(String path) {
       ],
     };
   }
+  if (path.startsWith('/webs')) return jsonDecode(File('test/webs.json').readAsStringSync()) as Map<String, dynamic>;
   if (path.startsWith('/community')) {
     return {
       'communities': [
@@ -151,6 +155,10 @@ Future<void> fuentes() async {
   await def.load();
   final icons = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(File('$dir/MaterialIcons-Regular.otf').readAsBytesSync().buffer)));
   await icons.load();
+  final pub = '${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev';
+  final luc = Directory(pub).listSync().whereType<Directory>().firstWhere((d) => d.path.contains('lucide_icons_flutter-'));
+  final l = FontLoader('packages/lucide_icons_flutter/Lucide')..addFont(Future.value(ByteData.view(File('${luc.path}/assets/lucide.ttf').readAsBytesSync().buffer)));
+  await l.load();
 }
 
 ThemeData tema() {
@@ -167,6 +175,10 @@ void main() {
     Api.testing = true;
     Api.client = MockClient((req) async => http.Response.bytes(utf8.encode(jsonEncode(datos(req.url.path.replaceFirst('/api/app/v1', '') + (req.url.hasQuery ? '?${req.url.query}' : '')))), 200, headers: {'content-type': 'application/json'}));
     await fuentes();
+    // Colores de otoño, como ahora en la web
+    C.pink = const Color(0xFFF59E0B);
+    C.purple = const Color(0xFFEA580C);
+    Season.i.name = 'Otoño';
     await Api.i.load();
   });
 
@@ -206,4 +218,5 @@ void main() {
   testWidgets('chat', (t) => shot(t, const TicketChat(id: 41, subject: 'No arranca mi servidor'), '7-chat'));
   testWidgets('comunidad', (t) => shot(t, Shell(onLogout: () {}), '8-comunidad', then: () => tab(t, 'Comunidad')));
   testWidgets('cuenta', (t) => shot(t, Shell(onLogout: () {}), '9-cuenta', then: () => tab(t, 'Cuenta')));
+  testWidgets('webs', (t) => shot(t, const WebsScreen(), '10-webs'));
 }

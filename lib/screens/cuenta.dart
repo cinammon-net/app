@@ -1,7 +1,9 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import '../web.dart';
 
 /// Cuenta: perfil, insignias, carnet, ajustes y cerrar sesión.
 class CuentaScreen extends StatelessWidget {
@@ -51,20 +53,22 @@ class CuentaScreen extends StatelessWidget {
                   ]),
                 ),
               ],
+              SectionTitle('Cinammon'),
+              _Item(icon: LucideIcons.layoutGrid, label: 'Todas las webs de Cinammon', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WebsScreen()))),
               const SectionTitle('Tu cuenta'),
-              _Item(icon: Icons.badge_rounded, label: 'Mi carnet', onTap: () => openUrl(context, '${web['carnet']}')),
-              _Item(icon: Icons.settings_rounded, label: 'Ajustes del perfil', onTap: () => openUrl(context, '${web['settings']}')),
-              _Item(icon: Icons.receipt_long_rounded, label: 'Facturas y renovaciones', onTap: () => openStore(context, 'renewals')),
-              _Item(icon: Icons.dns_rounded, label: 'Mis servidores (panel)', onTap: () => openUrl(context, '${web['panel']}')),
+              _Item(icon: LucideIcons.idCard, label: 'Mi carnet', onTap: () => openUrl(context, '${web['carnet']}')),
+              _Item(icon: LucideIcons.settings, label: 'Ajustes del perfil', onTap: () => openUrl(context, '${web['settings']}')),
+              _Item(icon: LucideIcons.receiptText, label: 'Facturas y renovaciones', onTap: () => openStore(context, 'renewals')),
+              _Item(icon: LucideIcons.server, label: 'Mis servidores (panel)', onTap: () => openUrl(context, '${web['panel']}')),
               _Item(
-                icon: u['two_factor'] == true ? Icons.verified_user_rounded : Icons.shield_outlined,
+                icon: u['two_factor'] == true ? LucideIcons.shieldCheck : LucideIcons.shield,
                 label: u['two_factor'] == true ? 'Verificación en dos pasos activada' : 'Activar la verificación en dos pasos',
                 onTap: () => openUrl(context, 'https://panel.cinammon.net/settings/password'),
               ),
-              _Item(icon: Icons.discord, label: u['discord_linked'] == true ? 'Discord vinculado' : 'Vincular Discord', onTap: () => openUrl(context, 'https://discord.cinammon.net')),
+              _Item(icon: LucideIcons.messageCircle, label: u['discord_linked'] == true ? 'Discord vinculado' : 'Vincular Discord', onTap: () => openUrl(context, 'https://discord.cinammon.net')),
               const SectionTitle('Ayuda'),
-              _Item(icon: Icons.description_rounded, label: 'Términos y privacidad', onTap: () => openUrl(context, 'https://legal.cinammon.net')),
-              _Item(icon: Icons.monitor_heart_rounded, label: 'Estado de los servicios', onTap: () => openUrl(context, 'https://status.cinammon.net')),
+              _Item(icon: LucideIcons.fileText, label: 'Términos y privacidad', onTap: () => openUrl(context, 'https://legal.cinammon.net')),
+              _Item(icon: LucideIcons.activity, label: 'Estado de los servicios', onTap: () => openUrl(context, 'https://status.cinammon.net')),
               const SizedBox(height: 18),
               OutlinedButton.icon(
                 onPressed: () async {
@@ -78,11 +82,11 @@ class CuentaScreen extends StatelessWidget {
                   );
                   if (ok == true) await onLogout();
                 },
-                icon: const Icon(Icons.logout_rounded),
+                icon: const Icon(LucideIcons.logOut),
                 label: const Text('Cerrar sesión'),
               ),
               const SizedBox(height: 10),
-              const Text('Cinammon · versión 1.0.0', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
+              const Text('Cinammon · versión 1.0.3', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
             ]);
           },
         ),
@@ -104,7 +108,7 @@ class _Item extends StatelessWidget {
             Icon(icon, color: C.pink),
             const SizedBox(width: 12),
             Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
-            const Icon(Icons.open_in_new_rounded, size: 18, color: C.muted),
+            const Icon(LucideIcons.externalLink, size: 18, color: C.muted),
           ]),
         ),
       );

@@ -1,8 +1,10 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../avisos.dart';
 import '../ui.dart';
+import '../web.dart';
 
 /// Inicio: saludo, cinetas, lo que vence, avisos y novedades.
 class InicioScreen extends StatelessWidget {
@@ -29,6 +31,7 @@ class InicioScreen extends StatelessWidget {
               final orders = (store?['orders'] as List? ?? []).cast<Map<String, dynamic>>();
               final avisos = (d['avisos'] as List).cast<Map<String, dynamic>>();
               final cl = d['changelog'] as Map<String, dynamic>?;
+              final eco = d['eco'] as Map<String, dynamic>?;
               return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
                 Row(children: [
                   Avatar(url: user['avatar'] as String?, name: '${user['name']}', size: 48),
@@ -39,19 +42,19 @@ class InicioScreen extends StatelessWidget {
                       Text('Cuenta nº ${user['id']}', style: const TextStyle(color: C.muted)),
                     ]),
                   ),
+                  IconButton.filledTonal(
+                    tooltip: 'Todas las webs',
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WebsScreen())),
+                    icon: Icon(LucideIcons.layoutGrid, color: C.pink),
+                  ),
                 ]),
                 const SizedBox(height: 18),
                 // Cinetas
                 Box(
                   onTap: () => go(1),
-                  color: const Color(0xFF241330),
+                  color: C.tint,
                   child: Row(children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [C.amber, Color(0xFFF59E0B)])),
-                      child: const Icon(Icons.toll_rounded, color: Color(0xFF3B2300), size: 30),
-                    ),
+                    const Cineta(size: 54),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -59,9 +62,27 @@ class InicioScreen extends StatelessWidget {
                         Text(store == null ? 'La tienda no responde ahora mismo' : 'cinetas · racha de ${store['streak'] ?? 0} días', style: const TextStyle(color: C.muted)),
                       ]),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: C.muted),
+                    const Icon(LucideIcons.chevronRight, color: C.muted),
                   ]),
                 ),
+                if (eco != null) ...[
+                  const SizedBox(height: 10),
+                  Box(
+                    onTap: () => openUrl(context, '${eco['url']}', title: 'Economía'),
+                    child: Row(children: [
+                      const Cinabrio(size: 50),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${eco['cartera']}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+                          Text('cinabrios · ${eco['camara']} en la cámara · nivel ${eco['nivel']}', style: const TextStyle(color: C.muted, fontSize: 13)),
+                        ]),
+                      ),
+                      if (eco['puesto'] != null) Text('#${eco['puesto']}', style: const TextStyle(fontWeight: FontWeight.w900, color: C.amber)),
+                      Icon(LucideIcons.chevronRight, color: C.muted),
+                    ]),
+                  ),
+                ],
                 if (orders.isNotEmpty) ...[
                   const SectionTitle('Tus servicios'),
                   for (final o in orders.take(4))
@@ -69,7 +90,7 @@ class InicioScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Box(
                         child: Row(children: [
-                          Icon(o['free'] == true ? Icons.card_giftcard_rounded : Icons.dns_rounded, color: C.cyan),
+                          Icon(o['free'] == true ? LucideIcons.gift : LucideIcons.server, color: C.cyan),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -81,7 +102,7 @@ class InicioScreen extends StatelessWidget {
                         ]),
                       ),
                     ),
-                  TextButton.icon(onPressed: () => openStore(context, 'renewals'), icon: const Icon(Icons.autorenew_rounded), label: const Text('Ver renovaciones')),
+                  TextButton.icon(onPressed: () => openStore(context, 'renewals'), icon: const Icon(LucideIcons.repeat), label: const Text('Ver renovaciones')),
                 ],
                 const SectionTitle('Avisos'),
                 if (avisos.isEmpty)
@@ -117,13 +138,13 @@ class InicioScreen extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.auto_awesome_rounded, size: 14, color: C.pink)),
+                            Padding(padding: EdgeInsets.only(top: 3), child: Icon(LucideIcons.sparkles, size: 14, color: C.pink)),
                             const SizedBox(width: 8),
                             Expanded(child: Text(c is Map ? '${c['text'] ?? c['title'] ?? ''}' : '$c', style: const TextStyle(color: C.muted))),
                           ]),
                         ),
                       const SizedBox(height: 4),
-                      const Text('Ver todas las novedades', style: TextStyle(color: C.pink, fontWeight: FontWeight.w700)),
+                      Text('Ver todas las novedades', style: TextStyle(color: C.pink, fontWeight: FontWeight.w700)),
                     ]),
                   ),
                 ],
@@ -141,9 +162,9 @@ class InicioScreen extends StatelessWidget {
   }
 
   static IconData _icon(String k) => switch (k) {
-        'ticket' => Icons.forum_rounded,
-        'renewal' => Icons.event_repeat_rounded,
-        _ => Icons.build_circle_rounded,
+        'ticket' => LucideIcons.messagesSquare,
+        'renewal' => LucideIcons.calendarSync,
+        _ => LucideIcons.wrench,
       };
   static Color _color(String k) => switch (k) {
         'ticket' => C.pink,

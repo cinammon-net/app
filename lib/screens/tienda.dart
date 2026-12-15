@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
@@ -13,7 +14,7 @@ class TiendaScreen extends StatelessWidget {
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Tienda', style: TextStyle(fontWeight: FontWeight.w800)),
-            bottom: const TabBar(indicatorColor: C.pink, labelColor: C.text, tabs: [Tab(text: 'Planes'), Tab(text: 'Cinetas')]),
+            bottom: TabBar(indicatorColor: C.pink, labelColor: C.text, tabs: [Tab(text: 'Planes'), Tab(text: 'Cinetas')]),
           ),
           body: const TabBarView(children: [_Planes(), _Cinetas()]),
         ),
@@ -71,7 +72,7 @@ class _PlanesState extends State<_Planes> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(color: C.pink.withValues(alpha: .2), borderRadius: BorderRadius.circular(99)),
-                                  child: const Text('Popular', style: TextStyle(color: C.pink, fontSize: 11, fontWeight: FontWeight.w700)),
+                                  child: Text('Popular', style: TextStyle(color: C.pink, fontSize: 11, fontWeight: FontWeight.w700)),
                                 ),
                               ],
                             ]),
@@ -146,7 +147,7 @@ class _PlanScreenState extends State<PlanScreen> {
           content: Text('Factura ${j['number'] ?? ''} por ${money((j['amount'] as num?) ?? 0)}.\nSe abre la página segura de pago de Cinammon con tu sesión iniciada.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c), child: const Text('Luego')),
-            FilledButton(onPressed: () => {Navigator.pop(c), if (url != null) openUrl(context, url)}, child: const Text('Pagar ahora')),
+            FilledButton(onPressed: () => {Navigator.pop(c), if (url != null) openUrl(context, url, external: true)}, child: const Text('Pagar ahora')),
           ],
         ),
       );
@@ -178,7 +179,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 for (final f in (p['features'] as List? ?? []))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(children: [const Icon(Icons.check_rounded, size: 16, color: C.green), const SizedBox(width: 8), Expanded(child: Text('$f', style: const TextStyle(color: C.muted)))]),
+                    child: Row(children: [const Icon(LucideIcons.check, size: 16, color: C.green), const SizedBox(width: 8), Expanded(child: Text('$f', style: const TextStyle(color: C.muted)))]),
                   ),
               ]),
             ),
@@ -189,10 +190,10 @@ class _PlanScreenState extends State<PlanScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Box(
-                  color: c['key'] == cycle ? const Color(0xFF2A1430) : null,
+                  color: c['key'] == cycle ? C.tintStrong : null,
                   onTap: () => setState(() => cycle = '${c['key']}'),
                   child: Row(children: [
-                    Icon(c['key'] == cycle ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: c['key'] == cycle ? C.pink : C.muted),
+                    Icon(c['key'] == cycle ? LucideIcons.circleDot : LucideIcons.circle, color: c['key'] == cycle ? C.pink : C.muted),
                     const SizedBox(width: 12),
                     Expanded(child: Text('${c['label']}', style: const TextStyle(fontWeight: FontWeight.w700))),
                     if ((c['discount'] as num? ?? 0) > 0)
@@ -255,17 +256,17 @@ class _Cinetas extends StatelessWidget {
           final items = (d['items'] as List? ?? []).cast<Map<String, dynamic>>();
           return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
             Box(
-              color: const Color(0xFF241330),
+              color: C.tint,
               child: Column(children: [
-                const Icon(Icons.toll_rounded, size: 44, color: C.amber),
+                const Cineta(size: 64),
                 const SizedBox(height: 6),
                 Text('${d['coins'] ?? 0}', style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900)),
                 const Text('cinetas', style: TextStyle(color: C.muted)),
                 const SizedBox(height: 14),
                 Row(children: [
-                  Expanded(child: FilledButton.icon(onPressed: () => openStore(context, 'coins'), icon: const Icon(Icons.add_rounded), label: const Text('Conseguir'))),
+                  Expanded(child: FilledButton.icon(onPressed: () => openStore(context, 'coins'), icon: const Icon(LucideIcons.plus), label: const Text('Conseguir'))),
                   const SizedBox(width: 10),
-                  Expanded(child: OutlinedButton.icon(onPressed: () => openStore(context, 'store'), icon: const Icon(Icons.shopping_bag_rounded), label: const Text('Gastar'))),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => openStore(context, 'store'), icon: const Icon(LucideIcons.shoppingBag), label: const Text('Gastar'))),
                 ]),
               ]),
             ),
@@ -277,7 +278,7 @@ class _Cinetas extends StatelessWidget {
                 child: Box(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   child: Row(children: [
-                    Icon((t['amount'] as num) >= 0 ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded, color: (t['amount'] as num) >= 0 ? C.green : C.pink),
+                    Icon((t['amount'] as num) >= 0 ? LucideIcons.arrowDown : LucideIcons.arrowUp, color: (t['amount'] as num) >= 0 ? C.green : C.pink),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

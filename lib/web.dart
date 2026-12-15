@@ -1,0 +1,179 @@
+import 'dart:io';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+import 'api.dart';
+import 'ui.dart';
+
+/// En móvil y Mac las webs de Cinammon se abren dentro de la app. En Windows, en el navegador.
+bool get webInside => Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+
+bool isCinammon(Uri u) => u.host == 'cinammon.net' || u.host.endsWith('.cinammon.net');
+
+/// Una web de Cinammon dentro de la app, con su barra: atrás, recargar y abrir en el navegador.
+/// Lo que no es de Cinammon (PayPal, Discord…) se abre fuera solo si no se puede dentro.
+class WebPage extends StatefulWidget {
+  const WebPage({super.key, required this.url, this.title});
+  final String url;
+  final String? title;
+  @override
+  State<WebPage> createState() => _WebPageState();
+}
+
+class _WebPageState extends State<WebPage> {
+  late final WebViewController web;
+  String title = '';
+  int progress = 0;
+  bool canBack = false;
+
+  @override
+  void initState() {
+    super.initState();
+    title = widget.title ?? Uri.parse(widget.url).host;
+    web = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(C.bg)
+      ..setNavigationDelegate(NavigationDelegate(
+        onProgress: (p) => mounted ? setState(() => progress = p) : null,
+        onPageFinished: (_) async {
+          final t = await web.getTitle();
+          final b = await web.canGoBack();
+          if (mounted) {
+            setState(() {
+              if (t != null && t.isNotEmpty) title = t.split(' — ').first.split(' · ').first;
+              canBack = b;
+            });
+          }
+        },
+        onNavigationRequest: (r) {
+          final u = Uri.tryParse(r.url);
+          // Enlaces de apps (mailto:, discord://, intent://…) fuera
+          if (u == null || !(u.scheme == 'http' || u.scheme == 'https')) {
+            if (u != null) launchUrl(u, mode: LaunchMode.externalApplication);
+            return NavigationDecision.prevent;
+          }
+          return NavigationDecision.navigate;
+        },
+      ))
+      ..loadRequest(Uri.parse(widget.url));
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: !canBack,
+        onPopInvokedWithResult: (popped, _) async {
+          if (!popped && await web.canGoBack()) web.goBack();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            actions: [
+              IconButton(tooltip: 'Recargar', onPressed: () => web.reload(), icon: const Icon(LucideIcons.refreshCw, size: 20)),
+              IconButton(
+                tooltip: 'Abrir en el navegador',
+                onPressed: () async {
+                  final u = await web.currentUrl();
+                  launchUrl(Uri.parse(u ?? widget.url), mode: LaunchMode.externalApplication);
+                },
+                icon: const Icon(LucideIcons.externalLink, size: 20),
+              ),
+            ],
+            bottom: progress < 100
+                ? PreferredSize(preferredSize: const Size.fromHeight(2), child: LinearProgressIndicator(value: progress / 100, minHeight: 2, color: C.pink, backgroundColor: Colors.transparent))
+                : null,
+          ),
+          body: WebViewWidget(controller: web),
+        ),
+      );
+}
+
+/// Menú con todas las webs de Cinammon por temas (la misma lista que el desplegable «Webs» de la web).
+class WebsScreen extends StatelessWidget {
+  const WebsScreen({super.key});
+
+  static IconData icon(String n) => switch (n) {
+        'house' => LucideIcons.house,
+        'shopping-cart' => LucideIcons.shoppingCart,
+        'award' => LucideIcons.award,
+        'megaphone' => LucideIcons.megaphone,
+        'handshake' => LucideIcons.handshake,
+        'user' => LucideIcons.user,
+        'star' => LucideIcons.star,
+        'trophy' => LucideIcons.trophy,
+        'heart' => LucideIcons.heart,
+        'rocket' => LucideIcons.rocket,
+        'tag' => LucideIcons.tag,
+        'link' => LucideIcons.link,
+        'bot' => LucideIcons.bot,
+        'terminal' => LucideIcons.terminal,
+        'copy' => LucideIcons.copy,
+        'music' => LucideIcons.music,
+        'radio' => LucideIcons.radio,
+        'shield' => LucideIcons.shield,
+        'activity' => LucideIcons.activity,
+        'layers' => LucideIcons.layers,
+        'gem' => LucideIcons.gem,
+        'trending-up' => LucideIcons.trendingUp,
+        'book-open' => LucideIcons.bookOpen,
+        'key-round' => LucideIcons.keyRound,
+        'sparkles' => LucideIcons.sparkles,
+        'palette' => LucideIcons.palette,
+        'scale' => LucideIcons.scale,
+        'message-circle' => LucideIcons.messageCircle,
+        'server' => LucideIcons.server,
+        _ => LucideIcons.globe,
+      };
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Webs de Cinammon', style: TextStyle(fontWeight: FontWeight.w800))),
+        body: Loader<Map<String, dynamic>>(
+          load: () => Api.i.get('/webs'),
+          builder: (context, d, reload) {
+            final groups = (d['groups'] as List? ?? []).cast<Map<String, dynamic>>();
+            return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+              SectionTitle('Panel'),
+              _Tile(name: 'Panel de servidores', icon: LucideIcons.server, url: 'https://panel.cinammon.net'),
+              for (final g in groups) ...[
+                SectionTitle('${g['title']}'),
+                GridView.count(
+                  crossAxisCount: MediaQuery.sizeOf(context).width > 700 ? 4 : 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 2.9,
+                  children: [
+                    for (final w in (g['webs'] as List).cast<Map<String, dynamic>>()) _Tile(name: '${w['name']}', icon: icon('${w['icon']}'), url: '${w['url']}', grid: true),
+                  ],
+                ),
+              ],
+            ]);
+          },
+        ),
+      );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.name, required this.icon, required this.url, this.grid = false});
+  final String name;
+  final IconData icon;
+  final String url;
+  final bool grid;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: grid ? 0 : 8),
+        child: Box(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          onTap: () => openUrl(context, url, title: name),
+          child: Row(children: [
+            Icon(icon, color: C.pink, size: 20),
+            const SizedBox(width: 10),
+            Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+          ]),
+        ),
+      );
+}

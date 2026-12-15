@@ -1,15 +1,22 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
+import 'web.dart';
 
 /// Colores de Cinammon (rosa, morado y cian sobre fondo oscuro).
 class C {
+  /// Fondo de tarjeta destacada y de opción elegida, con el color de la temporada.
+  static Color get tint => Color.alphaBlend(pink.withValues(alpha: .14), card);
+  static Color get tintStrong => Color.alphaBlend(pink.withValues(alpha: .22), card);
+
   static const bg = Color(0xFF0C0814);
   static const card = Color(0xFF171022);
   static const line = Color(0xFF2A1F3A);
-  static const pink = Color(0xFFEC4899);
-  static const purple = Color(0xFFA855F7);
+  // Acento y secundario: cambian con la temporada (season.dart)
+  static Color pink = const Color(0xFFEC4899);
+  static Color purple = const Color(0xFFA855F7);
   static const cyan = Color(0xFF22D3EE);
   static const green = Color(0xFF22C55E);
   static const amber = Color(0xFFFBBF24);
@@ -40,7 +47,7 @@ ThemeData cinTheme() {
       fillColor: C.card,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.line)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.line)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.pink, width: 1.6)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: C.pink, width: 1.6)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(backgroundColor: C.pink, foregroundColor: Colors.white, minimumSize: const Size(0, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -118,11 +125,11 @@ class _LoaderState<T> extends State<Loader<T>> {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, size: 46, color: C.muted),
+            const Icon(LucideIcons.cloudOff, size: 46, color: C.muted),
             const SizedBox(height: 12),
             Text(error ?? 'Algo ha fallado.', textAlign: TextAlign.center, style: const TextStyle(color: C.muted)),
             const SizedBox(height: 16),
-            OutlinedButton.icon(onPressed: reload, icon: const Icon(Icons.refresh_rounded), label: const Text('Reintentar')),
+            OutlinedButton.icon(onPressed: reload, icon: const Icon(LucideIcons.refreshCw), label: const Text('Reintentar')),
           ]),
         ),
       );
@@ -131,7 +138,13 @@ class _LoaderState<T> extends State<Loader<T>> {
   }
 }
 
-Future<void> openUrl(BuildContext context, String url) async {
+/// Las webs de Cinammon se abren dentro de la app (móvil y Mac); lo demás, en el navegador.
+Future<void> openUrl(BuildContext context, String url, {String? title, bool external = false}) async {
+  final u = Uri.tryParse(url);
+  if (!external && u != null && webInside && isCinammon(u)) {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => WebPage(url: url, title: title)));
+    return;
+  }
   final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) toast(context, 'No se ha podido abrir el enlace.');
 }
@@ -175,10 +188,26 @@ class Avatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [C.pink, C.purple])),
+      decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [C.pink, C.purple])),
       child: Text(letter, style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .42, color: Colors.white)),
     );
     if (url == null || url!.isEmpty) return fallback;
     return ClipOval(child: Image.network(url!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback));
   }
+}
+
+/// La cineta de verdad (el mismo dibujo que la tienda).
+class Cineta extends StatelessWidget {
+  const Cineta({super.key, this.size = 24});
+  final double size;
+  @override
+  Widget build(BuildContext context) => Image.asset('assets/cineta.png', width: size, height: size, filterQuality: FilterQuality.medium);
+}
+
+/// El cinabrio de la economía de Discord (el mismo dibujo que Babel).
+class Cinabrio extends StatelessWidget {
+  const Cinabrio({super.key, this.size = 24});
+  final double size;
+  @override
+  Widget build(BuildContext context) => Image.asset('assets/cinabrio.png', width: size, height: size, filterQuality: FilterQuality.medium);
 }

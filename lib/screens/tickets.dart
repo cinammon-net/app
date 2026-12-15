@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
@@ -28,7 +29,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
             final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => NewTicketScreen(categories: categories)));
             if (ok == true) setState(() => k = UniqueKey());
           },
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(LucideIcons.plus),
           label: const Text('Nuevo ticket'),
         ),
         body: Loader<Map<String, dynamic>>(
@@ -40,7 +41,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
             if (list.isEmpty) {
               return ListView(children: const [
                 SizedBox(height: 120),
-                Icon(Icons.support_agent_rounded, size: 56, color: C.muted),
+                Icon(LucideIcons.headset, size: 56, color: C.muted),
                 SizedBox(height: 12),
                 Text('No tienes tickets', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 SizedBox(height: 6),
@@ -265,13 +266,13 @@ class _TicketChatState extends State<TicketChat> {
                           padding: const EdgeInsets.all(4),
                           child: Stack(children: [
                             ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.file(f, width: 62, height: 62, fit: BoxFit.cover)),
-                            Positioned(right: 0, top: 0, child: GestureDetector(onTap: () => setState(() => images.remove(f)), child: const CircleAvatar(radius: 10, backgroundColor: Colors.black87, child: Icon(Icons.close, size: 13)))),
+                            Positioned(right: 0, top: 0, child: GestureDetector(onTap: () => setState(() => images.remove(f)), child: const CircleAvatar(radius: 10, backgroundColor: Colors.black87, child: Icon(LucideIcons.x, size: 13)))),
                           ]),
                         ),
                     ]),
                   ),
                 Row(children: [
-                  IconButton(onPressed: sending ? null : pick, icon: const Icon(Icons.image_rounded, color: C.muted)),
+                  IconButton(onPressed: sending ? null : pick, icon: const Icon(LucideIcons.image, color: C.muted)),
                   Expanded(
                     child: TextField(
                       controller: text,
@@ -284,7 +285,7 @@ class _TicketChatState extends State<TicketChat> {
                   IconButton.filled(
                     style: IconButton.styleFrom(backgroundColor: C.pink),
                     onPressed: sending ? null : send,
-                    icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.send_rounded, color: Colors.white),
+                    icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(LucideIcons.send, color: Colors.white),
                   ),
                 ]),
               ]),

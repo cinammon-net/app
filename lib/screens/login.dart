@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
@@ -71,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
         userCode = j['user_code'] as String;
         busy = false;
       });
-      if (mounted) await openUrl(context, j['url'] as String);
+      if (mounted) await openUrl(context, j['url'] as String, external: true);
       poll?.cancel();
       final until = DateTime.now().add(const Duration(minutes: 10));
       poll = Timer.periodic(const Duration(seconds: 3), (t) async {
@@ -107,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Padding(
               padding: const EdgeInsets.all(28),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.open_in_browser_rounded, size: 52, color: C.pink),
+                Icon(LucideIcons.externalLink, size: 52, color: C.pink),
                 const SizedBox(height: 16),
                 const Text('Confirma en el navegador', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
@@ -134,8 +135,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(center: Alignment(0, -.6), radius: 1.1, colors: [Color(0xFF3B0F2E), C.bg]),
+        decoration: BoxDecoration(
+          gradient: RadialGradient(center: Alignment(0, -.6), radius: 1.1, colors: [Color.alphaBlend(C.pink.withValues(alpha: .25), C.bg), C.bg]),
         ),
         child: SafeArea(
           child: Center(
@@ -164,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(labelText: 'Correo', prefixIcon: Icon(Icons.mail_outline_rounded)),
+                        decoration: const InputDecoration(labelText: 'Correo', prefixIcon: Icon(LucideIcons.mail)),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -174,8 +175,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         onSubmitted: (_) => busy ? null : submit(),
                         decoration: InputDecoration(
                           labelText: 'Contraseña',
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
-                          suffixIcon: IconButton(icon: Icon(hide ? Icons.visibility_rounded : Icons.visibility_off_rounded), onPressed: () => setState(() => hide = !hide)),
+                          prefixIcon: const Icon(LucideIcons.lock),
+                          suffixIcon: IconButton(icon: Icon(hide ? LucideIcons.eye : LucideIcons.eyeOff), onPressed: () => setState(() => hide = !hide)),
                         ),
                       ),
                     ] else
@@ -207,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     else ...[
                       OutlinedButton.icon(
                         onPressed: busy ? null : browser,
-                        icon: const Icon(Icons.open_in_browser_rounded),
+                        icon: const Icon(LucideIcons.externalLink),
                         label: const Text('Entrar con el navegador (Discord)'),
                       ),
                       const SizedBox(height: 4),

@@ -1,7 +1,11 @@
+import 'dart:async';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
 import 'avisos.dart';
+import 'season.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
 import 'screens/inicio.dart';
@@ -14,6 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Api.i.load();
   await Avisos.i.init();
+  await Season.i.loadCached();
   runApp(const CinammonApp());
 }
 
@@ -25,15 +30,35 @@ class CinammonApp extends StatefulWidget {
 
 class _CinammonAppState extends State<CinammonApp> {
   bool logged = Api.i.loggedIn;
+  Timer? _season;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Cinammon',
-        debugShowCheckedModeBanner: false,
-        theme: cinTheme(),
-        home: logged
-            ? Shell(onLogout: () => setState(() => logged = false))
-            : LoginScreen(onDone: () => setState(() => logged = true)),
+  void initState() {
+    super.initState();
+    // Colores de la temporada: al abrir y cada hora (cambian de un día para otro)
+    Season.i.refresh();
+    _season = Timer.periodic(const Duration(hours: 1), (_) => Season.i.refresh());
+  }
+
+  @override
+  void dispose() {
+    _season?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+        valueListenable: Season.i.key,
+        builder: (context, season, _) => MaterialApp(
+          // Con otra temporada se dibuja todo de nuevo con sus colores
+          key: ValueKey(season),
+          title: 'Cinammon',
+          debugShowCheckedModeBanner: false,
+          theme: cinTheme(),
+          home: logged
+              ? Shell(onLogout: () => setState(() => logged = false))
+              : LoginScreen(onDone: () => setState(() => logged = true)),
+        ),
       );
 }
 
@@ -83,11 +108,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     ];
     final wide = MediaQuery.sizeOf(context).width >= 900;
     const items = [
-      (Icons.home_rounded, 'Inicio'),
-      (Icons.storefront_rounded, 'Tienda'),
-      (Icons.support_agent_rounded, 'Tickets'),
-      (Icons.groups_rounded, 'Comunidad'),
-      (Icons.person_rounded, 'Cuenta'),
+      (LucideIcons.house, 'Inicio'),
+      (LucideIcons.store, 'Tienda'),
+      (LucideIcons.headset, 'Tickets'),
+      (LucideIcons.users, 'Comunidad'),
+      (LucideIcons.user, 'Cuenta'),
     ];
     final body = IndexedStack(index: tab, children: pages);
     if (wide) {

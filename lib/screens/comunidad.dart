@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
@@ -21,9 +22,9 @@ class ComunidadScreen extends StatelessWidget {
             return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
               if (al != null)
                 Box(
-                  color: const Color(0xFF241330),
+                  color: C.tint,
                   child: Row(children: [
-                    const Icon(Icons.handshake_rounded, color: C.pink, size: 34),
+                    Icon(LucideIcons.handshake, color: C.pink, size: 34),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -35,7 +36,7 @@ class ComunidadScreen extends StatelessWidget {
                 ),
               if (list.isEmpty) ...[
                 const SizedBox(height: 40),
-                const Icon(Icons.groups_rounded, size: 56, color: C.muted),
+                const Icon(LucideIcons.users, size: 56, color: C.muted),
                 const SizedBox(height: 10),
                 const Text('Aún no tienes una comunidad partner', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
@@ -60,7 +61,7 @@ class ComunidadScreen extends StatelessWidget {
                     child: Box(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          Icon(Icons.workspace_premium_rounded, color: _levelColor('${l['key']}')),
+                          Icon(LucideIcons.award, color: _levelColor('${l['key']}')),
                           const SizedBox(width: 8),
                           Text('${l['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
                           const Spacer(),
@@ -115,7 +116,7 @@ class _Community extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 Row(children: [
-                  Icon(Icons.workspace_premium_rounded, size: 15, color: _levelColor('${lvl['key']}')),
+                  Icon(LucideIcons.award, size: 15, color: _levelColor('${lvl['key']}')),
                   const SizedBox(width: 4),
                   Text('${lvl['name'] ?? ''} · ${c['sap']} puntos', style: const TextStyle(color: C.muted, fontSize: 13)),
                 ]),
@@ -137,9 +138,9 @@ class _Community extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: () => openUrl(context, '${c['page']}'), icon: const Icon(Icons.public_rounded, size: 18), label: const Text('Página'))),
+              Expanded(child: OutlinedButton.icon(onPressed: () => openUrl(context, '${c['page']}'), icon: const Icon(LucideIcons.globe, size: 18), label: const Text('Página'))),
               const SizedBox(width: 8),
-              Expanded(child: FilledButton.icon(onPressed: () => openUrl(context, '${c['manage']}'), icon: const Icon(Icons.tune_rounded, size: 18), label: const Text('Gestionar'))),
+              Expanded(child: FilledButton.icon(onPressed: () => openUrl(context, '${c['manage']}'), icon: const Icon(LucideIcons.slidersHorizontal, size: 18), label: const Text('Gestionar'))),
             ]),
           ],
         ]),
