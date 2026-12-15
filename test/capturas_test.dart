@@ -12,6 +12,8 @@ import 'package:cinammon/screens/gestion.dart';
 import 'package:cinammon/screens/dudas.dart';
 import 'package:cinammon/screens/partners.dart';
 import 'package:cinammon/screens/promo.dart';
+import 'package:cinammon/screens/pagar.dart';
+import 'package:cinammon/screens/ajustes.dart';
 import 'package:cinammon/screens/login.dart';
 import 'package:cinammon/season.dart';
 import 'package:cinammon/screens/servidores.dart';
@@ -35,7 +37,13 @@ final partners = jsonDecode(File('test/partners.json').readAsStringSync()) as Ma
 
 final promo = jsonDecode(File('test/promo.json').readAsStringSync()) as Map<String, dynamic>;
 
+final tiendaJ = jsonDecode(File('test/tienda.json').readAsStringSync()) as Map<String, dynamic>;
+
 Map<String, dynamic> datos(String path) {
+  if (path == '/tienda/cinetas') return tiendaJ['cinetas'] as Map<String, dynamic>;
+  if (path == '/tienda/compras') return tiendaJ['compras'] as Map<String, dynamic>;
+  if (path.startsWith('/tienda/facturas/')) return tiendaJ['factura'] as Map<String, dynamic>;
+  if (path == '/cuenta') return tiendaJ['cuenta'] as Map<String, dynamic>;
   if (path == '/publicidad') return promo['publicidad'] as Map<String, dynamic>;
   if (path.startsWith('/publicidad/')) return promo['anuncio'] as Map<String, dynamic>;
   if (path == '/patrocinio') return promo['patrocinio'] as Map<String, dynamic>;
@@ -331,6 +339,12 @@ void main() {
   testWidgets('partners', (t) => shot(t, const PartnersScreen(), '24-partners'));
   testWidgets('mi-comunidad', (t) => shot(t, const MiComunidadScreen(), '25-mi-comunidad'));
   testWidgets('dudas', (t) => shot(t, const DudasScreen(), '26-dudas'));
+  testWidgets('compras', (t) => shot(t, const ComprasScreen(), '32-compras'));
+  testWidgets('factura', (t) => shot(t, const FacturaScreen(id: 31), '33-pagar'));
+  testWidgets('perfil', (t) => shot(t, const PerfilScreen(), '34-perfil'));
+  testWidgets('seguridad', (t) => shot(t, const SeguridadScreen(), '35-seguridad'));
+  testWidgets('carnet', (t) => shot(t, const CarnetScreen(), '36-carnet'));
+  testWidgets('discord', (t) => shot(t, const DiscordScreen(), '37-discord'));
   testWidgets('patrocinio', (t) => shot(t, const PatrocinioScreen(), '27-patrocinio'));
   testWidgets('mi-patrocinio', (t) => shot(t, const MiPatrocinioScreen(id: 3), '28-mi-patrocinio'));
   testWidgets('publicidad', (t) => shot(t, const PublicidadScreen(), '29-publicidad'));

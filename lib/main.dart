@@ -12,6 +12,8 @@ import 'screens/dudas.dart';
 import 'screens/economia.dart';
 import 'screens/partners.dart';
 import 'screens/promo.dart';
+import 'screens/ajustes.dart';
+import 'screens/pagar.dart';
 import 'screens/gestion.dart';
 import 'screens/inicio.dart';
 import 'screens/servidores.dart';
@@ -33,6 +35,13 @@ Future<void> main() async {
   }
 
   nativeFor = _native;
+  nativeStore = (to, id) => switch (to) {
+        'renewals' => const ComprasScreen(),
+        'coins' => const TiendaScreen(tab: 1),
+        'store' => const TiendaScreen(),
+        'invoice' when id != null => FacturaScreen(id: id),
+        _ => null,
+      };
   await step('sesión', Api.i.load);
   await step('avisos', Avisos.i.init);
   await step('temporada', Season.i.loadCached);
@@ -77,6 +86,22 @@ Widget? _native(Uri u) {
     return null;
   }
 
+  // Tienda y ajustes de la cuenta (1.1.3)
+  if (h == 'store.cinammon.net' || h == 'billing.cinammon.net') {
+    if (seg.isEmpty || seg.first == 'store') return seg.length <= 2 && !(seg.length == 2 && seg[1] == 'dominios') ? const TiendaScreen() : null;
+    if (seg.length == 3 && seg.first == 'invoices' && seg[2] == 'pay' && int.tryParse(seg[1]) != null) return FacturaScreen(id: int.parse(seg[1]));
+    return switch (seg.first) {
+      'coins' || 'cinetas' || 'monedas' when seg.length == 1 => const TiendaScreen(tab: 1),
+      'renovaciones' || 'dashboard' when seg.length == 1 => const ComprasScreen(),
+      _ => null,
+    };
+  }
+  if (web && seg.isNotEmpty) {
+    final s0 = seg.join('/');
+    if (s0 == 'settings/profile' || s0 == 'settings') return const PerfilScreen();
+    if (s0 == 'settings/password') return const SeguridadScreen();
+    if (s0 == 'carnet') return const CarnetScreen();
+  }
   if (h == 'patrocinio.cinammon.net') return promo(['patrocinio', ...seg]);
   if (h == 'publicidad.cinammon.net') return promo(['publicidad', ...seg]);
   if (web && seg.isNotEmpty) {

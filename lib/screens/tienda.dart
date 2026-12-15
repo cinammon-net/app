@@ -3,20 +3,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'pagar.dart';
 
-/// Tienda: cinetas (saldo e historial) y planes por categoría.
+/// Tienda: planes por categoría, cinetas (premio diario, misiones, comprar e historial) y mis compras (1.1.3).
 class TiendaScreen extends StatelessWidget {
-  const TiendaScreen({super.key});
+  const TiendaScreen({super.key, this.tab = 0});
+  final int tab;
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 2,
+        length: 3,
+        initialIndex: tab,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Tienda', style: TextStyle(fontWeight: FontWeight.w800)),
-            bottom: TabBar(indicatorColor: C.pink, labelColor: C.text, tabs: [Tab(text: 'Planes'), Tab(text: 'Cinetas')]),
+            bottom: TabBar(indicatorColor: C.pink, labelColor: C.text, tabs: [Tab(text: 'Planes'), Tab(text: 'Cinetas'), Tab(text: 'Mis compras')]),
           ),
-          body: const TabBarView(children: [_Planes(), _Cinetas()]),
+          body: const TabBarView(children: [_Planes(), _Cinetas(), ComprasScreen(embedded: true)]),
         ),
       );
 }
@@ -139,18 +142,13 @@ class _PlanScreenState extends State<PlanScreen> {
         if (egg != null) 'egg': egg,
       });
       if (!mounted) return;
-      final url = (j['pay_url'] ?? j['checkout_url']) as String?;
-      await showDialog<void>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Pedido creado'),
-          content: Text('Factura ${j['number'] ?? ''} por ${money((j['amount'] as num?) ?? 0)}.\nSe abre la página segura de pago de Cinammon con tu sesión iniciada.'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Luego')),
-            FilledButton(onPressed: () => {Navigator.pop(c), if (url != null) openUrl(context, url, external: true)}, child: const Text('Pagar ahora')),
-          ],
-        ),
-      );
+      final id = (j['invoice_id'] as num?)?.toInt();
+      if (id != null) {
+        await abrirFactura(context, id);
+      } else {
+        final url = (j['pay_url'] ?? j['checkout_url']) as String?;
+        if (url != null) await openUrl(context, url, external: true);
+      }
     } catch (e) {
       if (mounted) toast(context, '$e');
     } finally {
@@ -226,7 +224,7 @@ class _PlanScreenState extends State<PlanScreen> {
               child: buying ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : Text(sel == null ? 'Comprar' : 'Comprar por ${money((sel['price'] as num?) ?? 0)}'),
             ),
             const SizedBox(height: 8),
-            const Text('Pagas en la página segura de Cinammon (PayPal, cripto o transferencia). Tu servidor se crea al confirmarse el pago.', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
+            const Text('Al comprar eliges cómo pagar. Tu servidor se crea al confirmarse el pago.', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
           ]);
         },
       ),
@@ -234,9 +232,13 @@ class _PlanScreenState extends State<PlanScreen> {
   }
 }
 
-class _Cinetas extends StatelessWidget {
+class _Cinetas extends StatefulWidget {
   const _Cinetas();
+  @override
+  State<_Cinetas> createState() => _CinetasState();
+}
 
+class _CinetasState extends State<_Cinetas> {
   static const reasons = {
     'checkin': 'Premio diario',
     'discord_bonus': 'Premio de Discord',
@@ -248,12 +250,36 @@ class _Cinetas extends StatelessWidget {
     'refund': 'Devolución',
     'admin': 'Ajuste del equipo',
   };
+  bool busy = false;
+
+  Future<void> _hacer(Future<Map<String, dynamic>> Function() f, Future<void> Function() reload) async {
+    setState(() => busy = true);
+    try {
+      final r = await f();
+      if (mounted) toast(context, '${r['message'] ?? 'Hecho.'}');
+      await reload();
+    } on ApiError catch (e) {
+      if (mounted) toast(context, e.message);
+    }
+    if (mounted) setState(() => busy = false);
+  }
 
   @override
   Widget build(BuildContext context) => Loader<Map<String, dynamic>>(
-        load: () => Api.i.get('/coins'),
+        load: () async {
+          final r = await Future.wait([Api.i.get('/tienda/cinetas'), Api.i.get('/coins')]);
+          return {...r[0], 'items': r[1]['items']};
+        },
         builder: (context, d, reload) {
           final items = (d['items'] as List? ?? []).cast<Map<String, dynamic>>();
+          final ck = (d['checkin'] as Map?)?.cast<String, dynamic>() ?? {};
+          final rewards = (ck['rewards'] as List? ?? []).map((e) => (e as num).toInt()).toList();
+          final streak = (ck['streak'] as num?)?.toInt() ?? 0;
+          final missions = (d['missions'] as List? ?? []).cast<Map<String, dynamic>>();
+          final ready = missions.where((m) => m['ready'] == true).length;
+          final packs = (d['packs'] as List? ?? []).cast<Map<String, dynamic>>();
+          final pending = (d['pending'] as List? ?? []).cast<Map<String, dynamic>>();
+          final reset = Duration(seconds: (d['missions_reset'] as num?)?.toInt() ?? 0);
           return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
             Box(
               color: C.tint,
@@ -262,17 +288,125 @@ class _Cinetas extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text('${d['coins'] ?? 0}', style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900)),
                 const Text('cinetas', style: TextStyle(color: C.muted)),
-                const SizedBox(height: 14),
-                Row(children: [
-                  Expanded(child: FilledButton.icon(onPressed: () => openStore(context, 'coins'), icon: const Icon(LucideIcons.plus), label: const Text('Conseguir'))),
-                  const SizedBox(width: 10),
-                  Expanded(child: OutlinedButton.icon(onPressed: () => openStore(context, 'store'), icon: const Icon(LucideIcons.shoppingBag), label: const Text('Gastar'))),
-                ]),
+                const SizedBox(height: 6),
+                Text('Hoy has ganado ${d['earned_today'] ?? 0} de ${d['daily_cap'] ?? 0} posibles', style: const TextStyle(color: C.muted, fontSize: 12)),
               ]),
+            ),
+            const SectionTitle('Premio diario'),
+            Box(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  for (var i = 0; i < rewards.length; i++)
+                    Expanded(
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: i < streak ? C.pink.withValues(alpha: .25) : C.bg,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: i == streak && ck['done'] != true ? C.pink : C.line),
+                        ),
+                        child: Column(children: [
+                          Text('Día ${i + 1}', style: const TextStyle(color: C.muted, fontSize: 10)),
+                          Text('+${rewards[i]}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                        ]),
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: ck['done'] == true || busy ? null : () => _hacer(() => Api.i.post('/tienda/premio-diario', {}), reload),
+                    icon: Icon(ck['done'] == true ? LucideIcons.circleCheck : LucideIcons.gift),
+                    label: Text(ck['done'] == true ? 'Ya lo has recogido hoy. Vuelve mañana' : 'Recoger el premio de hoy'),
+                  ),
+                ),
+              ]),
+            ),
+            SectionTitle('Misiones de hoy · cambian en ${reset.inHours} h ${reset.inMinutes % 60} min'),
+            Box(
+              child: Column(children: [
+                for (final m in missions)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(children: [
+                      Icon(m['done'] == true ? LucideIcons.circleCheck : (m['ready'] == true ? LucideIcons.gift : LucideIcons.circle),
+                          color: m['done'] == true ? C.green : (m['ready'] == true ? C.amber : C.muted), size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text('${m['label']}', style: TextStyle(fontWeight: FontWeight.w600, decoration: m['done'] == true ? TextDecoration.lineThrough : null))),
+                      Text('+${m['reward']}', style: const TextStyle(fontWeight: FontWeight.w800, color: C.cyan)),
+                    ]),
+                  ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: ready == 0 || busy ? null : () => _hacer(() => Api.i.post('/tienda/misiones', {}), reload),
+                    child: Text(ready == 0 ? 'Termina una misión para cobrarla' : 'Cobrar $ready ${ready == 1 ? 'misión' : 'misiones'}'),
+                  ),
+                ),
+              ]),
+            ),
+            if (pending.isNotEmpty) ...[
+              const SectionTitle('Compras sin pagar'),
+              for (final p in pending)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Box(
+                    onTap: () async {
+                      await abrirFactura(context, (p['id'] as num).toInt());
+                      await reload();
+                    },
+                    child: Row(children: [
+                      const Icon(LucideIcons.clock, color: C.amber),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text('${p['concept']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                      Text(money((p['amount'] as num?) ?? 0), style: const TextStyle(fontWeight: FontWeight.w800)),
+                      const Icon(LucideIcons.chevronRight, color: C.muted),
+                    ]),
+                  ),
+                ),
+            ],
+            const SectionTitle('Comprar cinetas'),
+            GridView.count(
+              crossAxisCount: MediaQuery.sizeOf(context).width > 700 ? 4 : 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.25,
+              children: [
+                for (final p in packs)
+                  Box(
+                    onTap: busy
+                        ? null
+                        : () async {
+                            setState(() => busy = true);
+                            try {
+                              final j = await Api.i.post('/tienda/cinetas/comprar', {'pack': p['key']});
+                              if (context.mounted) await abrirFactura(context, (j['id'] as num).toInt());
+                              await reload();
+                            } on ApiError catch (e) {
+                              if (context.mounted) toast(context, e.message);
+                            }
+                            if (mounted) setState(() => busy = false);
+                          },
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const Cineta(size: 30),
+                      const SizedBox(height: 4),
+                      Text('${p['coins']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20)),
+                      if (((p['bonus'] as num?) ?? 0) > 0) Text('+${p['bonus']} de regalo', style: const TextStyle(color: C.green, fontSize: 11, fontWeight: FontWeight.w700)),
+                      Text('${p['name']}', style: const TextStyle(color: C.muted, fontSize: 12)),
+                      const SizedBox(height: 4),
+                      Text(money(((p['price'] as Map?)?['eur'] as num?) ?? 0), style: const TextStyle(fontWeight: FontWeight.w800, color: C.cyan)),
+                    ]),
+                  ),
+              ],
             ),
             const SectionTitle('Historial'),
             if (items.isEmpty) const Box(child: Text('Aún no tienes movimientos.', style: TextStyle(color: C.muted))),
-            for (final t in items)
+            for (final t in items.take(40))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Box(

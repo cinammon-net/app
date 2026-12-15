@@ -1,0 +1,264 @@
+{
+ "cinetas": {
+  "coins": 2480,
+  "earned_today": 35,
+  "daily_cap": 150,
+  "checkin": {
+   "rewards": [
+    5,
+    6,
+    7,
+    8,
+    10,
+    12,
+    25
+   ],
+   "streak": 3,
+   "done": false
+  },
+  "missions": [
+   {
+    "key": "d_vote",
+    "label": "Vota por Cinammon en una web de servidores",
+    "reward": 8,
+    "done": true,
+    "ready": false
+   },
+   {
+    "key": "d_reto",
+    "label": "Acierta un reto del chat de Discord",
+    "reward": 10,
+    "done": false,
+    "ready": true
+   },
+   {
+    "key": "d_level",
+    "label": "Sube de nivel en Discord",
+    "reward": 10,
+    "done": false,
+    "ready": false
+   },
+   {
+    "key": "d_todas",
+    "label": "Completa las 3 misiones de hoy",
+    "reward": 10,
+    "done": false,
+    "ready": false
+   }
+  ],
+  "missions_reset": 15896,
+  "packs": [
+   {
+    "key": "m600",
+    "name": "Bolsa pequeña",
+    "coins": 600,
+    "bonus": 0,
+    "price": {
+     "eur": 1.99
+    }
+   },
+   {
+    "key": "m1500",
+    "name": "Bolsa mediana",
+    "coins": 1500,
+    "bonus": 0,
+    "price": {
+     "eur": 4.99
+    }
+   },
+   {
+    "key": "m3300",
+    "name": "Cofre",
+    "coins": 3300,
+    "bonus": 300,
+    "price": {
+     "eur": 9.99
+    }
+   },
+   {
+    "key": "m7000",
+    "name": "Tesoro",
+    "coins": 7000,
+    "bonus": 1000,
+    "price": {
+     "eur": 19.99
+    }
+   }
+  ],
+  "pending": [],
+  "free_servers": [],
+  "coins_per_euro": 300
+ },
+ "compras": {
+  "coins": 2480,
+  "renewals": [
+   {
+    "kind": "server",
+    "name": "Survival con amigos",
+    "sub": "Iron",
+    "date": "2026-12-19T12:00:00+01:00",
+    "suspended": false,
+    "order_id": 7,
+    "price": 3.99,
+    "unit": "mes",
+    "invoice": {
+     "id": 31,
+     "number": "CIN-202612-0031",
+     "amount": 3.99,
+     "status": "pending"
+    },
+    "invoice_on": null
+   },
+   {
+    "kind": "free",
+    "name": "Bot de pruebas",
+    "sub": "Servidor gratis · se paga con cinetas",
+    "date": "2026-12-17T12:00:00+01:00",
+    "suspended": false,
+    "order_id": 9,
+    "durations": {
+     "7": 140,
+     "14": 280,
+     "30": 600
+    },
+    "can_renew": true,
+    "until": 1797500000
+   }
+  ],
+  "invoices": [
+   {
+    "id": 31,
+    "number": "CIN-202612-0031",
+    "amount": 3.99,
+    "status": "pending",
+    "concept": "Survival con amigos",
+    "plan": "Iron",
+    "kind": "server",
+    "created_at": "2026-12-12T10:00:00+01:00"
+   },
+   {
+    "id": 22,
+    "number": "CIN-202611-0022",
+    "amount": 3.99,
+    "status": "paid",
+    "concept": "Survival con amigos",
+    "plan": "Iron",
+    "kind": "server",
+    "created_at": "2026-11-12T10:00:00+01:00"
+   },
+   {
+    "id": 18,
+    "number": "CIN-202611-M0018",
+    "amount": 4.99,
+    "status": "paid",
+    "concept": "Bolsa mediana",
+    "plan": "Bolsa mediana",
+    "kind": "coins",
+    "created_at": "2026-11-05T10:00:00+01:00"
+   }
+  ]
+ },
+ "factura": {
+  "invoice": {
+   "id": 31,
+   "number": "CIN-202612-0031",
+   "amount": 3.99,
+   "status": "pending",
+   "concept": "Survival con amigos",
+   "plan": "Iron",
+   "kind": "server",
+   "due_at": "2026-12-19T12:00:00+01:00",
+   "admin_note": null,
+   "has_proof": false
+  },
+  "methods": [
+   {
+    "key": "transfer",
+    "label": "Transferencia bancaria",
+    "auto": false,
+    "details": {
+     "IBAN": "ES00 0000 0000 0000 0000 0000",
+     "Titular": "Cinammon",
+     "BIC": "XXXXESXX"
+    }
+   },
+   {
+    "key": "bizum",
+    "label": "Bizum",
+    "auto": false,
+    "details": {
+     "Teléfono": "+34 600 000 000",
+     "Titular": "Cinammon"
+    }
+   },
+   {
+    "key": "paypal",
+    "label": "PayPal",
+    "auto": true,
+    "details": null
+   }
+  ],
+  "owner_free": false,
+  "can_cancel": false,
+  "document": false
+ },
+ "cuenta": {
+  "id": 42,
+  "name": "Alex",
+  "email": "alex@ejemplo.com",
+  "email_verified": true,
+  "avatar": null,
+  "own_avatar": false,
+  "created_at": "2026-11-10T10:00:00+01:00",
+  "two_factor": false,
+  "discord": {
+   "linked": true,
+   "id": "1"
+  },
+  "connections": [
+   {
+    "key": "discord",
+    "name": "Discord",
+    "linked": true
+   },
+   {
+    "key": "google",
+    "name": "Google",
+    "linked": false
+   },
+   {
+    "key": "github",
+    "name": "GitHub",
+    "linked": false
+   }
+  ],
+  "birthday": {
+   "day": 3,
+   "month": 5,
+   "public": true,
+   "label": "3 de mayo",
+   "days_until": 139
+  },
+  "roles": [
+   "Cliente Cinammon",
+   "Constructor"
+  ],
+  "carnet": {
+   "avatar": null,
+   "deco": null,
+   "number": 42,
+   "banner": null,
+   "partners": [
+    {
+     "name": "Isla Bloques",
+     "number": "PTN-007",
+     "avatar": null,
+     "color": "#22c55e",
+     "level": "Plata",
+     "since": "2026-11-20T10:00:00+01:00"
+    }
+   ],
+   "booster": null
+  }
+ }
+}

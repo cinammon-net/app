@@ -5,6 +5,8 @@ import '../api.dart';
 import '../ui.dart';
 import '../update.dart';
 import '../web.dart';
+import 'ajustes.dart';
+import 'pagar.dart';
 
 /// Cuenta: perfil, insignias, carnet, ajustes y cerrar sesión.
 class CuentaScreen extends StatelessWidget {
@@ -18,10 +20,14 @@ class CuentaScreen extends StatelessWidget {
           load: () => Api.i.get('/me'),
           builder: (context, d, reload) {
             final u = d['user'] as Map<String, dynamic>;
-            final web = (u['web'] as Map?)?.cast<String, dynamic>() ?? {};
             final roles = (u['roles'] as List? ?? []).cast<String>();
             final store = d['store'] as Map<String, dynamic>?;
             final ref = store?['referral'] as Map<String, dynamic>?;
+            Future<void> ir(Widget w) async {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+              await reload();
+            }
+
             return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
               Box(
                 child: Column(children: [
@@ -57,15 +63,15 @@ class CuentaScreen extends StatelessWidget {
               SectionTitle('Cinammon'),
               _Item(icon: LucideIcons.layoutGrid, label: 'Todas las webs de Cinammon', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WebsScreen()))),
               const SectionTitle('Tu cuenta'),
-              _Item(icon: LucideIcons.idCard, label: 'Mi carnet', onTap: () => openUrl(context, '${web['carnet']}')),
-              _Item(icon: LucideIcons.settings, label: 'Ajustes del perfil', onTap: () => openUrl(context, '${web['settings']}')),
-              _Item(icon: LucideIcons.receiptText, label: 'Facturas y renovaciones', onTap: () => openStore(context, 'renewals')),
+              _Item(icon: LucideIcons.idCard, label: 'Mi carnet', onTap: () => ir(const CarnetScreen())),
+              _Item(icon: LucideIcons.userPen, label: 'Perfil: nombre, correo, foto y cumpleaños', onTap: () => ir(const PerfilScreen())),
+              _Item(icon: LucideIcons.receiptText, label: 'Mis compras: facturas y renovaciones', onTap: () => ir(const ComprasScreen())),
               _Item(
                 icon: u['two_factor'] == true ? LucideIcons.shieldCheck : LucideIcons.shield,
-                label: u['two_factor'] == true ? 'Verificación en dos pasos activada' : 'Activar la verificación en dos pasos',
-                onTap: () => openUrl(context, 'https://panel.cinammon.net/settings/password'),
+                label: u['two_factor'] == true ? 'Contraseña y seguridad' : 'Contraseña y seguridad · activa la verificación en dos pasos',
+                onTap: () => ir(const SeguridadScreen()),
               ),
-              _Item(icon: LucideIcons.messageCircle, label: u['discord_linked'] == true ? 'Discord vinculado' : 'Vincular Discord', onTap: () => openUrl(context, 'https://discord.cinammon.net')),
+              _Item(icon: LucideIcons.messageCircle, label: u['discord_linked'] == true ? 'Discord vinculado' : 'Vincular Discord', onTap: () => ir(const DiscordScreen())),
               const SectionTitle('Ayuda'),
               _Item(icon: LucideIcons.fileText, label: 'Términos y privacidad', onTap: () => openUrl(context, 'https://legal.cinammon.net')),
               _Item(icon: LucideIcons.activity, label: 'Estado de los servicios', onTap: () => openUrl(context, 'https://status.cinammon.net')),
@@ -129,7 +135,7 @@ class _Item extends StatelessWidget {
             Icon(icon, color: C.pink),
             const SizedBox(width: 12),
             Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
-            const Icon(LucideIcons.externalLink, size: 18, color: C.muted),
+            const Icon(LucideIcons.chevronRight, size: 18, color: C.muted),
           ]),
         ),
       );

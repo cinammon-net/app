@@ -165,7 +165,15 @@ void toast(BuildContext context, String msg) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
 
 /// Abre la tienda con la sesión ya iniciada (pagar, cinetas, renovaciones).
+/// Partes de la tienda que ya tienen pantalla propia (1.1.3): la pone main.dart.
+Widget? Function(String to, int? id)? nativeStore;
+
 Future<void> openStore(BuildContext context, String to, {int? id}) async {
+  final w = nativeStore?.call(to, id);
+  if (w != null) {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+    return;
+  }
   try {
     final j = await Api.i.get('/store-url?to=$to${id != null ? '&id=$id' : ''}');
     if (context.mounted) await openUrl(context, j['url'] as String);
