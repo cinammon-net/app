@@ -86,7 +86,7 @@ class CuentaScreen extends StatelessWidget {
                 label: const Text('Cerrar sesión'),
               ),
               const SizedBox(height: 10),
-              const Text('Cinammon · versión 1.0.4', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
+              const Text('Cinammon · versión 1.0.5', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
             ]);
           },
         ),

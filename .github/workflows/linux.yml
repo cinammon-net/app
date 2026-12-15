@@ -1,0 +1,79 @@
+name: Linux
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev libjsoncpp-dev xvfb imagemagick libfuse2 > /dev/null
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Versión
+        run: |
+          echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')" >> $GITHUB_ENV
+      - run: flutter pub get
+      - run: flutter build linux --release
+      - name: Paquete .deb
+        run: |
+          B=build/linux/x64/release/bundle
+          D=pkg/deb
+          mkdir -p $D/DEBIAN $D/opt/cinammon $D/usr/bin $D/usr/share/applications $D/usr/share/icons/hicolor/512x512/apps build/instalador
+          cp -r $B/* $D/opt/cinammon/
+          ln -s /opt/cinammon/cinammon $D/usr/bin/cinammon
+          cp linux/paquete/cinammon.desktop $D/usr/share/applications/
+          convert assets/icon/app-icon.png -resize 512x512 $D/usr/share/icons/hicolor/512x512/apps/cinammon.png
+          cat > $D/DEBIAN/control <<CTRL
+          Package: cinammon
+          Version: ${APP_VERSION}
+          Section: net
+          Priority: optional
+          Architecture: amd64
+          Depends: libgtk-3-0, libsecret-1-0
+          Maintainer: Cinammon <soporte@cinammon.net>
+          Homepage: https://cinammon.net
+          Description: App de Cinammon
+           Tu hosting, tus cinetas, tus tickets y tu comunidad de Cinammon.
+          CTRL
+          sed -i 's/^          //' $D/DEBIAN/control
+          dpkg-deb --root-owner-group --build $D "build/instalador/cinammon_${APP_VERSION}_amd64.deb"
+      - name: AppImage
+        run: |
+          A=pkg/Cinammon.AppDir
+          mkdir -p $A/usr
+          cp -r build/linux/x64/release/bundle $A/usr/bin
+          cp linux/paquete/cinammon.desktop $A/
+          convert assets/icon/app-icon.png -resize 256x256 $A/cinammon.png
+          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/cinammon" "$@"\n' > $A/AppRun
+          chmod +x $A/AppRun
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run $A "build/instalador/Cinammon_${APP_VERSION}_amd64.AppImage"
+      - name: Abrir la app y hacer una captura
+        continue-on-error: true
+        run: |
+          mkdir -p capturas
+          Xvfb :99 -screen 0 1280x800x24 &
+          sleep 2
+          DISPLAY=:99 build/linux/x64/release/bundle/cinammon > capturas/linux-log.txt 2>&1 &
+          sleep 25
+          DISPLAY=:99 import -window root capturas/linux.png
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Captura-Linux
+          path: capturas/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cinammon-Linux
+          path: build/instalador/*

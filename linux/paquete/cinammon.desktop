@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cinammon
+Comment=Tu hosting, tus cinetas, tus tickets y tu comunidad
+Exec=cinammon
+Icon=cinammon
+Categories=Network;Utility;
+Terminal=false
+StartupWMClass=cinammon
