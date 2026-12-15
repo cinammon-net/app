@@ -52,12 +52,15 @@ class _WebPageState extends State<WebPage> {
         },
         onNavigationRequest: (r) {
           final u = Uri.tryParse(r.url);
-          // Enlaces de apps (mailto:, discord://, intent://…) fuera
-          if (u == null || !(u.scheme == 'http' || u.scheme == 'https')) {
-            if (u != null) launchUrl(u, mode: LaunchMode.externalApplication);
-            return NavigationDecision.prevent;
+          if (u == null) return NavigationDecision.prevent;
+          // Marcos de dentro de la página (widget de Discord, anuncios…) y direcciones internas (about:blank, data:,
+          // blob:) se quedan dentro. Antes about:blank iba «fuera» y el Mac preguntaba con qué abrirlo (1.0.8).
+          if (!r.isMainFrame || const ['http', 'https', 'about', 'data', 'blob', 'javascript'].contains(u.scheme)) {
+            return NavigationDecision.navigate;
           }
-          return NavigationDecision.navigate;
+          // Enlaces de apps (mailto:, discord://, intent://…), fuera
+          launchUrl(u, mode: LaunchMode.externalApplication);
+          return NavigationDecision.prevent;
         },
       ))
       ..loadRequest(Uri.parse(widget.url));
