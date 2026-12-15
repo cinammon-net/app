@@ -1,0 +1,209 @@
+// Capturas de las pantallas con datos de ejemplo (sin datos reales de nadie).
+// flutter test test/capturas_test.dart --update-goldens  → test/capturas/*.png
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cinammon/api.dart';
+import 'package:cinammon/avisos.dart';
+import 'package:cinammon/main.dart';
+import 'package:cinammon/screens/login.dart';
+import 'package:cinammon/screens/tickets.dart';
+import 'package:cinammon/screens/tienda.dart';
+import 'package:cinammon/ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+String iso(Duration ago) => DateTime.now().subtract(ago).toUtc().toIso8601String();
+
+Map<String, dynamic> datos(String path) {
+  if (path.startsWith('/me')) {
+    return {
+      'user': {
+        'id': 12, 'name': 'Lucía', 'email': 'lucia@ejemplo.com', 'avatar': null, 'discord_linked': true,
+        'roles': ['Cliente Cinammon', 'Partner Cinammon', 'Coleccionista'], 'staff': false, 'two_factor': true,
+        'web': {'panel': 'https://panel.cinammon.net', 'carnet': '', 'settings': ''},
+      },
+      'store': {
+        'coins': 2480, 'streak': 9,
+        'referral': {'url': 'https://billing.cinammon.net/r/lucia', 'invited': 4, 'active': 2},
+        'orders': [
+          {'id': 1, 'name': 'Survival con amigos', 'status': 'active', 'renews_at': DateTime.now().add(const Duration(days: 3)).toIso8601String(), 'free': false},
+          {'id': 2, 'name': 'Bot de mi Discord', 'status': 'active', 'renews_at': DateTime.now().add(const Duration(days: 24)).toIso8601String(), 'free': false},
+          {'id': 3, 'name': 'Servidor gratis', 'status': 'active', 'renews_at': null, 'free': true},
+        ],
+      },
+      'changelog': {
+        'version': 'v2.12.0', 'title': 'Apelaciones, verificación y mascotas que viajan',
+        'changes': ['Apelaciones en apelar.cinammon.net', 'Verificación al entrar con Cinammon Security', 'Tus mascotas traen regalos de sus viajes'],
+        'url': 'https://changelog.cinammon.net',
+      },
+    };
+  }
+  if (path.startsWith('/notifications')) {
+    return {
+      'items': [
+        {'id': 'tm1', 'kind': 'ticket', 'title': 'Respuesta en «No arranca mi servidor»', 'body': 'Ya lo hemos revisado: faltaba memoria. Prueba ahora.', 'at': iso(const Duration(minutes: 12)), 'ticket_id': 41},
+        {'id': 'rn1', 'kind': 'renewal', 'title': 'Renovación de Survival con amigos', 'body': 'Vence en 3 días.', 'at': iso(const Duration(hours: 5))},
+        {'id': 'mt1', 'kind': 'maintenance', 'title': 'Mantenimiento programado', 'body': 'Mejoras en el nodo de Miami. Unos 10 minutos.', 'at': iso(const Duration(hours: 20))},
+      ],
+    };
+  }
+  if (path.startsWith('/plans')) {
+    Map<String, dynamic> plan(int id, String n, int ram, int cpu, int disk, double price, {bool pop = false}) => {
+          'id': id, 'name': n, 'ram_mb': ram, 'cpu_pct': cpu, 'storage_gb': disk, 'price': price, 'coin_cost': null, 'popular': pop,
+          'features': ['Java y Bedrock', 'Instalador de modpacks', 'Backups automáticos', 'Protección DDoS', 'Soporte 24/7'],
+        };
+    return {
+      'plans': {
+        'categories': [
+          {'key': 'minecraft', 'title': 'Minecraft', 'tagline': 'Servidores de Minecraft con modpacks en un clic y backups automáticos.', 'plans': [
+            plan(1, 'Coal', 2048, 100, 10, 1.99), plan(2, 'Iron', 4096, 150, 20, 3.99, pop: true), plan(3, 'Gold', 6144, 200, 30, 5.99), plan(4, 'Diamond', 8192, 300, 50, 7.99), plan(5, 'Netherite', 12288, 400, 80, 11.99),
+          ]},
+          {'key': 'survival', 'title': 'Survival', 'plans': []},
+          {'key': 'bots', 'title': 'Bots', 'plans': []},
+          {'key': 'ranks', 'title': 'Rangos VIP', 'plans': []},
+        ],
+      },
+    };
+  }
+  if (path.startsWith('/quote')) {
+    return {
+      'plan': {'id': 2, 'name': 'Iron', 'rank': false},
+      'cycles': [
+        {'key': 'monthly', 'label': 'Mensual', 'base': 3.99, 'price': 3.59, 'discount': 10, 'reason': 'Partners Cinammon'},
+        {'key': 'quarterly', 'label': 'Trimestral', 'base': 11.37, 'price': 10.23, 'discount': 10, 'reason': 'Partners Cinammon'},
+        {'key': 'yearly', 'label': 'Anual', 'base': 38.30, 'price': 34.47, 'discount': 10, 'reason': 'Partners Cinammon'},
+      ],
+      'egg_choices': [],
+      'store_blocked': false,
+    };
+  }
+  if (path.startsWith('/coins')) {
+    return {
+      'coins': 2480,
+      'items': [
+        {'id': 1, 'amount': 50, 'reason': 'checkin', 'detail': null, 'at': iso(const Duration(hours: 3))},
+        {'id': 2, 'amount': 1000, 'reason': 'discord_bonus', 'detail': 'Por añadir el bot a tu servidor', 'at': iso(const Duration(days: 1))},
+        {'id': 3, 'amount': -600, 'reason': 'renewal', 'detail': 'Renovación de Servidor gratis', 'at': iso(const Duration(days: 4))},
+        {'id': 4, 'amount': 200, 'reason': 'referral', 'detail': 'Tu amigo creó su cuenta', 'at': iso(const Duration(days: 6))},
+      ],
+    };
+  }
+  if (path == '/tickets') {
+    return {
+      'tickets': [
+        {'id': 41, 'subject': 'No arranca mi servidor', 'status': 'answered', 'category_label': 'Mi servidor', 'updated_at': iso(const Duration(minutes: 12)),
+          'last': {'mine': false, 'author': 'Soporte Cinammon', 'text': 'Ya lo hemos revisado: faltaba memoria. Prueba ahora.'}},
+        {'id': 37, 'subject': 'Duda con la factura de noviembre', 'status': 'closed', 'category_label': 'Pagos y facturas', 'updated_at': iso(const Duration(days: 9)),
+          'last': {'mine': true, 'author': 'Tú', 'text': '¡Gracias, ya está!'}},
+      ],
+      'categories': [
+        {'key': 'servidor', 'label': 'Mi servidor', 'hint': 'No arranca, va lento, errores, archivos o configuración'},
+        {'key': 'pagos', 'label': 'Pagos y facturas', 'hint': 'Cobros, facturas, renovaciones o cinetas'},
+        {'key': 'cuenta', 'label': 'Cuenta', 'hint': 'Acceso, correo, Discord'},
+      ],
+    };
+  }
+  if (path.startsWith('/tickets/')) {
+    return {
+      'ticket': {'id': 41, 'subject': 'No arranca mi servidor', 'status': 'answered', 'category_label': 'Mi servidor', 'message': 'Hola, desde esta mañana mi servidor de Minecraft no arranca y se queda en «Iniciando».', 'created_at': iso(const Duration(hours: 2))},
+      'messages': [
+        {'id': 1, 'mine': false, 'author': 'Soporte Cinammon', 'avatar': null, 'text': '¡Hola Lucía! Lo miro ahora mismo.', 'images': [], 'at': iso(const Duration(hours: 1))},
+        {'id': 2, 'mine': true, 'author': 'Tú', 'avatar': null, 'text': 'Vale, gracias. Instalé un modpack nuevo ayer.', 'images': [], 'at': iso(const Duration(minutes: 50))},
+        {'id': 3, 'mine': false, 'author': 'Soporte Cinammon', 'avatar': null, 'text': 'Ya lo hemos revisado: el modpack necesitaba más memoria. Te he subido el servidor a 4 GB de prueba. Prueba ahora.', 'images': [], 'at': iso(const Duration(minutes: 12))},
+      ],
+    };
+  }
+  if (path.startsWith('/community')) {
+    return {
+      'communities': [
+        {'id': 1, 'name': 'Aldea Pixel', 'avatar_url': null, 'sap': 64, 'status': 'active', 'mine': true, 'rank': 3,
+          'level': {'key': 'rama', 'name': 'Plata', 'progress': 52, 'next': {'name': 'Oro', 'missing': 36}}, 'page': '', 'manage': ''},
+        {'id': 2, 'name': 'Reino Survival', 'avatar_url': null, 'sap': 12, 'status': 'active', 'mine': false, 'rank': 14,
+          'level': {'key': 'brote', 'name': 'Bronce', 'progress': 48, 'next': {'name': 'Plata', 'missing': 13}}, 'page': '', 'manage': ''},
+      ],
+      'levels': [
+        {'key': 'brote', 'name': 'Bronce', 'min': 0, 'perks': ['Tu anuncio en el canal de aliados', 'Descuento para tu gente']},
+        {'key': 'rama', 'name': 'Plata', 'min': 25, 'perks': ['Servidor de juego gratis para tu comunidad']},
+        {'key': 'arbol', 'name': 'Oro', 'min': 100, 'perks': ['Servidor más grande', 'Cinetas cada mes']},
+      ],
+      'alliances': {'total': 7, 'week': 2, 'month': 5, 'rank': 4},
+    };
+  }
+  return {};
+}
+
+Future<void> fuentes() async {
+  final dir = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+  final roboto = FontLoader('Roboto');
+  for (final f in ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf', 'Roboto-Black.ttf']) {
+    roboto.addFont(Future.value(ByteData.view(File('$dir/$f').readAsBytesSync().buffer)));
+  }
+  await roboto.load();
+  // Los botones sin familia usan la letra por defecto de las pruebas: que también sea Roboto
+  final def = FontLoader('FlutterTest');
+  for (final f in ['Roboto-Medium.ttf', 'Roboto-Bold.ttf']) {
+    def.addFont(Future.value(ByteData.view(File('$dir/$f').readAsBytesSync().buffer)));
+  }
+  await def.load();
+  final icons = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(File('$dir/MaterialIcons-Regular.otf').readAsBytesSync().buffer)));
+  await icons.load();
+}
+
+ThemeData tema() {
+  final t = cinTheme();
+  return t.copyWith(
+    filledButtonTheme: FilledButtonThemeData(
+      style: t.filledButtonTheme.style!.copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w700, fontSize: 15))),
+    ),
+  );
+}
+
+void main() {
+  setUpAll(() async {
+    Api.testing = true;
+    Api.client = MockClient((req) async => http.Response.bytes(utf8.encode(jsonEncode(datos(req.url.path.replaceFirst('/api/app/v1', '') + (req.url.hasQuery ? '?${req.url.query}' : '')))), 200, headers: {'content-type': 'application/json'}));
+    await fuentes();
+    await Api.i.load();
+  });
+
+  Future<void> shot(WidgetTester t, Widget home, String name, {Future<void> Function()? then}) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    await t.runAsync(() async {
+      await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: tema(), home: home));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    if (then != null) await then();
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await t.pump(const Duration(milliseconds: 500));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('capturas/$name.png'));
+    Avisos.i.stop();
+    await t.pumpWidget(const SizedBox());
+  }
+
+  Future<void> tab(WidgetTester t, String label) async {
+    await t.tap(find.text(label).last);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await t.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('entrar', (t) => shot(t, LoginScreen(onDone: () {}), '1-entrar'));
+  testWidgets('inicio', (t) => shot(t, Shell(onLogout: () {}), '2-inicio'));
+  testWidgets('tienda', (t) => shot(t, Shell(onLogout: () {}), '3-tienda', then: () => tab(t, 'Tienda')));
+  testWidgets('plan', (t) => shot(t, const PlanScreen(plan: {'id': 2, 'name': 'Iron', 'ram_mb': 4096, 'cpu_pct': 150, 'storage_gb': 20, 'price': 3.99, 'features': ['Java y Bedrock', 'Instalador de modpacks', 'Backups automáticos', 'Protección DDoS']}), '4-plan'));
+  testWidgets('cinetas', (t) => shot(t, Shell(onLogout: () {}), '5-cinetas', then: () async {
+        await tab(t, 'Tienda');
+        await tab(t, 'Cinetas');
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+        await t.pump(const Duration(milliseconds: 500));
+      }));
+  testWidgets('tickets', (t) => shot(t, Shell(onLogout: () {}), '6-tickets', then: () => tab(t, 'Tickets')));
+  testWidgets('chat', (t) => shot(t, const TicketChat(id: 41, subject: 'No arranca mi servidor'), '7-chat'));
+  testWidgets('comunidad', (t) => shot(t, Shell(onLogout: () {}), '8-comunidad', then: () => tab(t, 'Comunidad')));
+  testWidgets('cuenta', (t) => shot(t, Shell(onLogout: () {}), '9-cuenta', then: () => tab(t, 'Cuenta')));
+}

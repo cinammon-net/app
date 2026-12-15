@@ -1,0 +1,149 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../api.dart';
+import '../ui.dart';
+
+/// Comunidad: tus comunidades partner (nivel, puntos, puesto), alianzas que has subido y niveles.
+class ComunidadScreen extends StatelessWidget {
+  const ComunidadScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Comunidad', style: TextStyle(fontWeight: FontWeight.w800))),
+        body: Loader<Map<String, dynamic>>(
+          load: () => Api.i.get('/community'),
+          builder: (context, d, reload) {
+            final list = (d['communities'] as List? ?? []).cast<Map<String, dynamic>>();
+            final mine = list.where((c) => c['mine'] == true).toList();
+            final uploaded = list.where((c) => c['mine'] != true).toList();
+            final al = d['alliances'] as Map<String, dynamic>?;
+            final levels = (d['levels'] as List? ?? []).cast<Map<String, dynamic>>();
+            return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
+              if (al != null)
+                Box(
+                  color: const Color(0xFF241330),
+                  child: Row(children: [
+                    const Icon(Icons.handshake_rounded, color: C.pink, size: 34),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('${al['total']} alianzas', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                        Text('Puesto #${al['rank']} · ${al['week']} esta semana · ${al['month']} este mes', style: const TextStyle(color: C.muted)),
+                      ]),
+                    ),
+                  ]),
+                ),
+              if (list.isEmpty) ...[
+                const SizedBox(height: 40),
+                const Icon(Icons.groups_rounded, size: 56, color: C.muted),
+                const SizedBox(height: 10),
+                const Text('Aún no tienes una comunidad partner', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                const Text('Hazte partner: cada persona que traigas te suma puntos para ganar un servidor de juego gratis.', textAlign: TextAlign.center, style: TextStyle(color: C.muted)),
+                const SizedBox(height: 16),
+                FilledButton(onPressed: () => openUrl(context, '${d['apply']}'), child: const Text('Hacerme partner')),
+              ],
+              if (mine.isNotEmpty) ...[
+                SectionTitle(mine.length == 1 ? 'Mi comunidad' : 'Mis comunidades'),
+                for (final c in mine) _Community(c: c),
+              ],
+              if (uploaded.isNotEmpty) ...[
+                const SectionTitle('Alianzas que has subido'),
+                const Padding(padding: EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text('No son tuyas, pero las subiste tú: sus recompensas son para ti.', style: TextStyle(color: C.muted))),
+                for (final c in uploaded) _Community(c: c, compact: true),
+              ],
+              if (levels.isNotEmpty) ...[
+                const SectionTitle('Niveles'),
+                for (final l in levels)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Box(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Icon(Icons.workspace_premium_rounded, color: _levelColor('${l['key']}')),
+                          const SizedBox(width: 8),
+                          Text('${l['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                          const Spacer(),
+                          Text('desde ${l['min']} puntos', style: const TextStyle(color: C.muted, fontSize: 12)),
+                        ]),
+                        const SizedBox(height: 6),
+                        for (final p in (l['perks'] as List? ?? []).take(3)) Text('· $p', style: const TextStyle(color: C.muted, fontSize: 13)),
+                      ]),
+                    ),
+                  ),
+              ],
+            ]);
+          },
+        ),
+      );
+}
+
+Color _levelColor(String k) => switch (k) {
+      'brote' => const Color(0xFFD97706),
+      'rama' => const Color(0xFFCBD5E1),
+      'arbol' => C.amber,
+      'platino' => const Color(0xFFA5F3FC),
+      'bosque' => const Color(0xFF38BDF8),
+      'obsidiana' => C.purple,
+      _ => C.pink,
+    };
+
+class _Community extends StatelessWidget {
+  const _Community({required this.c, this.compact = false});
+  final Map<String, dynamic> c;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final lvl = c['level'] as Map<String, dynamic>? ?? {};
+    final next = lvl['next'] as Map<String, dynamic>?;
+    final progress = ((lvl['progress'] as num?) ?? 0) / 100;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Box(
+        onTap: () => openUrl(context, '${c['manage']}'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: c['avatar_url'] != null
+                  ? Image.network('${c['avatar_url']}', width: 52, height: 52, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 52, height: 52))
+                  : Container(width: 52, height: 52, color: C.pink),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                Row(children: [
+                  Icon(Icons.workspace_premium_rounded, size: 15, color: _levelColor('${lvl['key']}')),
+                  const SizedBox(width: 4),
+                  Text('${lvl['name'] ?? ''} · ${c['sap']} puntos', style: const TextStyle(color: C.muted, fontSize: 13)),
+                ]),
+              ]),
+            ),
+            if (c['rank'] != null) Text('#${c['rank']}', style: const TextStyle(fontWeight: FontWeight.w900, color: C.amber)),
+          ]),
+          if (!compact) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(value: progress.clamp(0, 1).toDouble(), minHeight: 8, backgroundColor: C.line, color: C.pink),
+            ),
+            const SizedBox(height: 6),
+            Text(next == null ? 'Nivel máximo' : 'Faltan ${next['missing']} puntos para ${next['name']}', style: const TextStyle(color: C.muted, fontSize: 13)),
+            if (c['status'] != 'active') ...[
+              const SizedBox(height: 6),
+              Text(c['status'] == 'pending' ? 'Solicitud en revisión' : 'Pausada: no suma puntos', style: const TextStyle(color: C.amber, fontSize: 13)),
+            ],
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: OutlinedButton.icon(onPressed: () => openUrl(context, '${c['page']}'), icon: const Icon(Icons.public_rounded, size: 18), label: const Text('Página'))),
+              const SizedBox(width: 8),
+              Expanded(child: FilledButton.icon(onPressed: () => openUrl(context, '${c['manage']}'), icon: const Icon(Icons.tune_rounded, size: 18), label: const Text('Gestionar'))),
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
+}

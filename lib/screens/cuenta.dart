@@ -1,0 +1,111 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../api.dart';
+import '../ui.dart';
+
+/// Cuenta: perfil, insignias, carnet, ajustes y cerrar sesión.
+class CuentaScreen extends StatelessWidget {
+  const CuentaScreen({super.key, required this.onLogout});
+  final Future<void> Function() onLogout;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Cuenta', style: TextStyle(fontWeight: FontWeight.w800))),
+        body: Loader<Map<String, dynamic>>(
+          load: () => Api.i.get('/me'),
+          builder: (context, d, reload) {
+            final u = d['user'] as Map<String, dynamic>;
+            final web = (u['web'] as Map?)?.cast<String, dynamic>() ?? {};
+            final roles = (u['roles'] as List? ?? []).cast<String>();
+            final store = d['store'] as Map<String, dynamic>?;
+            final ref = store?['referral'] as Map<String, dynamic>?;
+            return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
+              Box(
+                child: Column(children: [
+                  Avatar(url: u['avatar'] as String?, name: '${u['name']}', size: 84),
+                  const SizedBox(height: 10),
+                  Text('${u['name']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  Text('${u['email']}', style: const TextStyle(color: C.muted)),
+                  const SizedBox(height: 4),
+                  Text('Cuenta nº ${u['id']}', style: const TextStyle(color: C.muted, fontSize: 13)),
+                  if (roles.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+                      for (final r in roles.take(8))
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: C.pink.withValues(alpha: .14), borderRadius: BorderRadius.circular(99), border: Border.all(color: C.pink.withValues(alpha: .35))),
+                          child: Text(r, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        ),
+                    ]),
+                  ],
+                ]),
+              ),
+              if (ref != null) ...[
+                const SectionTitle('Invita y gana cinetas'),
+                Box(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Has invitado a ${ref['invited'] ?? 0} personas (${ref['active'] ?? 0} activas).', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    SelectableText('${ref['url'] ?? ''}', style: const TextStyle(color: C.cyan)),
+                  ]),
+                ),
+              ],
+              const SectionTitle('Tu cuenta'),
+              _Item(icon: Icons.badge_rounded, label: 'Mi carnet', onTap: () => openUrl(context, '${web['carnet']}')),
+              _Item(icon: Icons.settings_rounded, label: 'Ajustes del perfil', onTap: () => openUrl(context, '${web['settings']}')),
+              _Item(icon: Icons.receipt_long_rounded, label: 'Facturas y renovaciones', onTap: () => openStore(context, 'renewals')),
+              _Item(icon: Icons.dns_rounded, label: 'Mis servidores (panel)', onTap: () => openUrl(context, '${web['panel']}')),
+              _Item(
+                icon: u['two_factor'] == true ? Icons.verified_user_rounded : Icons.shield_outlined,
+                label: u['two_factor'] == true ? 'Verificación en dos pasos activada' : 'Activar la verificación en dos pasos',
+                onTap: () => openUrl(context, 'https://panel.cinammon.net/settings/password'),
+              ),
+              _Item(icon: Icons.discord, label: u['discord_linked'] == true ? 'Discord vinculado' : 'Vincular Discord', onTap: () => openUrl(context, 'https://discord.cinammon.net')),
+              const SectionTitle('Ayuda'),
+              _Item(icon: Icons.description_rounded, label: 'Términos y privacidad', onTap: () => openUrl(context, 'https://legal.cinammon.net')),
+              _Item(icon: Icons.monitor_heart_rounded, label: 'Estado de los servicios', onTap: () => openUrl(context, 'https://status.cinammon.net')),
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      title: const Text('¿Cerrar sesión?'),
+                      content: const Text('Tendrás que volver a entrar para usar la app.'),
+                      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cerrar sesión'))],
+                    ),
+                  );
+                  if (ok == true) await onLogout();
+                },
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Cerrar sesión'),
+              ),
+              const SizedBox(height: 10),
+              const Text('Cinammon · versión 1.0.0', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
+            ]);
+          },
+        ),
+      );
+}
+
+class _Item extends StatelessWidget {
+  const _Item({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Box(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          onTap: onTap,
+          child: Row(children: [
+            Icon(icon, color: C.pink),
+            const SizedBox(width: 12),
+            Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+            const Icon(Icons.open_in_new_rounded, size: 18, color: C.muted),
+          ]),
+        ),
+      );
+}
