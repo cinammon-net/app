@@ -23,8 +23,9 @@ class Avisos {
       await _plugin.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-          iOS: DarwinInitializationSettings(),
-          macOS: DarwinInitializationSettings(),
+          // El permiso se pide después de abrir la app (en start), no al arrancar: si no, la ventana se queda sin dibujar
+          iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
+          macOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
           windows: WindowsInitializationSettings(appName: 'Cinammon', appUserModelId: 'Cinammon.App', guid: '6b0d6b3e-5a7c-4a41-9a8f-2c1f0e9d7a51'),
         ),
         onDidReceiveNotificationResponse: (r) {
@@ -45,6 +46,9 @@ class Avisos {
     }
     if (_ready && Platform.isIOS) {
       await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, badge: true, sound: true);
+    }
+    if (_ready && Platform.isMacOS) {
+      await _plugin.resolvePlatformSpecificImplementation<MacOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, badge: true, sound: true);
     }
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => check());
