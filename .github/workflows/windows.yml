@@ -31,6 +31,25 @@ jobs:
       - name: Versión portable (zip)
         shell: pwsh
         run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "build\instalador\Cinammon-$env:APP_VERSION-Windows-portable.zip"
+      - name: Abrir la app y hacer una captura
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path capturas | Out-Null
+          Start-Process build\windows\x64\runner\Release\Cinammon.exe
+          Start-Sleep -Seconds 25
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\capturas\windows.png")
+          Get-Process Cinammon -ErrorAction SilentlyContinue | Select-Object Id, Responding, MainWindowTitle | Format-Table | Out-String | Set-Content capturas\windows.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Captura-Windows
+          path: capturas/*
       - uses: actions/upload-artifact@v4
         with:
           name: Cinammon-Windows

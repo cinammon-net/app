@@ -27,6 +27,19 @@ jobs:
           ln -s /Applications dmg/Aplicaciones
           lipo -info dmg/Cinammon.app/Contents/MacOS/Cinammon
           hdiutil create -volname "Cinammon" -srcfolder dmg -ov -format UDZO "build/instalador/Cinammon_${APP_VERSION}_universal.dmg"
+      - name: Abrir la app y hacer una captura
+        continue-on-error: true
+        run: |
+          mkdir -p capturas
+          open build/macos/Build/Products/Release/Cinammon.app
+          sleep 25
+          screencapture -x capturas/mac.png
+          pgrep -fl Cinammon > capturas/mac.txt || echo "no está abierta" > capturas/mac.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Captura-Mac
+          path: capturas/*
       - uses: actions/upload-artifact@v4
         with:
           name: Cinammon-Mac
