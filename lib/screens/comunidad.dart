@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../api.dart';
 import '../ui.dart';
 import 'dudas.dart';
+import 'participa.dart';
 import 'partners.dart';
 import 'promo.dart';
+import 'social.dart';
 
 /// Comunidad: tus comunidades partner (nivel, puntos, puesto), alianzas que has subido y niveles.
 class ComunidadScreen extends StatelessWidget {
@@ -35,6 +37,15 @@ class ComunidadScreen extends StatelessWidget {
                   _Acceso(icon: LucideIcons.sparkles, title: 'Patrocinio', sub: 'Para creadores', onTap: () => ir(const PatrocinioScreen())),
                   _Acceso(icon: LucideIcons.megaphone, title: 'Publicidad', sub: 'Servidor por anunciar', onTap: () => ir(const PublicidadScreen())),
                   if (mine.isEmpty) _Acceso(icon: LucideIcons.sprout, title: 'Hacerme partner', sub: 'Trae tu comunidad', onTap: () => ir(const SolicitarScreen())),
+                  _Acceso(icon: LucideIcons.trophy, title: 'Ranking', sub: 'Niveles del Discord', onTap: () => ir(const RankingScreen())),
+                  _Acceso(icon: LucideIcons.lightbulb, title: 'Sugerencias', sub: 'Propón y vota ideas', onTap: () => ir(const SugerenciasScreen())),
+                  _Acceso(icon: LucideIcons.star, title: 'Reseñas', sub: 'Opina de Cinammon', onTap: () => ir(const ResenasScreen())),
+                  _Acceso(icon: LucideIcons.idCard, title: 'Únete al equipo', sub: 'Postulaciones', onTap: () => ir(const UneteEquipoScreen())),
+                  _Acceso(icon: LucideIcons.tag, title: 'Etiqueta', sub: 'Ventajas por llevarla', onTap: () => ir(const EtiquetaScreen())),
+                  _Acceso(icon: LucideIcons.gem, title: 'Boosters', sub: 'Quién mejora el Discord', onTap: () => ir(const BoostersScreen())),
+                  _Acceso(icon: LucideIcons.userPlus, title: 'Invitaciones', sub: 'Quién trae gente', onTap: () => ir(const InvitacionesScreen())),
+                  _Acceso(icon: LucideIcons.heart, title: 'Amigos de Cinammon', sub: 'Con servidor de regalo', onTap: () => ir(const AmigosCinammonScreen())),
+                  if (d['friend'] == true) _Acceso(icon: LucideIcons.handHeart, title: 'Rincón de Amigos', sub: 'Notas y deseos', onTap: () => ir(const RinconScreen())),
                 ],
               ),
               const SizedBox(height: 12),

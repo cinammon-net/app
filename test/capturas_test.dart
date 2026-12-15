@@ -12,6 +12,8 @@ import 'package:cinammon/screens/gestion.dart';
 import 'package:cinammon/screens/dudas.dart';
 import 'package:cinammon/screens/partners.dart';
 import 'package:cinammon/screens/promo.dart';
+import 'package:cinammon/screens/social.dart';
+import 'package:cinammon/screens/participa.dart';
 import 'package:cinammon/screens/pagar.dart';
 import 'package:cinammon/screens/ajustes.dart';
 import 'package:cinammon/screens/login.dart';
@@ -39,7 +41,12 @@ final promo = jsonDecode(File('test/promo.json').readAsStringSync()) as Map<Stri
 
 final tiendaJ = jsonDecode(File('test/tienda.json').readAsStringSync()) as Map<String, dynamic>;
 
+final social = jsonDecode(File('test/social.json').readAsStringSync()) as Map<String, dynamic>;
+
 Map<String, dynamic> datos(String path) {
+  final sp = path.split('?').first;
+  const soc = {'/ranking': 'ranking', '/boosters': 'boosters', '/amigos-de-cinammon': 'amigos', '/etiqueta': 'etiqueta', '/invitaciones': 'invitaciones', '/sugerencias': 'sugerencias', '/resenas': 'resenas', '/postulaciones': 'postulaciones', '/rincon': 'rincon'};
+  if (soc.containsKey(sp)) return social[soc[sp]] as Map<String, dynamic>;
   if (path == '/tienda/cinetas') return tiendaJ['cinetas'] as Map<String, dynamic>;
   if (path == '/tienda/compras') return tiendaJ['compras'] as Map<String, dynamic>;
   if (path.startsWith('/tienda/facturas/')) return tiendaJ['factura'] as Map<String, dynamic>;
@@ -350,6 +357,16 @@ void main() {
   testWidgets('publicidad', (t) => shot(t, const PublicidadScreen(), '29-publicidad'));
   testWidgets('mi-publicidad', (t) => shot(t, const MiAnuncioScreen(id: 4), '30-mi-publicidad'));
   testWidgets('pedir-patrocinio', (t) => shot(t, SolicitarPatrocinioScreen(data: promo['patrocinio'] as Map<String, dynamic>), '31-pedir-patrocinio'));
+  testWidgets('ranking', (t) => shot(t, const RankingScreen(), '38-ranking'));
+  testWidgets('boosters', (t) => shot(t, const BoostersScreen(), '39-boosters'));
+  testWidgets('amigos', (t) => shot(t, const AmigosCinammonScreen(), '40-amigos'));
+  testWidgets('etiqueta', (t) => shot(t, const EtiquetaScreen(), '41-etiqueta'));
+  testWidgets('invitaciones', (t) => shot(t, const InvitacionesScreen(), '42-invitaciones'));
+  testWidgets('sugerencias', (t) => shot(t, const SugerenciasScreen(), '43-sugerencias'));
+  testWidgets('resenas', (t) => shot(t, const ResenasScreen(), '44-resenas'));
+  testWidgets('postulaciones', (t) => shot(t, const UneteEquipoScreen(), '45-postulaciones'));
+  testWidgets('rincon', (t) => shot(t, const RinconScreen(), '46-rincon'));
+  testWidgets('postular', (t) => shot(t, PostularScreen(p: (social['postulaciones']['positions'] as List).first as Map<String, dynamic>), '47-postular'));
   testWidgets('webs', (t) => shot(t, const WebsScreen(), '10-webs'));
   testWidgets('servidores', (t) => shot(t, Shell(onLogout: () {}), '11-servidores', then: () => tab(t, 'Servidores')));
   testWidgets('servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'address': 'survival-7a2c.cinammon.net', 'node': 'Nodo Cinammon 1', 'game': 'Paper', 'category': 'minecraft', 'web': 'https://panel.cinammon.net/servers/7/console'}), '12-consola'));

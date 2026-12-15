@@ -212,7 +212,9 @@ class Avatar extends StatelessWidget {
       child: Text(letter, style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .42, color: Colors.white)),
     );
     if (url == null || url!.isEmpty) return fallback;
-    return ClipOval(child: Image.network(url!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback));
+    // Fotos subidas a la web: vienen como /storage/...
+    final src = url!.startsWith('/') ? 'https://panel.cinammon.net$url' : url!;
+    return ClipOval(child: Image.network(src, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback));
   }
 }
 

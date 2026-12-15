@@ -1,0 +1,924 @@
+{
+ "ranking": {
+  "total": [
+   {
+    "name": "Luna",
+    "avatar": null,
+    "level": 30,
+    "xp": 60000,
+    "rango": "Veterano",
+    "me": false
+   },
+   {
+    "name": "Mateo",
+    "avatar": null,
+    "level": 28,
+    "xp": 54800,
+    "rango": "Veterano",
+    "me": false
+   },
+   {
+    "name": "Sofía",
+    "avatar": null,
+    "level": 26,
+    "xp": 49600,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Hugo",
+    "avatar": null,
+    "level": 24,
+    "xp": 44400,
+    "rango": "Explorador",
+    "me": true
+   },
+   {
+    "name": "Valeria",
+    "avatar": null,
+    "level": 22,
+    "xp": 39200,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Leo",
+    "avatar": null,
+    "level": 20,
+    "xp": 34000,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Carla",
+    "avatar": null,
+    "level": 18,
+    "xp": 28800,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Bruno",
+    "avatar": null,
+    "level": 16,
+    "xp": 23600,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Noa",
+    "avatar": null,
+    "level": 14,
+    "xp": 18400,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Dani",
+    "avatar": null,
+    "level": 12,
+    "xp": 13200,
+    "rango": "Explorador",
+    "me": false
+   }
+  ],
+  "week": [
+   {
+    "name": "Luna",
+    "avatar": null,
+    "level": 20,
+    "xp": 2400,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Mateo",
+    "avatar": null,
+    "level": 19,
+    "xp": 2210,
+    "rango": "Explorador",
+    "me": true
+   },
+   {
+    "name": "Sofía",
+    "avatar": null,
+    "level": 18,
+    "xp": 2020,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Hugo",
+    "avatar": null,
+    "level": 17,
+    "xp": 1830,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Valeria",
+    "avatar": null,
+    "level": 16,
+    "xp": 1640,
+    "rango": "Explorador",
+    "me": false
+   },
+   {
+    "name": "Leo",
+    "avatar": null,
+    "level": 15,
+    "xp": 1450,
+    "rango": "Explorador",
+    "me": false
+   }
+  ],
+  "updated": "2026-12-15T19:20:18Z",
+  "rangos": [
+   {
+    "level": 5,
+    "name": "Novato"
+   },
+   {
+    "level": 10,
+    "name": "Jugador"
+   },
+   {
+    "level": 20,
+    "name": "Explorador"
+   },
+   {
+    "level": 30,
+    "name": "Veterano"
+   },
+   {
+    "level": 50,
+    "name": "Maestro"
+   }
+  ],
+  "yo": {
+   "logged": true,
+   "linked": true,
+   "pos": 4,
+   "xp": 44400,
+   "semana": 2,
+   "falta": 820,
+   "level": 24,
+   "lleva": 1630,
+   "pide": 4100,
+   "rango": 20,
+   "rango_name": "Explorador"
+  }
+ },
+ "boosters": {
+  "boosts": 14,
+  "tier": 2,
+  "discord": "https://discord.gg/ejemplo",
+  "list": [
+   {
+    "name": "Luna",
+    "username": "luna_dev",
+    "avatar": null,
+    "banner": null,
+    "deco": null,
+    "color": "#f472b6",
+    "badge": "3 meses",
+    "since": "2026-09-11T20:20:18Z",
+    "mode": "pod"
+   },
+   {
+    "name": "Mateo",
+    "username": "mateo_dev",
+    "avatar": null,
+    "banner": null,
+    "deco": null,
+    "color": "#38bdf8",
+    "badge": "1 mes",
+    "since": "2026-11-05T20:20:18Z",
+    "mode": "overclock"
+   },
+   {
+    "name": "Sofía",
+    "username": "sofía_dev",
+    "avatar": null,
+    "banner": null,
+    "deco": null,
+    "color": null,
+    "badge": "Nuevo",
+    "since": "2026-12-10T20:20:18Z",
+    "mode": null
+   }
+  ]
+ },
+ "amigos": {
+  "people": [
+   {
+    "name": "Luna",
+    "avatar": null,
+    "kind": "trotamundos",
+    "since": "2026-11-15T20:20:18Z"
+   },
+   {
+    "name": "Mateo",
+    "avatar": null,
+    "kind": "amigo",
+    "since": "2026-11-14T20:20:18Z"
+   },
+   {
+    "name": "Sofía",
+    "avatar": null,
+    "kind": "amigo",
+    "since": "2026-11-13T20:20:18Z"
+   },
+   {
+    "name": "Hugo",
+    "avatar": null,
+    "kind": "trotamundos",
+    "since": "2026-11-12T20:20:18Z"
+   },
+   {
+    "name": "Valeria",
+    "avatar": null,
+    "kind": "amigo",
+    "since": "2026-11-11T20:20:18Z"
+   },
+   {
+    "name": "Leo",
+    "avatar": null,
+    "kind": "amigo",
+    "since": "2026-11-10T20:20:18Z"
+   },
+   {
+    "name": "Carla",
+    "avatar": null,
+    "kind": "trotamundos",
+    "since": "2026-11-09T20:20:18Z"
+   }
+  ]
+ },
+ "etiqueta": {
+  "tag": "CINA",
+  "badge": null,
+  "channel": null,
+  "count": 12,
+  "people": [
+   {
+    "name": "Luna",
+    "avatar": null
+   },
+   {
+    "name": "Mateo",
+    "avatar": null
+   },
+   {
+    "name": "Sofía",
+    "avatar": null
+   },
+   {
+    "name": "Hugo",
+    "avatar": null
+   },
+   {
+    "name": "Valeria",
+    "avatar": null
+   },
+   {
+    "name": "Leo",
+    "avatar": null
+   }
+  ],
+  "wears": false,
+  "linked": true,
+  "number": null,
+  "discord": "https://discord.gg/ejemplo",
+  "perks": [
+   {
+    "icon": "gift",
+    "text": "x1,2 cinetas cada día en la tienda"
+   },
+   {
+    "icon": "tag",
+    "text": "-5 % en los planes de pago"
+   },
+   {
+    "icon": "refresh",
+    "text": "-10 % de cinetas al renovar gratuitos"
+   },
+   {
+    "icon": "headset",
+    "text": "Tus tickets van primero"
+   },
+   {
+    "icon": "trending",
+    "text": "+5 % XP y +10 % cinetas al subir de nivel"
+   },
+   {
+    "icon": "badge",
+    "text": "Rol Perks Cinammon, con su color"
+   },
+   {
+    "icon": "smile",
+    "text": "Emojis, stickers y GIF de fuera"
+   },
+   {
+    "icon": "sparkles",
+    "text": "250 XP y 25 cinetas la primera vez"
+   }
+  ]
+ },
+ "invitaciones": {
+  "staff": false,
+  "invites": [
+   {
+    "label": "La web cinammon.net",
+    "kind": "web",
+    "uses": 42,
+    "avatar": null
+   },
+   {
+    "label": "Enlace de Luna",
+    "kind": "personal",
+    "uses": 17,
+    "avatar": null
+   },
+   {
+    "label": "Enlace de Mateo",
+    "kind": "miembro",
+    "uses": 6,
+    "avatar": null
+   }
+  ],
+  "ranking": [
+   {
+    "name": "Luna",
+    "avatar": null,
+    "joins": 20,
+    "leaves": 0,
+    "stay": 20
+   },
+   {
+    "name": "Mateo",
+    "avatar": null,
+    "joins": 17,
+    "leaves": 1,
+    "stay": 16
+   },
+   {
+    "name": "Sofía",
+    "avatar": null,
+    "joins": 14,
+    "leaves": 2,
+    "stay": 12
+   },
+   {
+    "name": "Hugo",
+    "avatar": null,
+    "joins": 11,
+    "leaves": 3,
+    "stay": 8
+   }
+  ],
+  "days": [
+   {
+    "day": "2026-11-16",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-11-17",
+    "in": 1,
+    "out": 1
+   },
+   {
+    "day": "2026-11-18",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-11-19",
+    "in": 1,
+    "out": 0
+   },
+   {
+    "day": "2026-11-20",
+    "in": 1,
+    "out": 0
+   },
+   {
+    "day": "2026-11-21",
+    "in": 2,
+    "out": 1
+   },
+   {
+    "day": "2026-11-22",
+    "in": 3,
+    "out": 0
+   },
+   {
+    "day": "2026-11-23",
+    "in": 2,
+    "out": 1
+   },
+   {
+    "day": "2026-11-24",
+    "in": 4,
+    "out": 0
+   },
+   {
+    "day": "2026-11-25",
+    "in": 3,
+    "out": 0
+   },
+   {
+    "day": "2026-11-26",
+    "in": 1,
+    "out": 0
+   },
+   {
+    "day": "2026-11-27",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-11-28",
+    "in": 3,
+    "out": 0
+   },
+   {
+    "day": "2026-11-29",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-11-30",
+    "in": 3,
+    "out": 0
+   },
+   {
+    "day": "2026-12-01",
+    "in": 5,
+    "out": 0
+   },
+   {
+    "day": "2026-12-02",
+    "in": 5,
+    "out": 1
+   },
+   {
+    "day": "2026-12-03",
+    "in": 2,
+    "out": 1
+   },
+   {
+    "day": "2026-12-04",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-12-05",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-12-06",
+    "in": 3,
+    "out": 0
+   },
+   {
+    "day": "2026-12-07",
+    "in": 4,
+    "out": 0
+   },
+   {
+    "day": "2026-12-08",
+    "in": 0,
+    "out": 0
+   },
+   {
+    "day": "2026-12-09",
+    "in": 3,
+    "out": 1
+   },
+   {
+    "day": "2026-12-10",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-12-11",
+    "in": 2,
+    "out": 1
+   },
+   {
+    "day": "2026-12-12",
+    "in": 3,
+    "out": 0
+   },
+   {
+    "day": "2026-12-13",
+    "in": 0,
+    "out": 0
+   },
+   {
+    "day": "2026-12-14",
+    "in": 2,
+    "out": 0
+   },
+   {
+    "day": "2026-12-15",
+    "in": 3,
+    "out": 0
+   }
+  ],
+  "totals": {
+   "active": 9,
+   "uses": 71,
+   "month": 70,
+   "people": 4
+  },
+  "since": null,
+  "updated": 1797361818436,
+  "ads": [
+   {
+    "name": "Grupo de ejemplo",
+    "network": "whatsapp",
+    "net": "WhatsApp",
+    "clicks": 120,
+    "signups": 8,
+    "joins": 5,
+    "url": null
+   }
+  ]
+ },
+ "sugerencias": {
+  "list": [
+   {
+    "id": 1,
+    "title": "Modo oscuro en las facturas",
+    "what": "Que las facturas en PDF tengan una versión oscura para leerlas de noche sin que moleste.",
+    "why": "Muchos miramos el panel por la noche.",
+    "cat": "panel",
+    "status": "review",
+    "note": "Lo estamos mirando para la próxima versión.",
+    "up": 14,
+    "down": 1,
+    "score": 13,
+    "author": "Luna",
+    "avatar": null,
+    "thread": null,
+    "at": "2026-12-12T20:20:18Z"
+   },
+   {
+    "id": 2,
+    "title": "Más juegos en los servidores gratis",
+    "what": "Poder elegir también servidores de Terraria y Valheim en el plan gratuito.",
+    "why": null,
+    "cat": "games",
+    "status": "pending",
+    "note": null,
+    "up": 9,
+    "down": 2,
+    "score": 7,
+    "author": "Mateo",
+    "avatar": null,
+    "thread": null,
+    "at": "2026-12-14T20:20:18Z"
+   },
+   {
+    "id": 3,
+    "title": "Avisar antes de que caduque el servidor",
+    "what": "Un mensaje privado en Discord tres días antes de que caduque un servidor gratis.",
+    "why": null,
+    "cat": "bot",
+    "status": "done",
+    "note": "Hecho: el bot avisa 3 días antes.",
+    "up": 21,
+    "down": 0,
+    "score": 21,
+    "author": "Sofía",
+    "avatar": null,
+    "thread": null,
+    "at": "2026-12-03T20:20:18Z"
+   }
+  ],
+  "categories": {
+   "panel": "Panel y Web",
+   "games": "Servidores y Juegos",
+   "bot": "Bot y Discord",
+   "billing": "Tienda y Cinetas",
+   "infra": "Infraestructura",
+   "general": "Otra idea"
+  },
+  "statuses": {
+   "pending": {
+    "label": "Pendiente",
+    "color": "#71717a",
+    "open": true
+   },
+   "review": {
+    "label": "En estudio",
+    "color": "#38bdf8",
+    "open": true
+   },
+   "accepted": {
+    "label": "Aceptada",
+    "color": "#10b981",
+    "open": true
+   },
+   "done": {
+    "label": "Implementada",
+    "color": "#a855f7",
+    "open": false
+   },
+   "rejected": {
+    "label": "Descartada",
+    "color": "#f59e0b",
+    "open": false
+   }
+  },
+  "stats": {
+   "total": 3,
+   "open": 2,
+   "done": 1,
+   "votes": 47
+  },
+  "votes": {
+   "1": 1
+  },
+  "mine": [
+   2
+  ],
+  "staff": false,
+  "per_day": 5
+ },
+ "resenas": {
+  "avg": 4.7,
+  "total": 23,
+  "counts": {
+   "5": 18,
+   "4": 3,
+   "3": 1,
+   "2": 1
+  },
+  "page": 1,
+  "last_page": 1,
+  "list": [
+   {
+    "id": 1,
+    "rating": 5,
+    "comment": "Monté mi servidor de Minecraft en dos minutos y el soporte me contestó enseguida.",
+    "at": "2026-12-14T20:20:18Z",
+    "name": "Hugo",
+    "avatar": null,
+    "mine": false,
+    "can_edit": false
+   },
+   {
+    "id": 2,
+    "rating": 5,
+    "comment": "El bot de Discord es una pasada, y la tienda con cinetas también.",
+    "at": "2026-12-12T20:20:18Z",
+    "name": "Valeria",
+    "avatar": null,
+    "mine": false,
+    "can_edit": false
+   },
+   {
+    "id": 3,
+    "rating": 4,
+    "comment": "Va muy bien. Echo de menos algún juego más en el plan gratis.",
+    "at": "2026-12-10T20:20:18Z",
+    "name": "Leo",
+    "avatar": null,
+    "mine": false,
+    "can_edit": false
+   }
+  ],
+  "mine": [
+   {
+    "id": 9,
+    "rating": 5,
+    "comment": "Todo genial, gracias por el servidor.",
+    "at": "2026-12-05T20:20:18Z",
+    "name": "Carla",
+    "avatar": null,
+    "mine": true,
+    "can_edit": true
+   }
+  ]
+ },
+ "postulaciones": {
+  "positions": [
+   {
+    "key": "helper",
+    "label": "Soporte (Helper)",
+    "short": "Soporte",
+    "about": "Ayudas en #ayuda y en los tickets: dudas del panel, servidores que no arrancan, pagos sencillos. Es la puerta de entrada al staff.",
+    "open": true,
+    "badge": null,
+    "web": false,
+    "requires": [
+     "Llevar 7 días o más en nuestro Discord",
+     "Cuenta en cinammon.net con Discord vinculado",
+     "Sin advertencias activas"
+    ],
+    "blocker": null,
+    "questions": [
+     {
+      "id": "why",
+      "label": "¿Por qué quieres ser Helper?",
+      "min": 60,
+      "max": 800,
+      "long": true,
+      "placeholder": "Qué te motiva y qué aportarías al equipo",
+      "url": false
+     },
+     {
+      "id": "time",
+      "label": "Disponibilidad (horas/semana y horario)",
+      "min": 5,
+      "max": 150,
+      "long": false,
+      "placeholder": "Ej.: 10 h, tardes de lunes a viernes",
+      "url": false
+     }
+    ]
+   },
+   {
+    "key": "helperSenior",
+    "label": "Helper Senior",
+    "short": "Helper Senior",
+    "about": "El Helper de referencia: resuelve los casos difíciles y guía a los Helpers nuevos.",
+    "open": true,
+    "badge": null,
+    "web": false,
+    "requires": [
+     "Ser Soporte desde hace 30 días o más",
+     "Sin advertencias activas"
+    ],
+    "blocker": "Ya tienes una postulación en revisión. Espera a que se resuelva.",
+    "questions": []
+   }
+  ],
+  "mine": [
+   {
+    "id": 5,
+    "position": "Equipo de Diseño",
+    "status": "review",
+    "status_label": "La revisa el staff",
+    "at": "2026-12-14T20:20:18Z",
+    "source": "web",
+    "trial_until": null,
+    "note": null,
+    "can_withdraw": true,
+    "open": true
+   }
+  ],
+  "linked": true,
+  "owner": false,
+  "trial_days": 14,
+  "cooldown_days": 14,
+  "interest": null,
+  "interest_choices": [
+   {
+    "key": "helper",
+    "label": "Soporte"
+   },
+   {
+    "key": "moderator",
+    "label": "Moderación"
+   },
+   {
+    "key": "any",
+    "label": "Cualquiera"
+   }
+  ]
+ },
+ "rincon": {
+  "is_owner": false,
+  "max": 25,
+  "friends": [
+   {
+    "id": 1,
+    "number": 1,
+    "name": "Luna",
+    "avatar": null,
+    "since": "2026-11-05T20:20:18Z",
+    "expires_at": null,
+    "me": false,
+    "dedication": null
+   },
+   {
+    "id": 2,
+    "number": 2,
+    "name": "Mateo",
+    "avatar": null,
+    "since": "2026-11-06T20:20:18Z",
+    "expires_at": null,
+    "me": false,
+    "dedication": null
+   },
+   {
+    "id": 3,
+    "number": 3,
+    "name": "Sofía",
+    "avatar": null,
+    "since": "2026-11-07T20:20:18Z",
+    "expires_at": null,
+    "me": true,
+    "dedication": "Gracias por estar desde el primer día."
+   },
+   {
+    "id": 4,
+    "number": 4,
+    "name": "Hugo",
+    "avatar": null,
+    "since": "2026-11-08T20:20:18Z",
+    "expires_at": null,
+    "me": false,
+    "dedication": null
+   },
+   {
+    "id": 5,
+    "number": 5,
+    "name": "Valeria",
+    "avatar": null,
+    "since": "2026-11-09T20:20:18Z",
+    "expires_at": null,
+    "me": false,
+    "dedication": null
+   }
+  ],
+  "notes": [
+   {
+    "id": 1,
+    "body": "¡Feliz semana a todos! Hoy toca torneo en el servidor.",
+    "color": "pink",
+    "at": "2026-12-15T15:20:18Z",
+    "author": {
+     "id": 1,
+     "name": "Luna",
+     "avatar": null
+    },
+    "can_delete": false
+   },
+   {
+    "id": 2,
+    "body": "Quien quiera jugar esta noche, que avise.",
+    "color": "sky",
+    "at": "2026-12-14T20:20:18Z",
+    "author": {
+     "id": 3,
+     "name": "Sofía",
+     "avatar": null
+    },
+    "can_delete": true
+   }
+  ],
+  "wishes": [
+   {
+    "id": 3,
+    "body": "Un servidor de Terraria para jugar con mis amigos",
+    "at": "2026-12-13T20:20:18Z",
+    "granted_at": null,
+    "reply": null,
+    "author": {
+     "id": 3,
+     "name": "Sofía",
+     "avatar": null
+    }
+   }
+  ],
+  "colors": [
+   "sky",
+   "pink",
+   "amber",
+   "lime",
+   "violet"
+  ],
+  "limits": {
+   "notes_per_day": 3,
+   "open_wishes": 3
+  },
+  "server": {
+   "enabled": true,
+   "per_friend": 1,
+   "servers": [
+    {
+     "id": 7,
+     "name": "Mundo de amigos",
+     "egg": "Paper",
+     "category": "minecraft",
+     "icon": null,
+     "memory": 2048,
+     "cpu": 100,
+     "disk": 10240,
+     "active": true,
+     "address": "mundo-ab12.cinammon.net"
+    }
+   ],
+   "can_create": false,
+   "eggs": [],
+   "limits": {}
+  }
+ }
+}

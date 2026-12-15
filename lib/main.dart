@@ -11,6 +11,8 @@ import 'screens/cuenta.dart';
 import 'screens/dudas.dart';
 import 'screens/economia.dart';
 import 'screens/partners.dart';
+import 'screens/participa.dart';
+import 'screens/social.dart';
 import 'screens/promo.dart';
 import 'screens/ajustes.dart';
 import 'screens/pagar.dart';
@@ -101,6 +103,38 @@ Widget? _native(Uri u) {
     if (s0 == 'settings/profile' || s0 == 'settings') return const PerfilScreen();
     if (s0 == 'settings/password') return const SeguridadScreen();
     if (s0 == 'carnet') return const CarnetScreen();
+  }
+  // Comunidad (1.1.4): ranking, boosters, amigos, etiqueta, invitaciones, sugerencias, reseñas y postulaciones
+  final sub = h.endsWith('.cinammon.net') ? h.substring(0, h.length - '.cinammon.net'.length) : '';
+  if (seg.isEmpty) {
+    final w = switch (sub) {
+      'ranking' => const RankingScreen(),
+      'boosters' => const BoostersScreen(),
+      'amigos' => const AmigosCinammonScreen(),
+      'etiqueta' => const EtiquetaScreen(),
+      'invites' => const InvitacionesScreen(),
+      'sugerencias' => const SugerenciasScreen(),
+      'testimonios' || 'resenas' => const ResenasScreen(),
+      'postulaciones' => const UneteEquipoScreen(),
+      _ => null,
+    };
+    if (w != null) return w;
+  }
+  if ((web || ['ranking', 'boosters', 'amigos', 'etiqueta', 'invites', 'sugerencias', 'testimonios', 'resenas', 'postulaciones'].contains(sub)) && seg.isNotEmpty) {
+    final w = switch (seg.join('/')) {
+      'ranking' => const RankingScreen(),
+      'boosters' => const BoostersScreen(),
+      'amigos-de-cinammon' => const AmigosCinammonScreen(),
+      'amigos' => const RinconScreen(),
+      'etiqueta' => const EtiquetaScreen(),
+      'invitaciones' => const InvitacionesScreen(),
+      'sugerencias' || 'sugerencias-web' => const SugerenciasScreen(),
+      'resenas' || 'reviews' => const ResenasScreen(),
+      'reviews/create' => const EscribirResenaScreen(),
+      'staff' => const UneteEquipoScreen(),
+      _ => null,
+    };
+    if (w != null) return w;
   }
   if (h == 'patrocinio.cinammon.net') return promo(['patrocinio', ...seg]);
   if (h == 'publicidad.cinammon.net') return promo(['publicidad', ...seg]);
