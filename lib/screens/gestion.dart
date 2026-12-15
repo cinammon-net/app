@@ -19,13 +19,13 @@ class GestionScreen extends StatelessWidget {
 
   static const _info = <String, (IconData, String, String, String)>{
     // id: icono, título, qué hay, qué cuenta el número
-    'pedidos': (LucideIcons.receiptText, 'Pedidos y pagos', 'Pagos por confirmar, facturas y pedidos de la tienda', 'por confirmar'),
-    'tickets': (LucideIcons.headset, 'Tickets', 'Todos los tickets de soporte: responder y cerrar', 'abiertos'),
-    'usuarios': (LucideIcons.users, 'Usuarios', 'Buscar cuentas, sus roles, servidores y tickets', 'cuentas'),
-    'reportes': (LucideIcons.triangleAlert, 'Reportes', 'Fallos, reportes de usuarios y errores', 'sin revisar'),
-    'estado': (LucideIcons.activity, 'Estado del VPS', 'Nodos, servicios y servidores encendidos', 'encendidos'),
-    'staff': (LucideIcons.userCheck, 'Postulaciones', 'Quien quiere entrar al staff y el equipo actual', 'por decidir'),
-    'equipo': (LucideIcons.listTodo, 'Mi equipo', 'Tareas, propuestas y ausencias del staff', ''),
+    'pedidos': (LucideIcons.receiptText, 'Pedidos y pagos', 'Confirmar pagos y ver pedidos', 'por confirmar'),
+    'tickets': (LucideIcons.headset, 'Tickets', 'Contestar y cerrar tickets', 'abiertos'),
+    'usuarios': (LucideIcons.users, 'Usuarios', 'Cuentas, roles y servidores', 'cuentas'),
+    'reportes': (LucideIcons.triangleAlert, 'Reportes', 'Fallos, usuarios y errores', 'sin revisar'),
+    'estado': (LucideIcons.activity, 'Estado del VPS', 'Nodos, memoria y servicios', 'encendidos'),
+    'staff': (LucideIcons.userCheck, 'Postulaciones', 'Quien quiere entrar al staff', 'por decidir'),
+    'equipo': (LucideIcons.listTodo, 'Mi equipo', 'Tareas, propuestas y ausencias', ''),
   };
 
   @override
@@ -61,7 +61,7 @@ class GestionScreen extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: wide ? 1.45 : .92,
+              childAspectRatio: wide ? 1.6 : 1.1,
               children: [
                 for (final s in sections)
                   if (_info.containsKey(s)) _SectionCard(id: s, info: _info[s]!, count: counts[s] as num?, onBack: onReload),
