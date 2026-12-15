@@ -228,3 +228,84 @@ class SeasonLogo extends StatelessWidget {
     return Stack(alignment: Alignment.center, children: [capa('assets/logo-a.png', C.pink), capa('assets/logo-b.png', C.purple)]);
   }
 }
+
+/// Portada de Inicio (1.0.8, «la app no tiene una portada?»): el banner del perfil de Discord o, si no tiene,
+/// un degradado con los colores de la temporada. Encima, la foto, el nombre, el número de cuenta y los roles.
+class Portada extends StatelessWidget {
+  const Portada({super.key, required this.user, this.action});
+  final Map<String, dynamic> user;
+  final Widget? action;
+
+  Color? _accent() {
+    final a = user['accent'] as String?;
+    if (a == null || a.length != 7) return null;
+    final v = int.tryParse(a.substring(1), radix: 16);
+    return v == null ? null : Color(0xFF000000 | v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final banner = user['banner'] as String?;
+    final accent = _accent() ?? C.purple;
+    final roles = (user['roles'] as List? ?? []).map((e) => '$e').where((r) => r.isNotEmpty).take(3).toList();
+    final fondo = Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.pink, accent, C.bg]),
+      ),
+    );
+    return LayoutBuilder(builder: (context, box) {
+      final alto = (box.maxWidth * .28).clamp(130.0, 210.0);
+      const foto = 84.0;
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Stack(clipBehavior: Clip.none, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: alto,
+              width: double.infinity,
+              child: Stack(fit: StackFit.expand, children: [
+                fondo,
+                if (banner != null) Image.network(banner, fit: BoxFit.cover, errorBuilder: (_, _, _) => fondo),
+                // Oscurece abajo para que se lea bien encima
+                const DecoratedBox(
+                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0x990C0814)])),
+                ),
+              ]),
+            ),
+          ),
+          if (action != null) Positioned(top: 10, right: 10, child: action!),
+          Positioned(
+            left: 18,
+            bottom: -foto / 2,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: C.bg),
+              child: Avatar(url: user['avatar'] as String?, name: '${user['name']}', size: foto),
+            ),
+          ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(left: 18 + foto + 8 + 12, top: 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('¡Hola, ${user['name']}!', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            Text('Cuenta nº ${user['id']}', style: const TextStyle(color: C.muted)),
+          ]),
+        ),
+        if (roles.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 18, top: 14),
+            child: Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final r in roles)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: C.tint, borderRadius: BorderRadius.circular(99), border: Border.all(color: C.pink.withValues(alpha: .35))),
+                  child: Text(r, style: TextStyle(color: C.pink, fontWeight: FontWeight.w700, fontSize: 12)),
+                ),
+            ]),
+          )
+        else
+          const SizedBox(height: 10),
+      ]);
+    });
+  }
+}

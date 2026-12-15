@@ -54,21 +54,15 @@ class InicioScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                 ],
-                Row(children: [
-                  Avatar(url: user['avatar'] as String?, name: '${user['name']}', size: 48),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('¡Hola, ${user['name']}!', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                      Text('Cuenta nº ${user['id']}', style: const TextStyle(color: C.muted)),
-                    ]),
-                  ),
-                  IconButton.filledTonal(
+                Portada(
+                  user: user,
+                  action: IconButton.filledTonal(
                     tooltip: 'Todas las webs',
                     onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WebsScreen())),
+                    style: IconButton.styleFrom(backgroundColor: const Color(0xCC0C0814)),
                     icon: Icon(LucideIcons.layoutGrid, color: C.pink),
                   ),
-                ]),
+                ),
                 const SizedBox(height: 18),
                 // Cinetas
                 Box(
