@@ -8,6 +8,7 @@ import 'avisos.dart';
 import 'season.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
+import 'screens/economia.dart';
 import 'screens/gestion.dart';
 import 'screens/inicio.dart';
 import 'screens/servidores.dart';
@@ -28,11 +29,24 @@ Future<void> main() async {
     }
   }
 
+  nativeFor = _native;
   await step('sesión', Api.i.load);
   await step('avisos', Avisos.i.init);
   await step('temporada', Season.i.loadCached);
   debugPrint('Arranque: dibujando la app');
   runApp(const CinammonApp());
+}
+
+/// Enlaces de Cinammon que ya tienen pantalla propia: se abren en la app en vez de la web.
+Widget? _native(Uri u) {
+  final h = u.host.toLowerCase(), p = u.path.toLowerCase();
+  final web = h == 'cinammon.net' || h == 'www.cinammon.net' || h == 'panel.cinammon.net';
+  if (h == 'babel.cinammon.net' || h == 'economia.cinammon.net' || (web && (p.startsWith('/babel') || p == '/yo' || p.startsWith('/economia')))) {
+    if (p.startsWith('/yo/')) return null; // cartera de otra persona: sigue en la web
+    final tab = p.contains('ranking') || p.contains('rangos') ? 4 : (p.contains('tienda') ? 3 : (p.contains('recolect') ? 2 : (h == 'babel.cinammon.net' && (p == '' || p == '/') ? 1 : 0)));
+    return EconomiaScreen(tab: tab);
+  }
+  return null;
 }
 
 class CinammonApp extends StatefulWidget {
@@ -182,7 +196,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       'servidores': (LucideIcons.server, 'Servidores', const ServidoresScreen()),
       'tienda': (LucideIcons.store, 'Tienda', const TiendaScreen()),
       'gestion': (LucideIcons.shieldCheck, 'Gestión', GestionScreen(data: _staff ?? const {}, onReload: _loadStaff)),
-      'tickets': (LucideIcons.headset, 'Tickets', const TicketsScreen()),
+      // Al equipo le sirven los tickets de todos, no los suyos de cliente
+      'tickets': (LucideIcons.headset, 'Tickets', ((_staff?['sections'] as List?) ?? const []).contains('tickets') ? const TicketsStaffScreen() : const TicketsScreen()),
       'comunidad': (LucideIcons.users, 'Comunidad', const ComunidadScreen()),
       'cuenta': (LucideIcons.user, 'Cuenta', CuentaScreen(onLogout: _logout)),
     };

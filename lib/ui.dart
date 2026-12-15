@@ -142,8 +142,17 @@ class _LoaderState<T> extends State<Loader<T>> {
 }
 
 /// Las webs de Cinammon se abren dentro de la app (móvil y Mac); lo demás, en el navegador.
+/// Webs de Cinammon que ya tienen pantalla propia en la app (main.dart la rellena): si el enlace es de una
+/// de ellas, se abre la pantalla en vez de la web.
+Widget? Function(Uri u)? nativeFor;
+
 Future<void> openUrl(BuildContext context, String url, {String? title, bool external = false}) async {
   final u = Uri.tryParse(url);
+  final native = u == null || external ? null : nativeFor?.call(u);
+  if (native != null) {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => native));
+    return;
+  }
   if (!external && u != null && webInside && isCinammon(u)) {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => Platform.isWindows ? WinWebPage(url: url, title: title) : WebPage(url: url, title: title)));
     return;

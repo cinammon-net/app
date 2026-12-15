@@ -6,6 +6,7 @@ import '../avisos.dart';
 import '../ui.dart';
 import '../update.dart';
 import '../web.dart';
+import 'economia.dart';
 
 /// Inicio: saludo, cinetas, lo que vence, avisos y novedades.
 class InicioScreen extends StatelessWidget {
@@ -83,7 +84,7 @@ class InicioScreen extends StatelessWidget {
                 if (eco != null) ...[
                   const SizedBox(height: 10),
                   Box(
-                    onTap: () => openUrl(context, '${eco['url']}', title: 'Economía'),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EconomiaScreen())),
                     child: Row(children: [
                       const Cinabrio(size: 50),
                       const SizedBox(width: 14),

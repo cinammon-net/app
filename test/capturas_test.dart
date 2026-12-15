@@ -7,6 +7,7 @@ import 'package:cinammon/api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
+import 'package:cinammon/screens/economia.dart';
 import 'package:cinammon/screens/gestion.dart';
 import 'package:cinammon/screens/login.dart';
 import 'package:cinammon/season.dart';
@@ -25,7 +26,14 @@ String iso(Duration ago) => DateTime.now().subtract(ago).toUtc().toIso8601String
 
 bool staff = false;
 
+final eco = jsonDecode(File('test/eco.json').readAsStringSync()) as Map<String, dynamic>;
+
 Map<String, dynamic> datos(String path) {
+  if (path == '/eco') return eco['eco'] as Map<String, dynamic>;
+  if (path == '/eco/torre') return eco['torre'] as Map<String, dynamic>;
+  if (path == '/eco/tienda') return eco['tienda'] as Map<String, dynamic>;
+  if (path == '/eco/ranking') return eco['ranking'] as Map<String, dynamic>;
+  if (path == '/eco/recolectar') return eco['recolectar'] as Map<String, dynamic>;
   if (path == '/admin' && staff) {
     return {'role': 'Owner', 'sections': ['pedidos', 'usuarios', 'tickets', 'reportes', 'estado', 'staff', 'equipo'], 'counts': {'pedidos': 2, 'tickets': 3, 'usuarios': 98, 'reportes': 1, 'estado': 18, 'staff': 1}};
   }
@@ -300,6 +308,12 @@ void main() {
   testWidgets('pagos', (t) => shot(t, const PedidosScreen(), '16-pagos'));
   testWidgets('tickets-staff', (t) => shot(t, const TicketsStaffScreen(), '17-tickets-staff'));
   testWidgets('estado', (t) => shot(t, const EstadoScreen(), '18-estado'));
+  testWidgets('eco-cartera', (t) => shot(t, const EconomiaScreen(), '19-eco-cartera'));
+  testWidgets('eco-torre', (t) => shot(t, const EconomiaScreen(tab: 1), '20-eco-torre'));
+  testWidgets('eco-recolectar', (t) => shot(t, const EconomiaScreen(tab: 2), '21-eco-recolectar'));
+  testWidgets('eco-tienda', (t) => shot(t, const EconomiaScreen(tab: 3), '22-eco-tienda'));
+  testWidgets('eco-ranking', (t) => shot(t, const EconomiaScreen(tab: 4), '23-eco-ranking'));
+  testWidgets('pc-eco', (t) => shot(t, const EconomiaScreen(), 'pc-7-economia', pc: true));
   testWidgets('webs', (t) => shot(t, const WebsScreen(), '10-webs'));
   testWidgets('servidores', (t) => shot(t, Shell(onLogout: () {}), '11-servidores', then: () => tab(t, 'Servidores')));
   testWidgets('servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'address': 'survival-7a2c.cinammon.net', 'node': 'Nodo Cinammon 1', 'game': 'Paper', 'category': 'minecraft', 'web': 'https://panel.cinammon.net/servers/7/console'}), '12-consola'));

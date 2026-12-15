@@ -3,7 +3,7 @@ import 'dart:io';
 import 'api.dart';
 
 /// Versión de esta app. Al subirla en pubspec.yaml hay que cambiarla aquí también (la comprueba test/version_test.dart).
-const appVersion = '1.0.9';
+const appVersion = '1.1.0';
 
 String get _platform => Platform.isMacOS ? 'mac' : Platform.isWindows ? 'windows' : Platform.isLinux ? 'linux' : Platform.isAndroid ? 'android' : 'ios';
 
