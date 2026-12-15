@@ -31,6 +31,16 @@ jobs:
       - name: Versión portable (zip)
         shell: pwsh
         run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "build\instalador\Cinammon-$env:APP_VERSION-Windows-portable.zip"
+      - name: Paquete de la Microsoft Store (MSIX)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          dart run msix:create --store --build-windows false --output-path build\tienda --output-name "Cinammon-$env:APP_VERSION"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Cinammon-Microsoft-Store
+          path: build/tienda/*.msix
       - name: Abrir la app y hacer una captura
         continue-on-error: true
         shell: pwsh

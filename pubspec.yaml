@@ -56,6 +56,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  msix: ^3.18.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -118,3 +119,16 @@ flutter_launcher_icons:
   macos:
     generate: true
     image_path: assets/icon/app-icon.png
+
+# Paquete de la Microsoft Store (MSIX). identity_name y publisher salen de Partner Center
+# (Gestión de productos → Identidad del producto) cuando se reserve el nombre «Cinammon».
+msix_config:
+  display_name: Cinammon
+  publisher_display_name: Cinammon
+  identity_name: Cinammon.Cinammon
+  publisher: CN=Cinammon
+  msix_version: 1.0.4.0
+  logo_path: assets/icon/app-icon.png
+  capabilities: internetClient
+  languages: es-es
+  store: true

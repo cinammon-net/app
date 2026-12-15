@@ -182,8 +182,8 @@ void main() {
     await Api.i.load();
   });
 
-  Future<void> shot(WidgetTester t, Widget home, String name, {Future<void> Function()? then, bool pc = false}) async {
-    t.view.physicalSize = pc ? const Size(2560, 1600) : const Size(1080, 2340);
+  Future<void> shot(WidgetTester t, Widget home, String name, {Future<void> Function()? then, bool pc = false, bool play = false}) async {
+    t.view.physicalSize = pc ? const Size(2560, 1600) : (play ? const Size(1080, 1920) : const Size(1080, 2340));
     t.view.devicePixelRatio = pc ? 2 : 3;
     await t.runAsync(() async {
       await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: tema(), home: home));
@@ -224,4 +224,10 @@ void main() {
   testWidgets('pc-tickets', (t) => shot(t, Shell(onLogout: () {}), 'pc-3-tickets', pc: true, then: () => tab(t, 'Tickets')));
   testWidgets('pc-comunidad', (t) => shot(t, Shell(onLogout: () {}), 'pc-4-comunidad', pc: true, then: () => tab(t, 'Comunidad')));
   testWidgets('pc-webs', (t) => shot(t, const WebsScreen(), 'pc-5-webs', pc: true));
+  testWidgets('play-inicio', (t) => shot(t, Shell(onLogout: () {}), 'play-1-inicio', play: true));
+  testWidgets('play-tienda', (t) => shot(t, Shell(onLogout: () {}), 'play-2-tienda', play: true, then: () => tab(t, 'Tienda')));
+  testWidgets('play-chat', (t) => shot(t, const TicketChat(id: 41, subject: 'No arranca mi servidor'), 'play-3-chat', play: true));
+  testWidgets('play-comunidad', (t) => shot(t, Shell(onLogout: () {}), 'play-4-comunidad', play: true, then: () => tab(t, 'Comunidad')));
+  testWidgets('play-webs', (t) => shot(t, const WebsScreen(), 'play-5-webs', play: true));
+  testWidgets('play-entrar', (t) => shot(t, LoginScreen(onDone: () {}), 'play-6-entrar', play: true));
 }
