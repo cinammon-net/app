@@ -10,7 +10,7 @@ import '../web.dart';
 /// Inicio: saludo, cinetas, lo que vence, avisos y novedades.
 class InicioScreen extends StatelessWidget {
   const InicioScreen({super.key, required this.go});
-  final void Function(int tab) go;
+  final void Function(String tab) go;
 
   Future<Map<String, dynamic>> _load() async {
     final up = checkUpdate();
@@ -66,7 +66,7 @@ class InicioScreen extends StatelessWidget {
                 const SizedBox(height: 18),
                 // Cinetas
                 Box(
-                  onTap: () => go(2),
+                  onTap: () => go('tienda'),
                   color: C.tint,
                   child: Row(children: [
                     const Cineta(size: 54),
@@ -127,7 +127,7 @@ class InicioScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Box(
-                        onTap: a['kind'] == 'ticket' ? () => go(3) : (a['kind'] == 'renewal' ? () => openStore(context, 'renewals') : null),
+                        onTap: a['kind'] == 'ticket' ? () => go('tickets') : (a['kind'] == 'renewal' ? () => openStore(context, 'renewals') : null),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Icon(_icon('${a['kind']}'), color: _color('${a['kind']}')),
                           const SizedBox(width: 12),

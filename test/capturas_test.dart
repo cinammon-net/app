@@ -4,8 +4,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cinammon/api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
+import 'package:cinammon/screens/gestion.dart';
 import 'package:cinammon/screens/login.dart';
 import 'package:cinammon/season.dart';
 import 'package:cinammon/screens/servidores.dart';
@@ -21,7 +23,46 @@ import 'package:material_ui/material_ui.dart';
 
 String iso(Duration ago) => DateTime.now().subtract(ago).toUtc().toIso8601String();
 
+bool staff = false;
+
 Map<String, dynamic> datos(String path) {
+  if (path == '/admin' && staff) {
+    return {'role': 'Owner', 'sections': ['pedidos', 'usuarios', 'tickets', 'reportes', 'estado', 'staff', 'equipo'], 'counts': {'pedidos': 2, 'tickets': 3, 'usuarios': 98, 'reportes': 1, 'estado': 18, 'staff': 1}};
+  }
+  if (path.startsWith('/admin/payments')) {
+    return {
+      'awaiting': [
+        {'id': 30, 'number': 'CIN-202612-0031', 'amount': 4.99, 'status': 'awaiting', 'concept': 'Servidor Iron · mensual', 'user': {'name': 'Marcos'}, 'payer_note': 'Pagado por Bizum a las 18:02', 'reference': 'BZ-55812', 'has_proof': true, 'updated_at': iso(const Duration(hours: 2))},
+        {'id': 31, 'number': 'CIN-202612-0032', 'amount': 12.0, 'status': 'awaiting', 'concept': 'Dominio cinamon.es', 'user': {'name': 'Sara'}, 'payer_note': null, 'reference': null, 'has_proof': false, 'updated_at': iso(const Duration(hours: 5))},
+      ],
+      'unpaid': [
+        {'id': 17, 'number': 'CIN-202612-0002', 'amount': 44.99, 'status': 'pending', 'concept': 'Rango Synthwave', 'user': {'name': 'Lucía'}, 'created_at': iso(const Duration(days: 1))},
+      ],
+      'recent': [
+        {'id': 12, 'number': 'CIN-202612-0010', 'amount': 3.99, 'status': 'paid', 'concept': 'Servidor Iron · mensual', 'user': {'name': 'Leo'}, 'updated_at': iso(const Duration(days: 2))},
+      ],
+    };
+  }
+  if (path.startsWith('/admin/tickets')) {
+    return {
+      'tickets': [
+        {'id': 41, 'subject': 'No arranca mi servidor', 'status': 'open', 'category_label': 'Servidores', 'level': 1, 'user': 'Marcos', 'messages': 4, 'updated_at': iso(const Duration(minutes: 12))},
+        {'id': 39, 'subject': 'Cambiar de plan', 'status': 'open', 'category_label': 'Pagos', 'level': 2, 'user': 'Sara', 'messages': 2, 'updated_at': iso(const Duration(hours: 1))},
+        {'id': 36, 'subject': 'Plugins no cargan', 'status': 'pending', 'category_label': 'Servidores', 'level': 1, 'user': 'Leo', 'messages': 7, 'updated_at': iso(const Duration(hours: 6))},
+      ],
+      'counts': {'open': 2, 'pending': 1},
+    };
+  }
+  if (path.startsWith('/admin/status')) {
+    return {
+      'nodes': [
+        {'id': 1, 'name': 'Nodo Cinammon 1', 'online': true, 'latency': 23.6, 'servers': 24, 'running': 18, 'maintenance': false, 'version': '1.0.4'},
+      ],
+      'services': [{'name': 'Base de datos', 'ok': true}, {'name': 'Caché', 'ok': true}],
+      'servers': {'total': 24, 'running': 18},
+      'vps': {'load': [1.2, 0.9, 0.8], 'cpus': 9, 'mem_total': 32 * 1073741824, 'mem_used': 14 * 1073741824, 'disk_total': 160 * 1073741824, 'disk_used': 71 * 1073741824, 'uptime': 1209600},
+    };
+  }
   if (path.startsWith('/me')) {
     return {
       'user': {
@@ -100,7 +141,7 @@ Map<String, dynamic> datos(String path) {
     return {
       'scope': 'mine', 'staff': false, 'lock': {'active': false, 'unlocked': false},
       'servers': [
-        {'id': 7, 'name': 'Survival con amigos', 'status': 'online', 'installed': true, 'game': 'Paper', 'category': 'minecraft', 'icon': null, 'plan': 'De pago', 'address': 'survival-7a2c.cinammon.net', 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'https://panel.cinammon.net/servers/7/console'},
+        {'id': 7, 'name': 'Survival con amigos', 'status': 'online', 'installed': true, 'game': 'Paper', 'category': 'minecraft', 'icon': null, 'plan': 'De pago', 'address': 'survival-7a2c.cinammon.net', 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'node': 'Nodo Cinammon 1', 'web': 'https://panel.cinammon.net/servers/7/console'},
         {'id': 9, 'name': 'Bot de mi Discord', 'status': 'offline', 'installed': true, 'game': 'node.js generic', 'category': 'bots', 'icon': null, 'plan': 'Gratis', 'address': null, 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 50, 'memory': 512, 'disk': 2048}, 'web': 'https://panel.cinammon.net/servers/9/console'},
       ],
     };
@@ -112,8 +153,8 @@ Map<String, dynamic> datos(String path) {
   }
   if (path.startsWith('/servers/7/runtime')) {
     return {'state': 'running', 'installed': true, 'eula_accepted': true, 'bot_status': null,
-      'utilization': {'cpu_absolute': 37.5, 'memory_bytes': 2147483648, 'disk_bytes': 6442450944},
-      'logs': '[12:00:01] [Server thread/INFO]: Starting minecraft server version 1.21.4\n[12:00:03] [Server thread/INFO]: Preparing level "world"\n[12:00:09] [Server thread/INFO]: Done (8.1s)! For help, type "help"\n[12:04:12] [Server thread/INFO]: Lucia joined the game\n[12:05:40] [Server thread/INFO]: <Lucia> hola!\n[12:06:02] [Server thread/INFO]: Marcos joined the game'};
+      'utilization': {'cpu_absolute': 37.5, 'memory_bytes': 2147483648, 'disk_bytes': 6442450944, 'uptime': 5400000},
+      'logs': '\x1B[33mcinammon@survival ~ \x1B[0mServer marked as starting...\n[12:00:01] [Server thread/INFO]: \x1B[32mStarting minecraft server version 1.21.4\x1B[0m\n[12:00:02] [Server thread/\x1B[93mWARN\x1B[0m]: \x1B[93mPlugin X is outdated\x1B[0m\n[12:00:01] [Server thread/INFO]: Starting minecraft server version 1.21.4\n[12:00:03] [Server thread/INFO]: Preparing level "world"\n[12:00:09] [Server thread/INFO]: Done (8.1s)! For help, type "help"\n[12:04:12] [Server thread/INFO]: Lucia joined the game\n[12:05:40] [Server thread/INFO]: <Lucia> hola!\n[12:06:02] [Server thread/INFO]: Marcos joined the game'};
   }
   if (path.startsWith('/servers/7/files/list')) {
     return {'directory': '', 'data': [
@@ -204,6 +245,7 @@ ThemeData tema() {
 
 void main() {
   setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
     Api.testing = true;
     Api.client = MockClient((req) async => http.Response.bytes(utf8.encode(jsonEncode(datos(req.url.path.replaceFirst('/api/app/v1', '') + (req.url.hasQuery ? '?${req.url.query}' : '')))), 200, headers: {'content-type': 'application/json'}));
     await fuentes();
@@ -250,9 +292,17 @@ void main() {
   testWidgets('chat', (t) => shot(t, const TicketChat(id: 41, subject: 'No arranca mi servidor'), '7-chat'));
   testWidgets('comunidad', (t) => shot(t, Shell(onLogout: () {}), '8-comunidad', then: () => tab(t, 'Comunidad')));
   testWidgets('cuenta', (t) => shot(t, Shell(onLogout: () {}), '9-cuenta', then: () => tab(t, 'Cuenta')));
+  testWidgets('gestion', (t) async {
+    staff = true;
+    await shot(t, Shell(onLogout: () {}), '15-gestion', then: () => tab(t, 'Gestión'));
+    staff = false;
+  });
+  testWidgets('pagos', (t) => shot(t, const PedidosScreen(), '16-pagos'));
+  testWidgets('tickets-staff', (t) => shot(t, const TicketsStaffScreen(), '17-tickets-staff'));
+  testWidgets('estado', (t) => shot(t, const EstadoScreen(), '18-estado'));
   testWidgets('webs', (t) => shot(t, const WebsScreen(), '10-webs'));
   testWidgets('servidores', (t) => shot(t, Shell(onLogout: () {}), '11-servidores', then: () => tab(t, 'Servidores')));
-  testWidgets('servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'https://panel.cinammon.net/servers/7/console'}), '12-consola'));
+  testWidgets('servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'address': 'survival-7a2c.cinammon.net', 'node': 'Nodo Cinammon 1', 'game': 'Paper', 'category': 'minecraft', 'web': 'https://panel.cinammon.net/servers/7/console'}), '12-consola'));
   testWidgets('archivos', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'x'}), '13-archivos', then: () async {
         await t.tap(find.text('Archivos'));
         for (var i = 0; i < 6; i++) {

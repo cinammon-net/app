@@ -153,12 +153,13 @@ class Api {
   Future<Map<String, dynamic>> reply(
     int ticket,
     String text,
-    List<File> images,
-  ) async {
+    List<File> images, {
+    String prefix = '',
+  }) async {
     final req =
         http.MultipartRequest(
             'POST',
-            Uri.parse('$base/tickets/$ticket/messages'),
+            Uri.parse('$base$prefix/tickets/$ticket/messages'),
           )
           ..headers.addAll({
             'Accept': 'application/json',

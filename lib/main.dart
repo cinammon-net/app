@@ -8,12 +8,14 @@ import 'avisos.dart';
 import 'season.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
+import 'screens/gestion.dart';
 import 'screens/inicio.dart';
 import 'screens/servidores.dart';
 import 'screens/login.dart';
 import 'screens/tickets.dart';
 import 'screens/tienda.dart';
 import 'ui.dart';
+import 'update.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -88,19 +90,84 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    Avisos.i.start(onOpenTicket: (_) => setState(() => tab = 2));
+    Avisos.i.start(onOpenTicket: (_) => _go('tickets'));
+    _loadStaff();
+    // Versión nueva: aviso arriba al abrir, al volver a la app y cada 6 horas (no solo al cargar Inicio)
+    _checkUpdate();
+    _upTimer = Timer.periodic(const Duration(hours: 6), (_) => _checkUpdate());
+  }
+
+  Timer? _upTimer;
+
+  /// Equipo de Cinammon: rol y secciones de Gestión que le tocan (null si no es del equipo).
+  Map<String, dynamic>? _staff;
+
+  Future<void> _loadStaff() async {
+    try {
+      final j = await Api.i.get('/admin');
+      if (mounted && j['role'] != null) setState(() => _staff = j);
+    } catch (_) {
+      // 403: no es del equipo, se queda la app de cliente
+    }
+  }
+
+  List<String> get _ids {
+    final owner = _staff?['role'] == 'Owner';
+    return [
+      'inicio',
+      'servidores',
+      // El Owner lo tiene todo gratis y no ve lo de cliente: en vez de la tienda, Gestión
+      if (!owner) 'tienda',
+      if (_staff != null) 'gestion',
+      'tickets',
+      'comunidad',
+      'cuenta',
+    ];
+  }
+
+  void _go(String id) {
+    final i = _ids.indexOf(id == 'tienda' && !_ids.contains('tienda') ? 'gestion' : id);
+    if (i >= 0) setState(() => tab = i);
+  }
+  String? _upShown;
+
+  Future<void> _checkUpdate() async {
+    final up = await checkUpdate();
+    if (up == null || !mounted || _upShown == up['version']) return;
+    _upShown = up['version'];
+    final m = ScaffoldMessenger.of(context);
+    m.clearMaterialBanners();
+    m.showMaterialBanner(MaterialBanner(
+      backgroundColor: C.tint,
+      leading: Icon(LucideIcons.download, color: C.pink),
+      content: Text('Versión ${up['version']} disponible. Tienes la $appVersion.', style: const TextStyle(fontWeight: FontWeight.w700)),
+      actions: [
+        TextButton(onPressed: m.hideCurrentMaterialBanner, child: const Text('Más tarde')),
+        FilledButton(
+          onPressed: () {
+            m.hideCurrentMaterialBanner();
+            openUrl(context, up['url']!, external: true);
+          },
+          child: const Text('Actualizar'),
+        ),
+      ],
+    ));
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     Avisos.i.stop();
+    _upTimer?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.resumed) Avisos.i.check();
+    if (s == AppLifecycleState.resumed) {
+      Avisos.i.check();
+      _checkUpdate();
+    }
   }
 
   Future<void> _logout() async {
@@ -110,23 +177,20 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      InicioScreen(go: (i) => setState(() => tab = i)),
-      const ServidoresScreen(),
-      const TiendaScreen(),
-      const TicketsScreen(),
-      const ComunidadScreen(),
-      CuentaScreen(onLogout: _logout),
-    ];
+    final all = <String, (IconData, String, Widget)>{
+      'inicio': (LucideIcons.house, 'Inicio', InicioScreen(go: _go)),
+      'servidores': (LucideIcons.server, 'Servidores', const ServidoresScreen()),
+      'tienda': (LucideIcons.store, 'Tienda', const TiendaScreen()),
+      'gestion': (LucideIcons.shieldCheck, 'Gestión', GestionScreen(data: _staff ?? const {}, onReload: _loadStaff)),
+      'tickets': (LucideIcons.headset, 'Tickets', const TicketsScreen()),
+      'comunidad': (LucideIcons.users, 'Comunidad', const ComunidadScreen()),
+      'cuenta': (LucideIcons.user, 'Cuenta', CuentaScreen(onLogout: _logout)),
+    };
+    final ids = _ids;
+    if (tab >= ids.length) tab = 0;
+    final pages = [for (final id in ids) KeyedSubtree(key: ValueKey(id), child: all[id]!.$3)];
+    final items = [for (final id in ids) (all[id]!.$1, all[id]!.$2)];
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    const items = [
-      (LucideIcons.house, 'Inicio'),
-      (LucideIcons.server, 'Servidores'),
-      (LucideIcons.store, 'Tienda'),
-      (LucideIcons.headset, 'Tickets'),
-      (LucideIcons.users, 'Comunidad'),
-      (LucideIcons.user, 'Cuenta'),
-    ];
     final body = IndexedStack(index: tab, children: pages);
     if (wide) {
       // Ordenador (Windows y Mac): menú a la izquierda
@@ -151,6 +215,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
+        // Con 7 secciones (equipo) solo se lee el nombre de la elegida, que si no no caben
+        labelBehavior: items.length > 6 ? NavigationDestinationLabelBehavior.onlyShowSelected : null,
         destinations: [for (final it in items) NavigationDestination(icon: Icon(it.$1), label: it.$2)],
       ),
     );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import '../update.dart';
 import '../web.dart';
 
 /// Cuenta: perfil, insignias, carnet, ajustes y cerrar sesión.
@@ -59,7 +60,6 @@ class CuentaScreen extends StatelessWidget {
               _Item(icon: LucideIcons.idCard, label: 'Mi carnet', onTap: () => openUrl(context, '${web['carnet']}')),
               _Item(icon: LucideIcons.settings, label: 'Ajustes del perfil', onTap: () => openUrl(context, '${web['settings']}')),
               _Item(icon: LucideIcons.receiptText, label: 'Facturas y renovaciones', onTap: () => openStore(context, 'renewals')),
-              _Item(icon: LucideIcons.server, label: 'Mis servidores (panel)', onTap: () => openUrl(context, '${web['panel']}')),
               _Item(
                 icon: u['two_factor'] == true ? LucideIcons.shieldCheck : LucideIcons.shield,
                 label: u['two_factor'] == true ? 'Verificación en dos pasos activada' : 'Activar la verificación en dos pasos',
@@ -69,6 +69,27 @@ class CuentaScreen extends StatelessWidget {
               const SectionTitle('Ayuda'),
               _Item(icon: LucideIcons.fileText, label: 'Términos y privacidad', onTap: () => openUrl(context, 'https://legal.cinammon.net')),
               _Item(icon: LucideIcons.activity, label: 'Estado de los servicios', onTap: () => openUrl(context, 'https://status.cinammon.net')),
+              _Item(
+                icon: LucideIcons.download,
+                label: 'Buscar actualizaciones',
+                onTap: () async {
+                  final up = await checkUpdate();
+                  if (!context.mounted) return;
+                  if (up == null) {
+                    toast(context, 'Ya tienes la última versión ($appVersion).');
+                    return;
+                  }
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      title: Text('Versión ${up['version']} disponible'),
+                      content: Text('Tienes la $appVersion. Descarga la nueva y reemplaza esta.'),
+                      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Más tarde')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Actualizar'))],
+                    ),
+                  );
+                  if (ok == true && context.mounted) openUrl(context, up['url']!, external: true);
+                },
+              ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
                 onPressed: () async {
@@ -86,7 +107,7 @@ class CuentaScreen extends StatelessWidget {
                 label: const Text('Cerrar sesión'),
               ),
               const SizedBox(height: 10),
-              const Text('Cinammon · versión 1.0.5', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
+              const Text('Cinammon · versión $appVersion', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
             ]);
           },
         ),

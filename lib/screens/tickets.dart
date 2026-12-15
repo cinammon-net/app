@@ -156,9 +156,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 }
 
 class TicketChat extends StatefulWidget {
-  const TicketChat({super.key, required this.id, required this.subject});
+  const TicketChat({super.key, required this.id, required this.subject, this.staff = false});
   final int id;
   final String subject;
+
+  /// Vista del equipo (Gestión → Tickets): responde como staff y puede cambiar el estado.
+  final bool staff;
   @override
   State<TicketChat> createState() => _TicketChatState();
 }
@@ -188,7 +191,7 @@ class _TicketChatState extends State<TicketChat> {
 
   Future<void> load() async {
     try {
-      final j = await Api.i.get('/tickets/${widget.id}');
+      final j = await Api.i.get('${widget.staff ? '/admin' : ''}/tickets/${widget.id}');
       if (!mounted) return;
       final before = msgs.length;
       setState(() {
@@ -215,7 +218,7 @@ class _TicketChatState extends State<TicketChat> {
     if (text.text.trim().isEmpty && images.isEmpty) return;
     setState(() => sending = true);
     try {
-      await Api.i.reply(widget.id, text.text.trim(), images);
+      await Api.i.reply(widget.id, text.text.trim(), images, prefix: widget.staff ? '/admin' : '');
       text.clear();
       images.clear();
       await load();
@@ -226,6 +229,27 @@ class _TicketChatState extends State<TicketChat> {
     }
   }
 
+  Future<void> _status(String st) async {
+    if (st == 'closed') {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('¿Cerrar el ticket?'),
+          content: const Text('Se guarda el transcript y se avisa al cliente, igual que desde la web.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cerrar'))],
+        ),
+      );
+      if (ok != true) return;
+    }
+    try {
+      await Api.i.post('/admin/tickets/${widget.id}/status', {'status': st});
+      if (mounted) toast(context, switch (st) { 'open' => 'Ticket abierto.', 'pending' => 'Esperando al cliente.', _ => 'Ticket cerrado.' });
+      await load();
+    } catch (e) {
+      if (mounted) toast(context, '$e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final closed = ticket?['status'] == 'closed';
@@ -233,8 +257,21 @@ class _TicketChatState extends State<TicketChat> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.subject, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-          Text('Ticket #${widget.id}${ticket != null ? ' · ${ticket!['category_label']}' : ''}', style: const TextStyle(color: C.muted, fontSize: 12)),
+          Text('Ticket #${widget.id}${ticket != null ? ' · ${ticket!['category_label']}' : ''}${widget.staff && ticket?['user'] != null ? ' · ${ticket!['user']}' : ''}', style: const TextStyle(color: C.muted, fontSize: 12)),
         ]),
+        actions: [
+          if (widget.staff && ticket != null)
+            PopupMenuButton<String>(
+              tooltip: 'Estado del ticket',
+              icon: const Icon(LucideIcons.ellipsisVertical),
+              onSelected: _status,
+              itemBuilder: (_) => [
+                if (ticket!['status'] != 'open') const PopupMenuItem(value: 'open', child: Text('Marcar como abierto')),
+                if (ticket!['status'] != 'pending') const PopupMenuItem(value: 'pending', child: Text('Esperando al cliente')),
+                if (ticket!['status'] != 'closed') const PopupMenuItem(value: 'closed', child: Text('Cerrar ticket')),
+              ],
+            ),
+        ],
       ),
       body: Column(children: [
         Expanded(
@@ -243,13 +280,13 @@ class _TicketChatState extends State<TicketChat> {
               : ticket == null
                   ? const Center(child: CircularProgressIndicator())
                   : ListView(controller: scroll, padding: const EdgeInsets.all(14), children: [
-                      if ((ticket!['message'] ?? '') != '') _Bubble(mine: true, author: 'Tú', text: '${ticket!['message']}', images: const [], at: ticket!['created_at'] as String?),
+                      if ((ticket!['message'] ?? '') != '') _Bubble(mine: !widget.staff, author: widget.staff ? '${ticket!['user'] ?? 'Cliente'}' : 'Tú', text: '${ticket!['message']}', images: const [], at: ticket!['created_at'] as String?),
                       for (final m in msgs)
                         _Bubble(mine: m['mine'] == true, author: '${m['author']}', avatar: m['avatar'] as String?, text: '${m['text']}', images: (m['images'] as List).cast<String>(), at: m['at'] as String?),
                     ]),
         ),
         if (closed)
-          Container(width: double.infinity, padding: const EdgeInsets.all(14), color: C.card, child: const Text('Este ticket está cerrado. Si necesitas algo más, abre uno nuevo.', textAlign: TextAlign.center, style: TextStyle(color: C.muted)))
+          Container(width: double.infinity, padding: const EdgeInsets.all(14), color: C.card, child: Text(widget.staff ? 'Ticket cerrado. Puedes reabrirlo desde el menú de arriba.' : 'Este ticket está cerrado. Si necesitas algo más, abre uno nuevo.', textAlign: TextAlign.center, style: TextStyle(color: C.muted)))
         else
           SafeArea(
             top: false,
