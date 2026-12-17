@@ -60,81 +60,103 @@ class _SugerenciasScreenState extends State<SugerenciasScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Sugerencias', style: TextStyle(fontWeight: FontWeight.w800))),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () async {
-            final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const NuevaSugerenciaScreen()));
-            if (ok == true) setState(() => v++);
-          },
-          icon: const Icon(LucideIcons.lightbulb),
-          label: const Text('Proponer idea'),
-        ),
-        body: Loader<Map<String, dynamic>>(
-          key: ValueKey(v),
-          load: () => Api.i.get('/sugerencias'),
-          builder: (context, d, reload) {
-            final cats = _m(d['categories']);
-            final sts = _m(d['statuses']);
-            final votes = _m(d['votes']);
-            final mine = (d['mine'] as List? ?? []).map(_i).toSet();
-            final st = _m(d['stats']);
-            final all = _l(d['list']);
-            final list = all.where((x) {
-              if (cat.isNotEmpty && x['cat'] != cat) return false;
-              if (ver == 'abiertas' && _m(sts[x['status']])['open'] != true) return false;
-              if (ver == 'hechas' && x['status'] != 'done') return false;
-              if (ver == 'mias' && !mine.contains(_i(x['id']))) return false;
-              if (q.isNotEmpty && !'${x['title']} ${x['what']}'.toLowerCase().contains(q.toLowerCase())) return false;
-              return true;
-            }).toList();
-            return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 90), children: [
-              Text('${st['total'] ?? 0} ideas · ${st['open'] ?? 0} abiertas · ${st['done'] ?? 0} hechas · ${st['votes'] ?? 0} votos', style: const TextStyle(color: C.muted, fontSize: 12)),
-              const SizedBox(height: 8),
-              TextField(
-                onChanged: (s) => setState(() => q = s.trim()),
-                decoration: const InputDecoration(hintText: 'Buscar una idea', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 40,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
+    appBar: AppBar(
+      title: const Text('Sugerencias', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: () async {
+        final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const NuevaSugerenciaScreen()));
+        if (ok == true) setState(() => v++);
+      },
+      icon: const Icon(LucideIcons.lightbulb),
+      label: const Text('Proponer idea'),
+    ),
+    body: Loader<Map<String, dynamic>>(
+      key: ValueKey(v),
+      load: () => Api.i.get('/sugerencias'),
+      builder: (context, d, reload) {
+        final cats = _m(d['categories']);
+        final sts = _m(d['statuses']);
+        final votes = _m(d['votes']);
+        final mine = (d['mine'] as List? ?? []).map(_i).toSet();
+        final st = _m(d['stats']);
+        final all = _l(d['list']);
+        final list = all.where((x) {
+          if (cat.isNotEmpty && x['cat'] != cat) return false;
+          if (ver == 'abiertas' && _m(sts[x['status']])['open'] != true) return false;
+          if (ver == 'hechas' && x['status'] != 'done') return false;
+          if (ver == 'mias' && !mine.contains(_i(x['id']))) return false;
+          if (q.isNotEmpty && !'${x['title']} ${x['what']}'.toLowerCase().contains(q.toLowerCase())) return false;
+          return true;
+        }).toList();
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+          children: [
+            Text('${st['total'] ?? 0} ideas · ${st['open'] ?? 0} abiertas · ${st['done'] ?? 0} hechas · ${st['votes'] ?? 0} votos', style: const TextStyle(color: C.muted, fontSize: 12)),
+            const SizedBox(height: 8),
+            TextField(
+              onChanged: (s) => setState(() => q = s.trim()),
+              decoration: const InputDecoration(hintText: 'Buscar una idea', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
                   for (final (k, t) in const [('abiertas', 'Abiertas'), ('todas', 'Todas'), ('hechas', 'Hechas'), ('mias', 'Mis ideas')])
-                    Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(t), selected: ver == k, onSelected: (_) => setState(() => ver = k))),
-                ]),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoiceChip(label: Text(t), selected: ver == k, onSelected: (_) => setState(() => ver = k)),
+                    ),
+                ],
               ),
-              SizedBox(
-                height: 40,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
-                  Padding(padding: const EdgeInsets.only(right: 6), child: FilterChip(label: const Text('Todos los temas'), selected: cat.isEmpty, onSelected: (_) => setState(() => cat = ''))),
+            ),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: FilterChip(label: const Text('Todos los temas'), selected: cat.isEmpty, onSelected: (_) => setState(() => cat = '')),
+                  ),
                   for (final e in cats.entries)
-                    Padding(padding: const EdgeInsets.only(right: 6), child: FilterChip(label: Text('${e.value}'), selected: cat == e.key, onSelected: (_) => setState(() => cat = cat == e.key ? '' : e.key))),
-                ]),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: FilterChip(label: Text('${e.value}'), selected: cat == e.key, onSelected: (_) => setState(() => cat = cat == e.key ? '' : e.key)),
+                    ),
+                ],
               ),
-              const SizedBox(height: 8),
-              if (list.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 40),
-                  child: Column(children: [
+            ),
+            const SizedBox(height: 8),
+            if (list.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 40),
+                child: Column(
+                  children: [
                     Icon(LucideIcons.lightbulb, size: 50, color: C.muted),
                     SizedBox(height: 10),
                     Text('No hay ideas con esos filtros.', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ]),
+                  ],
                 ),
-              for (final x in list)
-                _Sugerencia(
-                  x: x,
-                  cat: '${cats[x['cat']] ?? x['cat']}',
-                  st: _m(sts[x['status']]),
-                  mio: mine.contains(_i(x['id'])),
-                  voto: _i(votes['${x['id']}']),
-                  staff: d['staff'] == true,
-                  statuses: sts,
-                  onChanged: reload,
-                ),
-            ]);
-          },
-        ),
-      );
+              ),
+            for (final x in list)
+              _Sugerencia(
+                x: x,
+                cat: '${cats[x['cat']] ?? x['cat']}',
+                st: _m(sts[x['status']]),
+                mio: mine.contains(_i(x['id'])),
+                voto: _i(votes['${x['id']}']),
+                staff: d['staff'] == true,
+                statuses: sts,
+                onChanged: reload,
+              ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 class _Sugerencia extends StatefulWidget {
@@ -183,15 +205,23 @@ class _SugerenciaState extends State<_Sugerencia> {
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
           title: const Text('Cambiar el estado'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<String>(
-              initialValue: status,
-              items: [for (final e in widget.statuses.entries) DropdownMenuItem(value: e.key, child: Text('${_m(e.value)['label']}'))],
-              onChanged: (s) => set(() => status = s ?? status),
-            ),
-            const SizedBox(height: 10),
-            TextField(controller: note, maxLines: 4, maxLength: 900, decoration: const InputDecoration(labelText: 'Nota del equipo (opcional)')),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: status,
+                items: [for (final e in widget.statuses.entries) DropdownMenuItem(value: e.key, child: Text('${_m(e.value)['label']}'))],
+                onChanged: (s) => set(() => status = s ?? status),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: note,
+                maxLines: 4,
+                maxLength: 900,
+                decoration: const InputDecoration(labelText: 'Nota del equipo (opcional)'),
+              ),
+            ],
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Guardar')),
@@ -212,59 +242,94 @@ class _SugerenciaState extends State<_Sugerencia> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Box(
         onTap: () => setState(() => abierta = !abierta),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Column(children: [
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              onPressed: busy ? null : () => votar(1),
-              icon: Icon(LucideIcons.thumbsUp, size: 20, color: voto == 1 ? C.green : C.muted),
-            ),
-            Text('${up - down}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              onPressed: busy ? null : () => votar(-1),
-              icon: Icon(LucideIcons.thumbsDown, size: 20, color: voto == -1 ? C.amber : C.muted),
-            ),
-          ]),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: color.withValues(alpha: .18), borderRadius: BorderRadius.circular(99)),
-                  child: Text('${widget.st['label'] ?? x['status']}', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: busy ? null : () => votar(1),
+                  icon: Icon(LucideIcons.thumbsUp, size: 20, color: voto == 1 ? C.green : C.muted),
                 ),
-                Text(widget.cat, style: const TextStyle(color: C.muted, fontSize: 12)),
-              ]),
-              const SizedBox(height: 6),
-              Text('${x['title']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-              const SizedBox(height: 4),
-              Text('${x['what']}', maxLines: abierta ? null : 3, overflow: abierta ? null : TextOverflow.ellipsis, style: const TextStyle(color: C.muted)),
-              if (abierta && x['why'] != null) ...[
-                const SizedBox(height: 8),
-                const Text('Por qué', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                Text('${x['why']}', style: const TextStyle(color: C.muted)),
-              ],
-              if (x['note'] != null) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.only(left: 10),
-                  decoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 2))),
-                  child: Text('Equipo: ${x['note']}', maxLines: abierta ? null : 2, overflow: abierta ? null : TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                Text('${up - down}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: busy ? null : () => votar(-1),
+                  icon: Icon(LucideIcons.thumbsDown, size: 20, color: voto == -1 ? C.amber : C.muted),
                 ),
               ],
-              const SizedBox(height: 8),
-              Row(children: [
-                Avatar(url: x['avatar'] as String?, name: '${x['author']}', size: 20),
-                const SizedBox(width: 6),
-                Expanded(child: Text('${x['author']}${widget.mio ? ' (tú)' : ''} · ${ago('${x['at']}')} · $up a favor, $down en contra', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 12))),
-              ]),
-              if (abierta && widget.staff)
-                Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: cambiarEstado, icon: const Icon(LucideIcons.squarePen, size: 16), label: const Text('Cambiar el estado'))),
-            ]),
-          ),
-        ]),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(color: color.withValues(alpha: .18), borderRadius: BorderRadius.circular(99)),
+                        child: Text(
+                          '${widget.st['label'] ?? x['status']}',
+                          style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12),
+                        ),
+                      ),
+                      Text(widget.cat, style: const TextStyle(color: C.muted, fontSize: 12)),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text('${x['title']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${x['what']}',
+                    maxLines: abierta ? null : 3,
+                    overflow: abierta ? null : TextOverflow.ellipsis,
+                    style: const TextStyle(color: C.muted),
+                  ),
+                  if (abierta && x['why'] != null) ...[
+                    const SizedBox(height: 8),
+                    const Text('Por qué', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text('${x['why']}', style: const TextStyle(color: C.muted)),
+                  ],
+                  if (x['note'] != null) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.only(left: 10),
+                      decoration: BoxDecoration(
+                        border: Border(left: BorderSide(color: color, width: 2)),
+                      ),
+                      child: Text('Equipo: ${x['note']}', maxLines: abierta ? null : 2, overflow: abierta ? null : TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Avatar(url: x['avatar'] as String?, name: '${x['author']}', size: 20),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${x['author']}${widget.mio ? ' (tú)' : ''} · ${ago('${x['at']}')} · $up a favor, $down en contra',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: C.muted, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (abierta && widget.staff)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(onPressed: cambiarEstado, icon: const Icon(LucideIcons.squarePen, size: 16), label: const Text('Cambiar el estado')),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -317,37 +382,66 @@ class _NuevaSugerenciaScreenState extends State<NuevaSugerenciaScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Proponer una idea', style: TextStyle(fontWeight: FontWeight.w800))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          const Text('Tu idea sale aquí, en la web y en el canal de sugerencias de Discord. La comunidad vota y el equipo responde.', style: TextStyle(color: C.muted)),
-          const SizedBox(height: 14),
-          TextField(controller: title, maxLength: 90, onChanged: buscar, decoration: const InputDecoration(labelText: 'Título', hintText: 'Modo oscuro en el panel')),
-          if (parecidas.isNotEmpty)
-            Box(
-              color: C.tint,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    appBar: AppBar(
+      title: const Text('Proponer una idea', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text('Tu idea sale aquí, en la web y en el canal de sugerencias de Discord. La comunidad vota y el equipo responde.', style: TextStyle(color: C.muted)),
+        const SizedBox(height: 14),
+        TextField(
+          controller: title,
+          maxLength: 90,
+          onChanged: buscar,
+          decoration: const InputDecoration(labelText: 'Título', hintText: 'Modo oscuro en el panel'),
+        ),
+        if (parecidas.isNotEmpty)
+          Box(
+            color: C.tint,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 const Text('¿Es alguna de estas? Mejor vótala', style: TextStyle(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 6),
                 for (final p in parecidas) Text('· ${p['title']} (${p['status_label']}, ${p['score']} votos)', style: const TextStyle(fontSize: 13)),
-              ]),
+              ],
             ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            initialValue: cat,
-            decoration: const InputDecoration(labelText: 'Tema'),
-            items: [for (final e in cats.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-            onChanged: (s) => setState(() => cat = s ?? 'general'),
           ),
-          const SizedBox(height: 12),
-          TextField(controller: what, minLines: 4, maxLines: 10, maxLength: 1500, decoration: const InputDecoration(labelText: 'Qué propones', alignLabelWithHint: true)),
-          const SizedBox(height: 8),
-          TextField(controller: why, minLines: 2, maxLines: 6, maxLength: 800, decoration: const InputDecoration(labelText: 'Por qué (opcional)', alignLabelWithHint: true)),
-          const SizedBox(height: 12),
-          FilledButton.icon(onPressed: busy ? null : enviar, icon: const Icon(LucideIcons.send), label: const Text('Publicar idea')),
-          const SizedBox(height: 8),
-          const Text('Puedes proponer hasta 5 ideas al día.', textAlign: TextAlign.center, style: TextStyle(color: C.muted, fontSize: 12)),
-        ]),
-      );
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: cat,
+          decoration: const InputDecoration(labelText: 'Tema'),
+          items: [for (final e in cats.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+          onChanged: (s) => setState(() => cat = s ?? 'general'),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: what,
+          minLines: 4,
+          maxLines: 10,
+          maxLength: 1500,
+          decoration: const InputDecoration(labelText: 'Qué propones', alignLabelWithHint: true),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: why,
+          minLines: 2,
+          maxLines: 6,
+          maxLength: 800,
+          decoration: const InputDecoration(labelText: 'Por qué (opcional)', alignLabelWithHint: true),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(onPressed: busy ? null : enviar, icon: const Icon(LucideIcons.send), label: const Text('Publicar idea')),
+        const SizedBox(height: 8),
+        const Text(
+          'Puedes proponer hasta 5 ideas al día.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: C.muted, fontSize: 12),
+        ),
+      ],
+    ),
+  );
 }
 
 /* ===================================================================== reseñas */
@@ -358,16 +452,19 @@ class Estrellas extends StatelessWidget {
   final double size;
   final void Function(int)? onTap;
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 1; i <= 5; i++)
-          GestureDetector(
-            onTap: onTap == null ? null : () => onTap!(i),
-            child: Padding(
-              padding: EdgeInsets.only(right: size * .12),
-              child: Icon(Icons.star_rounded, size: size * 1.15, color: i <= n ? C.amber : C.line),
-            ),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 1; i <= 5; i++)
+        GestureDetector(
+          onTap: onTap == null ? null : () => onTap!(i),
+          child: Padding(
+            padding: EdgeInsets.only(right: size * .12),
+            child: Icon(Icons.star_rounded, size: size * 1.15, color: i <= n ? C.amber : C.line),
           ),
-      ]);
+        ),
+    ],
+  );
 }
 
 class ResenasScreen extends StatefulWidget {
@@ -382,10 +479,10 @@ class _ResenasScreenState extends State<ResenasScreen> {
   bool masBusy = false;
 
   void recargar() => setState(() {
-        v++;
-        page = 1;
-        extra.clear();
-      });
+    v++;
+    page = 1;
+    extra.clear();
+  });
 
   Future<void> escribir([Map<String, dynamic>? r]) async {
     final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => EscribirResenaScreen(resena: r)));
@@ -394,96 +491,121 @@ class _ResenasScreenState extends State<ResenasScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Reseñas', style: TextStyle(fontWeight: FontWeight.w800))),
-        floatingActionButton: FloatingActionButton.extended(onPressed: () => escribir(), icon: const Icon(LucideIcons.star), label: const Text('Dejar reseña')),
-        body: Loader<Map<String, dynamic>>(
-          key: ValueKey('$estrellas|$v'),
-          load: () => Api.i.get('/resenas${estrellas > 0 ? '?estrellas=$estrellas' : ''}'),
-          builder: (context, d, reload) {
-            final counts = _m(d['counts']);
-            final total = _i(d['total']);
-            final list = [..._l(d['list']), ...extra];
-            final mine = _l(d['mine']);
-            final last = _i(d['last_page']);
-            return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 90), children: [
-              Box(
-                color: C.tint,
-                child: Row(children: [
-                  Column(children: [
-                    Text('${d['avg']}'.replaceAll('.', ','), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900)),
-                    Estrellas((d['avg'] as num? ?? 0).round(), size: 16),
-                    const SizedBox(height: 4),
-                    Text('$total ${total == 1 ? 'reseña' : 'reseñas'}', style: const TextStyle(color: C.muted, fontSize: 12)),
-                  ]),
+    appBar: AppBar(
+      title: const Text('Reseñas', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    floatingActionButton: FloatingActionButton.extended(onPressed: () => escribir(), icon: const Icon(LucideIcons.star), label: const Text('Dejar reseña')),
+    body: Loader<Map<String, dynamic>>(
+      key: ValueKey('$estrellas|$v'),
+      load: () => Api.i.get('/resenas${estrellas > 0 ? '?estrellas=$estrellas' : ''}'),
+      builder: (context, d, reload) {
+        final counts = _m(d['counts']);
+        final total = _i(d['total']);
+        final list = [..._l(d['list']), ...extra];
+        final mine = _l(d['mine']);
+        final last = _i(d['last_page']);
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+          children: [
+            Box(
+              color: C.tint,
+              child: Row(
+                children: [
+                  Column(
+                    children: [
+                      Text('${d['avg']}'.replaceAll('.', ','), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900)),
+                      Estrellas((d['avg'] as num? ?? 0).round(), size: 16),
+                      const SizedBox(height: 4),
+                      Text('$total ${total == 1 ? 'reseña' : 'reseñas'}', style: const TextStyle(color: C.muted, fontSize: 12)),
+                    ],
+                  ),
                   const SizedBox(width: 18),
                   Expanded(
-                    child: Column(children: [
-                      for (var s = 5; s >= 1; s--)
-                        InkWell(
-                          onTap: () => setState(() {
-                            estrellas = estrellas == s ? 0 : s;
-                            page = 1;
-                            extra.clear();
-                          }),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: Row(children: [
-                              SizedBox(width: 14, child: Text('$s', style: TextStyle(fontWeight: FontWeight.w700, color: estrellas == s ? C.pink : C.text))),
-                              const Icon(Icons.star_rounded, size: 14, color: C.amber),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(99),
-                                  child: LinearProgressIndicator(value: total > 0 ? _i(counts['$s']) / total : 0, minHeight: 7, backgroundColor: C.line, color: estrellas == s ? C.pink : C.amber),
-                                ),
+                    child: Column(
+                      children: [
+                        for (var s = 5; s >= 1; s--)
+                          InkWell(
+                            onTap: () => setState(() {
+                              estrellas = estrellas == s ? 0 : s;
+                              page = 1;
+                              extra.clear();
+                            }),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 14,
+                                    child: Text(
+                                      '$s',
+                                      style: TextStyle(fontWeight: FontWeight.w700, color: estrellas == s ? C.pink : C.text),
+                                    ),
+                                  ),
+                                  const Icon(Icons.star_rounded, size: 14, color: C.amber),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(99),
+                                      child: LinearProgressIndicator(value: total > 0 ? _i(counts['$s']) / total : 0, minHeight: 7, backgroundColor: C.line, color: estrellas == s ? C.pink : C.amber),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 30,
+                                    child: Text(
+                                      '${_i(counts['$s'])}',
+                                      textAlign: TextAlign.right,
+                                      style: const TextStyle(color: C.muted, fontSize: 12),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              SizedBox(width: 30, child: Text('${_i(counts['$s'])}', textAlign: TextAlign.right, style: const TextStyle(color: C.muted, fontSize: 12))),
-                            ]),
+                            ),
                           ),
-                        ),
-                    ]),
+                      ],
+                    ),
                   ),
-                ]),
+                ],
               ),
-              if (estrellas > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Row(children: [
+            ),
+            if (estrellas > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
                     Text('Solo las de $estrellas ${estrellas == 1 ? 'estrella' : 'estrellas'}', style: const TextStyle(color: C.muted)),
                     TextButton(onPressed: () => setState(() => estrellas = 0), child: const Text('Ver todas')),
-                  ]),
+                  ],
                 ),
-              if (mine.isNotEmpty) ...[
-                SectionTitle(mine.length == 1 ? 'Tu reseña' : 'Tus reseñas'),
-                for (final r in mine) _Resena(r: r, onEdit: () => escribir(r), onChanged: recargar),
-              ],
-              const SectionTitle('Lo que dice la gente'),
-              if (list.isEmpty) const Text('Todavía no hay reseñas aquí.', style: TextStyle(color: C.muted)),
-              for (final r in list) _Resena(r: r, onEdit: () => escribir(r), onChanged: recargar),
-              if (page < last)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: OutlinedButton(
-                    onPressed: masBusy
-                        ? null
-                        : () async {
-                            setState(() => masBusy = true);
-                            try {
-                              final r = await Api.i.get('/resenas?page=${page + 1}${estrellas > 0 ? '&estrellas=$estrellas' : ''}');
-                              setState(() {
-                                page = _i(r['page']);
-                                extra.addAll(_l(r['list']));
-                              });
-                            } catch (_) {}
-                            if (mounted) setState(() => masBusy = false);
-                          },
-                    child: const Text('Ver más'),
-                  ),
+              ),
+            if (mine.isNotEmpty) ...[SectionTitle(mine.length == 1 ? 'Tu reseña' : 'Tus reseñas'), for (final r in mine) _Resena(r: r, onEdit: () => escribir(r), onChanged: recargar)],
+            const SectionTitle('Lo que dice la gente'),
+            if (list.isEmpty) const Text('Todavía no hay reseñas aquí.', style: TextStyle(color: C.muted)),
+            for (final r in list) _Resena(r: r, onEdit: () => escribir(r), onChanged: recargar),
+            if (page < last)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: OutlinedButton(
+                  onPressed: masBusy
+                      ? null
+                      : () async {
+                          setState(() => masBusy = true);
+                          try {
+                            final r = await Api.i.get('/resenas?page=${page + 1}${estrellas > 0 ? '&estrellas=$estrellas' : ''}');
+                            setState(() {
+                              page = _i(r['page']);
+                              extra.addAll(_l(r['list']));
+                            });
+                          } catch (_) {}
+                          if (mounted) setState(() => masBusy = false);
+                        },
+                  child: const Text('Ver más'),
                 ),
-            ]);
-          },
-        ),
-      );
+              ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 class _Resena extends StatelessWidget {
@@ -492,17 +614,28 @@ class _Resena extends StatelessWidget {
   final VoidCallback onEdit, onChanged;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Box(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Box(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
               Avatar(url: r['avatar'] as String?, name: '${r['name']}', size: 36),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${r['name']}${r['mine'] == true ? ' (tú)' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(ago('${r['at']}'), style: const TextStyle(color: C.muted, fontSize: 12)),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${r['name']}${r['mine'] == true ? ' (tú)' : ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    Text(ago('${r['at']}'), style: const TextStyle(color: C.muted, fontSize: 12)),
+                  ],
+                ),
               ),
               Estrellas(_i(r['rating'])),
               if (r['can_edit'] == true)
@@ -516,11 +649,13 @@ class _Resena extends StatelessWidget {
                   },
                   itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('Cambiar')), PopupMenuItem(value: 'del', child: Text('Borrar'))],
                 ),
-            ]),
-            if ('${r['comment'] ?? ''}'.isNotEmpty) ...[const SizedBox(height: 8), Text('${r['comment']}')],
-          ]),
-        ),
-      );
+            ],
+          ),
+          if ('${r['comment'] ?? ''}'.isNotEmpty) ...[const SizedBox(height: 8), Text('${r['comment']}')],
+        ],
+      ),
+    ),
+  );
 }
 
 class EscribirResenaScreen extends StatefulWidget {
@@ -539,31 +674,44 @@ class _EscribirResenaScreenState extends State<EscribirResenaScreen> {
   Widget build(BuildContext context) {
     final edit = widget.resena != null;
     return Scaffold(
-      appBar: AppBar(title: Text(edit ? 'Cambiar la reseña' : 'Dejar una reseña', style: const TextStyle(fontWeight: FontWeight.w800))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('¿Qué tal con Cinammon? Tu opinión sale en testimonios.cinammon.net y nos ayuda muchísimo.', style: TextStyle(color: C.muted)),
-        const SizedBox(height: 20),
-        Center(child: Estrellas(rating, size: 40, onTap: (n) => setState(() => rating = n))),
-        const SizedBox(height: 6),
-        Center(child: Text(rating == 0 ? 'Toca las estrellas' : ['', 'Muy mal', 'Mal', 'Normal', 'Bien', 'Genial'][rating], style: const TextStyle(color: C.muted))),
-        const SizedBox(height: 20),
-        TextField(controller: comment, minLines: 4, maxLines: 10, maxLength: 1000, decoration: const InputDecoration(labelText: 'Cuéntanos (opcional)', alignLabelWithHint: true)),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: busy
-              ? null
-              : () async {
-                  if (rating == 0) return toast(context, 'Elige de 1 a 5 estrellas.');
-                  setState(() => busy = true);
-                  final body = {'rating': rating, 'comment': comment.text.trim()};
-                  final ok = await _accion(context, () => edit ? Api.i.post('/resenas/${widget.resena!['id']}', body) : Api.i.post('/resenas', body));
-                  if (mounted) setState(() => busy = false);
-                  if (ok && context.mounted) Navigator.pop(context, true);
-                },
-          icon: const Icon(LucideIcons.send),
-          label: Text(edit ? 'Guardar' : 'Publicar reseña'),
-        ),
-      ]),
+      appBar: AppBar(
+        title: Text(edit ? 'Cambiar la reseña' : 'Dejar una reseña', style: const TextStyle(fontWeight: FontWeight.w800)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('¿Qué tal con Cinammon? Tu opinión sale en testimonios.cinammon.net y nos ayuda muchísimo.', style: TextStyle(color: C.muted)),
+          const SizedBox(height: 20),
+          Center(child: Estrellas(rating, size: 40, onTap: (n) => setState(() => rating = n))),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(rating == 0 ? 'Toca las estrellas' : ['', 'Muy mal', 'Mal', 'Normal', 'Bien', 'Genial'][rating], style: const TextStyle(color: C.muted)),
+          ),
+          const SizedBox(height: 20),
+          TextField(
+            controller: comment,
+            minLines: 4,
+            maxLines: 10,
+            maxLength: 1000,
+            decoration: const InputDecoration(labelText: 'Cuéntanos (opcional)', alignLabelWithHint: true),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: busy
+                ? null
+                : () async {
+                    if (rating == 0) return toast(context, 'Elige de 1 a 5 estrellas.');
+                    setState(() => busy = true);
+                    final body = {'rating': rating, 'comment': comment.text.trim()};
+                    final ok = await _accion(context, () => edit ? Api.i.post('/resenas/${widget.resena!['id']}', body) : Api.i.post('/resenas', body));
+                    if (mounted) setState(() => busy = false);
+                    if (ok && context.mounted) Navigator.pop(context, true);
+                  },
+            icon: const Icon(LucideIcons.send),
+            label: Text(edit ? 'Guardar' : 'Publicar reseña'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -575,18 +723,24 @@ class UneteEquipoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Únete al equipo', style: TextStyle(fontWeight: FontWeight.w800))),
-        body: Loader<Map<String, dynamic>>(
-          load: () => Api.i.get('/postulaciones'),
-          builder: (context, d, reload) {
-            final positions = _l(d['positions']);
-            final mine = _l(d['mine']);
-            final owner = d['owner'] == true;
-            final interest = d['interest'] == null ? null : _m(d['interest']);
-            return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
-              Box(
-                color: C.tint,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    appBar: AppBar(
+      title: const Text('Únete al equipo', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    body: Loader<Map<String, dynamic>>(
+      load: () => Api.i.get('/postulaciones'),
+      builder: (context, d, reload) {
+        final positions = _l(d['positions']);
+        final mine = _l(d['mine']);
+        final owner = d['owner'] == true;
+        final interest = d['interest'] == null ? null : _m(d['interest']);
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            Box(
+              color: C.tint,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   for (final (n, t) in [
                     (1, 'Postúlate aquí, en la web o en Discord con /postular.'),
                     (2, 'Una IA lee tus respuestas y comprueba los requisitos. Si lo tiene claro, decide ella; si no, lo mira una persona del equipo.'),
@@ -594,63 +748,92 @@ class UneteEquipoScreen extends StatelessWidget {
                   ])
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        CircleAvatar(radius: 12, backgroundColor: C.pink, child: Text('$n', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white))),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(t)),
-                      ]),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(
+                            radius: 12,
+                            backgroundColor: C.pink,
+                            child: Text(
+                              '$n',
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Colors.white),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(t)),
+                        ],
+                      ),
                     ),
-                  Text('Te avisamos por mensaje privado en Discord o por correo. Si no te aceptan, puedes volver a intentarlo pasados ${d['cooldown_days']} días. Administrador lo decide siempre el Owner.',
-                      style: const TextStyle(color: C.muted, fontSize: 12)),
-                ]),
+                  Text(
+                    'Te avisamos por mensaje privado en Discord o por correo. Si no te aceptan, puedes volver a intentarlo pasados ${d['cooldown_days']} días. Administrador lo decide siempre el Owner.',
+                    style: const TextStyle(color: C.muted, fontSize: 12),
+                  ),
+                ],
               ),
-              if (owner)
-                const Padding(
-                  padding: EdgeInsets.only(top: 10),
-                  child: Box(child: Text('Eres Owner: aquí ves los puestos como están publicados. Las solicitudes y los puestos se llevan desde Gestión.', style: TextStyle(color: C.muted))),
+            ),
+            if (owner)
+              const Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: Box(
+                  child: Text('Eres Owner: aquí ves los puestos como están publicados. Las solicitudes y los puestos se llevan desde Gestión.', style: TextStyle(color: C.muted)),
                 ),
-              if (d['linked'] != true && !owner)
-                const Padding(
-                  padding: EdgeInsets.only(top: 10),
-                  child: Box(
-                    child: Text('Puedes unirte a los equipos sin Discord: se trabaja desde Mi equipo, en la web. Para Soporte, moderación y el Equipo Minecraft sí hace falta vincularlo en Cuenta.',
-                        style: TextStyle(color: C.muted)),
+              ),
+            if (d['linked'] != true && !owner)
+              const Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: Box(
+                  child: Text(
+                    'Puedes unirte a los equipos sin Discord: se trabaja desde Mi equipo, en la web. Para Soporte, moderación y el Equipo Minecraft sí hace falta vincularlo en Cuenta.',
+                    style: TextStyle(color: C.muted),
                   ),
                 ),
-              if (mine.isNotEmpty && !owner) ...[
-                const SectionTitle('Mis postulaciones'),
-                for (final a in mine) _MiPostulacion(a: a, onChanged: reload),
-              ],
-              const SectionTitle('Puestos'),
-              for (final p in positions)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Box(
-                    onTap: owner || p['blocker'] != null
-                        ? null
-                        : () async {
-                            final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => PostularScreen(p: p)));
-                            if (ok == true) await reload();
-                          },
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        if (p['badge'] != null)
-                          Image.network('${p['badge']}', width: 30, height: 30, errorBuilder: (_, _, _) => Icon(LucideIcons.idCard, color: C.pink))
-                        else
-                          Icon(LucideIcons.idCard, color: C.pink),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text('${p['label']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
-                        Text(p['open'] == true ? 'Abierto' : 'Cerrado', style: TextStyle(color: p['open'] == true ? C.green : C.muted, fontWeight: FontWeight.w700, fontSize: 12)),
-                      ]),
+              ),
+            if (mine.isNotEmpty && !owner) ...[const SectionTitle('Mis postulaciones'), for (final a in mine) _MiPostulacion(a: a, onChanged: reload)],
+            const SectionTitle('Puestos'),
+            for (final p in positions)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Box(
+                  onTap: owner || p['blocker'] != null
+                      ? null
+                      : () async {
+                          final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => PostularScreen(p: p)));
+                          if (ok == true) await reload();
+                        },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (p['badge'] != null)
+                            Image.network('${p['badge']}', width: 30, height: 30, errorBuilder: (_, _, _) => Icon(LucideIcons.idCard, color: C.pink))
+                          else
+                            Icon(LucideIcons.idCard, color: C.pink),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text('${p['label']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                          ),
+                          Text(
+                            p['open'] == true ? 'Abierto' : 'Cerrado',
+                            style: TextStyle(color: p['open'] == true ? C.green : C.muted, fontWeight: FontWeight.w700, fontSize: 12),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 6),
                       Text('${p['about']}', style: const TextStyle(color: C.muted)),
                       const SizedBox(height: 8),
                       for (final r in (p['requires'] as List? ?? []))
-                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const Padding(padding: EdgeInsets.only(top: 2), child: Icon(LucideIcons.check, size: 14, color: C.muted)),
-                          const SizedBox(width: 6),
-                          Expanded(child: Text('$r', style: const TextStyle(fontSize: 13))),
-                        ]),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 2),
+                              child: Icon(LucideIcons.check, size: 14, color: C.muted),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(child: Text('$r', style: const TextStyle(fontSize: 13))),
+                          ],
+                        ),
                       if (!owner) ...[
                         const SizedBox(height: 10),
                         if (p['blocker'] != null)
@@ -668,13 +851,16 @@ class UneteEquipoScreen extends StatelessWidget {
                             ),
                           ),
                       ],
-                    ]),
+                    ],
                   ),
                 ),
-              if (!owner) ...[
-                const SectionTitle('Más adelante'),
-                Box(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ),
+            if (!owner) ...[
+              const SectionTitle('Más adelante'),
+              Box(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
                       interest == null
                           ? '¿No es buen momento? Apúntate a la lista: cuando busquemos gente, la miramos primero. No es una postulación.'
@@ -682,31 +868,40 @@ class UneteEquipoScreen extends StatelessWidget {
                       style: const TextStyle(color: C.muted),
                     ),
                     const SizedBox(height: 10),
-                    Row(children: [
-                      FilledButton.tonal(
-                        onPressed: () async {
-                          final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => InteresScreen(choices: _l(d['interest_choices']), actual: interest)));
-                          if (ok == true) await reload();
-                        },
-                        child: Text(interest == null ? 'Apuntarme' : 'Cambiar'),
-                      ),
-                      if (interest != null) ...[
-                        const SizedBox(width: 8),
-                        TextButton(
+                    Row(
+                      children: [
+                        FilledButton.tonal(
                           onPressed: () async {
-                            if (await _accion(context, () => Api.i.delete('/postulaciones/interes'))) await reload();
+                            final ok = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => InteresScreen(choices: _l(d['interest_choices']), actual: interest),
+                              ),
+                            );
+                            if (ok == true) await reload();
                           },
-                          child: const Text('Salir de la lista'),
+                          child: Text(interest == null ? 'Apuntarme' : 'Cambiar'),
                         ),
+                        if (interest != null) ...[
+                          const SizedBox(width: 8),
+                          TextButton(
+                            onPressed: () async {
+                              if (await _accion(context, () => Api.i.delete('/postulaciones/interes'))) await reload();
+                            },
+                            child: const Text('Salir de la lista'),
+                          ),
+                        ],
                       ],
-                    ]),
-                  ]),
+                    ),
+                  ],
                 ),
-              ],
-            ]);
-          },
-        ),
-      );
+              ),
+            ],
+          ],
+        );
+      },
+    ),
+  );
 }
 
 class _MiPostulacion extends StatelessWidget {
@@ -725,33 +920,47 @@ class _MiPostulacion extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Box(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text('${a['position']}', style: const TextStyle(fontWeight: FontWeight.w800))),
-            Text('${a['status_label']}', style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
-          ]),
-          Text('Enviada ${ago('${a['at']}')} desde ${a['source'] == 'web' ? 'la web' : 'Discord'}${a['trial_until'] != null ? ' · la prueba termina ${_fechaCorta('${a['trial_until']}')}' : ''}',
-              style: const TextStyle(color: C.muted, fontSize: 12)),
-          if (a['note'] != null) ...[
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.only(left: 10),
-              decoration: BoxDecoration(border: Border(left: BorderSide(color: color, width: 2))),
-              child: Text('${a['note']}', style: const TextStyle(fontSize: 13)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('${a['position']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+                Text(
+                  '${a['status_label']}',
+                  style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+              ],
             ),
-          ],
-          if (a['can_withdraw'] == true)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () async {
-                  final ok = await _seguro(context, open ? '¿Retirar esta postulación?' : '¿Seguro que quieres dejar el puesto? Se te quitará el rol.', si: open ? 'Retirar' : 'Dejar el puesto');
-                  if (ok && context.mounted && await _accion(context, () => Api.i.post('/postulaciones/${a['id']}/retirar', {}))) await onChanged();
-                },
-                child: Text(open ? 'Retirar' : 'Dejar el puesto'),
+            Text(
+              'Enviada ${ago('${a['at']}')} desde ${a['source'] == 'web' ? 'la web' : 'Discord'}${a['trial_until'] != null ? ' · la prueba termina ${_fechaCorta('${a['trial_until']}')}' : ''}',
+              style: const TextStyle(color: C.muted, fontSize: 12),
+            ),
+            if (a['note'] != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.only(left: 10),
+                decoration: BoxDecoration(
+                  border: Border(left: BorderSide(color: color, width: 2)),
+                ),
+                child: Text('${a['note']}', style: const TextStyle(fontSize: 13)),
               ),
-            ),
-        ]),
+            ],
+            if (a['can_withdraw'] == true)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () async {
+                    final ok = await _seguro(context, open ? '¿Retirar esta postulación?' : '¿Seguro que quieres dejar el puesto? Se te quitará el rol.', si: open ? 'Retirar' : 'Dejar el puesto');
+                    if (ok && context.mounted && await _accion(context, () => Api.i.post('/postulaciones/${a['id']}/retirar', {}))) await onChanged();
+                  },
+                  child: Text(open ? 'Retirar' : 'Dejar el puesto'),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -783,41 +992,49 @@ class _PostularScreenState extends State<PostularScreen> {
     if (!await _seguro(context, '¿Enviar la postulación a ${widget.p['label']}?', si: 'Enviar')) return;
     setState(() => busy = true);
     if (!mounted) return;
-    final ok = await _accion(context, () => Api.i.post('/postulaciones', {'position': widget.p['key'], 'a': {for (final e in ctl.entries) e.key: e.value.text.trim()}}));
+    final ok = await _accion(
+      context,
+      () => Api.i.post('/postulaciones', {
+        'position': widget.p['key'],
+        'a': {for (final e in ctl.entries) e.key: e.value.text.trim()},
+      }),
+    );
     if (mounted) setState(() => busy = false);
     if (ok && mounted) Navigator.pop(context, true);
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('${widget.p['short']}', style: const TextStyle(fontWeight: FontWeight.w800))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          Text('${widget.p['about']}', style: const TextStyle(color: C.muted)),
-          const SizedBox(height: 16),
-          for (final q in qs) ...[
-            Text('${q['label']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            ListenableBuilder(
-              listenable: ctl['${q['id']}']!,
-              builder: (context, _) {
-                final n = ctl['${q['id']}']!.text.trim().length, min = _i(q['min']);
-                return TextField(
-                  controller: ctl['${q['id']}'],
-                  minLines: q['long'] == true ? 3 : 1,
-                  maxLines: q['long'] == true ? 10 : 1,
-                  maxLength: _i(q['max']),
-                  decoration: InputDecoration(
-                    hintText: '${q['placeholder'] ?? ''}'.isEmpty ? null : '${q['placeholder']}',
-                    helperText: min > 0 && n < min ? 'Mínimo $min caracteres (llevas $n)' : null,
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 10),
-          ],
-          FilledButton.icon(onPressed: busy ? null : enviar, icon: const Icon(LucideIcons.send), label: const Text('Enviar postulación')),
-        ]),
-      );
+    appBar: AppBar(
+      title: Text('${widget.p['short']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('${widget.p['about']}', style: const TextStyle(color: C.muted)),
+        const SizedBox(height: 16),
+        for (final q in qs) ...[
+          Text('${q['label']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          ListenableBuilder(
+            listenable: ctl['${q['id']}']!,
+            builder: (context, _) {
+              final n = ctl['${q['id']}']!.text.trim().length, min = _i(q['min']);
+              return TextField(
+                controller: ctl['${q['id']}'],
+                minLines: q['long'] == true ? 3 : 1,
+                maxLines: q['long'] == true ? 10 : 1,
+                maxLength: _i(q['max']),
+                decoration: InputDecoration(hintText: '${q['placeholder'] ?? ''}'.isEmpty ? null : '${q['placeholder']}', helperText: min > 0 && n < min ? 'Mínimo $min caracteres (llevas $n)' : null),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+        ],
+        FilledButton.icon(onPressed: busy ? null : enviar, icon: const Icon(LucideIcons.send), label: const Text('Enviar postulación')),
+      ],
+    ),
+  );
 }
 
 class InteresScreen extends StatefulWidget {
@@ -835,11 +1052,18 @@ class _InteresScreenState extends State<InteresScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Me interesa más adelante', style: TextStyle(fontWeight: FontWeight.w800))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          const Text('Marca los puestos que te gustarían. Cuando busquemos gente, miraremos esta lista primero.', style: TextStyle(color: C.muted)),
-          const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+    appBar: AppBar(
+      title: const Text('Me interesa más adelante', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text('Marca los puestos que te gustarían. Cuando busquemos gente, miraremos esta lista primero.', style: TextStyle(color: C.muted)),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
             for (final c in widget.choices)
               FilterChip(
                 label: Text('${c['label']}'),
@@ -856,24 +1080,31 @@ class _InteresScreenState extends State<InteresScreen> {
                   }
                 }),
               ),
-          ]),
-          const SizedBox(height: 14),
-          TextField(controller: note, maxLines: 4, maxLength: 500, decoration: const InputDecoration(labelText: 'Algo que debamos saber (opcional)', alignLabelWithHint: true)),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: busy
-                ? null
-                : () async {
-                    if (sel.isEmpty) return toast(context, 'Elige al menos un puesto.');
-                    setState(() => busy = true);
-                    final ok = await _accion(context, () => Api.i.post('/postulaciones/interes', {'positions': sel.toList(), 'note': note.text.trim()}));
-                    if (mounted) setState(() => busy = false);
-                    if (ok && context.mounted) Navigator.pop(context, true);
-                  },
-            child: const Text('Guardar'),
-          ),
-        ]),
-      );
+          ],
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: note,
+          maxLines: 4,
+          maxLength: 500,
+          decoration: const InputDecoration(labelText: 'Algo que debamos saber (opcional)', alignLabelWithHint: true),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: busy
+              ? null
+              : () async {
+                  if (sel.isEmpty) return toast(context, 'Elige al menos un puesto.');
+                  setState(() => busy = true);
+                  final ok = await _accion(context, () => Api.i.post('/postulaciones/interes', {'positions': sel.toList(), 'note': note.text.trim()}));
+                  if (mounted) setState(() => busy = false);
+                  if (ok && context.mounted) Navigator.pop(context, true);
+                },
+          child: const Text('Guardar'),
+        ),
+      ],
+    ),
+  );
 }
 
 /* ===================================================================== Rincón de Amigos */
@@ -885,50 +1116,64 @@ class RinconScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Rincón de Amigos', style: TextStyle(fontWeight: FontWeight.w800))),
-        body: Loader<Map<String, dynamic>>(
-          load: () => Api.i.get('/rincon'),
-          builder: (context, d, reload) {
-            final owner = d['is_owner'] == true;
-            final friends = _l(d['friends']);
-            final notes = _l(d['notes']);
-            final wishes = _l(d['wishes']);
-            final lim = _m(d['limits']);
-            final srv = _m(d['server']);
-            final me = friends.where((f) => f['me'] == true).firstOrNull;
-            return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
-              if (me != null)
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(gradient: LinearGradient(colors: [C.pink.withValues(alpha: .35), C.purple.withValues(alpha: .3)])),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        const Text('CARNÉ DE AMIGO', style: TextStyle(letterSpacing: 2, fontWeight: FontWeight.w800, fontSize: 12)),
-                        const Spacer(),
-                        Text('Nº ${me['number']}', style: const TextStyle(fontWeight: FontWeight.w900)),
-                      ]),
+    appBar: AppBar(
+      title: const Text('Rincón de Amigos', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    body: Loader<Map<String, dynamic>>(
+      load: () => Api.i.get('/rincon'),
+      builder: (context, d, reload) {
+        final owner = d['is_owner'] == true;
+        final friends = _l(d['friends']);
+        final notes = _l(d['notes']);
+        final wishes = _l(d['wishes']);
+        final lim = _m(d['limits']);
+        final srv = _m(d['server']);
+        final me = friends.where((f) => f['me'] == true).firstOrNull;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            if (me != null)
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(gradient: LinearGradient(colors: [C.pink.withValues(alpha: .35), C.purple.withValues(alpha: .3)])),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text('CARNÉ DE AMIGO', style: TextStyle(letterSpacing: 2, fontWeight: FontWeight.w800, fontSize: 12)),
+                          const Spacer(),
+                          Text('Nº ${me['number']}', style: const TextStyle(fontWeight: FontWeight.w900)),
+                        ],
+                      ),
                       const SizedBox(height: 12),
-                      Row(children: [
-                        Avatar(url: me['avatar'] as String?, name: '${me['name']}', size: 52),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${me['name']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                            Text('Amigo desde el ${_fechaCorta('${me['since']}')}', style: const TextStyle(color: C.muted)),
-                          ]),
-                        ),
-                      ]),
-                      if (me['dedication'] != null) ...[
-                        const SizedBox(height: 12),
-                        Text('«${me['dedication']}»', style: const TextStyle(fontStyle: FontStyle.italic)),
-                      ],
-                    ]),
+                      Row(
+                        children: [
+                          Avatar(url: me['avatar'] as String?, name: '${me['name']}', size: 52),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${me['name']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                                Text('Amigo desde el ${_fechaCorta('${me['since']}')}', style: const TextStyle(color: C.muted)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (me['dedication'] != null) ...[const SizedBox(height: 12), Text('«${me['dedication']}»', style: const TextStyle(fontStyle: FontStyle.italic))],
+                    ],
                   ),
                 ),
-              SectionTitle('Amigos (${friends.length} de ${d['max']})'),
-              Wrap(spacing: 8, runSpacing: 8, children: [
+              ),
+            SectionTitle('Amigos (${friends.length} de ${d['max']})'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 for (final f in friends)
                   owner
                       ? ActionChip(
@@ -940,107 +1185,151 @@ class RinconScreen extends StatelessWidget {
                           avatar: Avatar(url: f['avatar'] as String?, name: '${f['name']}', size: 24),
                           label: Text('${f['number']}. ${f['name']}${f['me'] == true ? ' (tú)' : ''}'),
                         ),
-              ]),
-              if (owner) const Padding(padding: EdgeInsets.only(top: 6), child: Text('Toca a un amigo para escribir su dedicatoria.', style: TextStyle(color: C.muted, fontSize: 12))),
-              SectionTitle(
-                'Muro de notas',
-                trailing: TextButton.icon(onPressed: () => _nota(context, lim, reload), icon: const Icon(LucideIcons.plus, size: 16), label: const Text('Nota')),
+              ],
+            ),
+            if (owner)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('Toca a un amigo para escribir su dedicatoria.', style: TextStyle(color: C.muted, fontSize: 12)),
               ),
-              if (notes.isEmpty) const Text('Nadie ha dejado notas todavía.', style: TextStyle(color: C.muted)),
-              GridView(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 220, mainAxisExtent: 150, mainAxisSpacing: 8, crossAxisSpacing: 8),
-                children: [
-                  for (final n in notes)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: (_notaColores[n['color']] ?? C.pink).withValues(alpha: .18), borderRadius: BorderRadius.circular(14), border: Border.all(color: (_notaColores[n['color']] ?? C.pink).withValues(alpha: .5))),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: Text('${n['body']}', overflow: TextOverflow.fade)),
-                        Row(children: [
-                          Expanded(child: Text('${_m(n['author'])['name']} · ${ago('${n['at']}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 11))),
-                          if (n['can_delete'] == true)
-                            InkWell(
-                              onTap: () async {
-                                if (await _seguro(context, '¿Quitar esta nota del muro?', si: 'Quitar') && context.mounted && await _accion(context, () => Api.i.delete('/rincon/posts/${n['id']}'))) await reload();
-                              },
-                              child: const Icon(LucideIcons.x, size: 16, color: C.muted),
-                            ),
-                        ]),
-                      ]),
+            SectionTitle(
+              'Muro de notas',
+              trailing: TextButton.icon(onPressed: () => _nota(context, lim, reload), icon: const Icon(LucideIcons.plus, size: 16), label: const Text('Nota')),
+            ),
+            if (notes.isEmpty) const Text('Nadie ha dejado notas todavía.', style: TextStyle(color: C.muted)),
+            GridView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 220, mainAxisExtent: 150, mainAxisSpacing: 8, crossAxisSpacing: 8),
+              children: [
+                for (final n in notes)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: (_notaColores[n['color']] ?? C.pink).withValues(alpha: .18),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: (_notaColores[n['color']] ?? C.pink).withValues(alpha: .5)),
                     ),
-                ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: Text('${n['body']}', overflow: TextOverflow.fade)),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${_m(n['author'])['name']} · ${ago('${n['at']}')}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: C.muted, fontSize: 11),
+                              ),
+                            ),
+                            if (n['can_delete'] == true)
+                              InkWell(
+                                onTap: () async {
+                                  if (await _seguro(context, '¿Quitar esta nota del muro?', si: 'Quitar') && context.mounted && await _accion(context, () => Api.i.delete('/rincon/posts/${n['id']}')))
+                                    await reload();
+                                },
+                                child: const Icon(LucideIcons.x, size: 16, color: C.muted),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            SectionTitle(
+              owner ? 'Pozo de los deseos (de todos)' : 'Pozo de los deseos',
+              trailing: owner ? null : TextButton.icon(onPressed: () => _deseo(context, lim, reload), icon: const Icon(LucideIcons.sparkles, size: 16), label: const Text('Deseo')),
+            ),
+            if (!owner) Text('Pide lo que quieras: solo lo ves tú y el Owner. Hasta ${lim['open_wishes'] ?? 3} deseos esperando a la vez.', style: const TextStyle(color: C.muted, fontSize: 12)),
+            const SizedBox(height: 6),
+            if (wishes.isEmpty) const Text('No hay deseos en el pozo.', style: TextStyle(color: C.muted)),
+            for (final w in wishes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Box(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(w['granted_at'] != null ? LucideIcons.circleCheck : LucideIcons.sparkles, color: w['granted_at'] != null ? C.green : C.pink, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text('${w['body']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text('${owner ? '${_m(w['author'])['name']} · ' : ''}${ago('${w['at']}')}${w['granted_at'] != null ? ' · concedido' : ''}', style: const TextStyle(color: C.muted, fontSize: 12)),
+                      if (w['reply'] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text('Respuesta: ${w['reply']}', style: const TextStyle(fontSize: 13)),
+                        ),
+                      Row(
+                        children: [
+                          if (owner) TextButton(onPressed: () => _conceder(context, w, reload), child: Text(w['granted_at'] != null ? 'Dejar pendiente' : 'Conceder')),
+                          if (owner || w['granted_at'] == null)
+                            TextButton(
+                              onPressed: () async {
+                                if (await _seguro(context, '¿Retirar este deseo?', si: 'Retirar') && context.mounted && await _accion(context, () => Api.i.delete('/rincon/posts/${w['id']}')))
+                                  await reload();
+                              },
+                              child: const Text('Retirar'),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              SectionTitle(
-                owner ? 'Pozo de los deseos (de todos)' : 'Pozo de los deseos',
-                trailing: owner ? null : TextButton.icon(onPressed: () => _deseo(context, lim, reload), icon: const Icon(LucideIcons.sparkles, size: 16), label: const Text('Deseo')),
-              ),
-              if (!owner) Text('Pide lo que quieras: solo lo ves tú y el Owner. Hasta ${lim['open_wishes'] ?? 3} deseos esperando a la vez.', style: const TextStyle(color: C.muted, fontSize: 12)),
-              const SizedBox(height: 6),
-              if (wishes.isEmpty) const Text('No hay deseos en el pozo.', style: TextStyle(color: C.muted)),
-              for (final w in wishes)
+            if (srv['enabled'] == true) ...[
+              const SectionTitle('Tu servidor de amigo'),
+              for (final s in _l(srv['servers']))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Box(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Icon(w['granted_at'] != null ? LucideIcons.circleCheck : LucideIcons.sparkles, color: w['granted_at'] != null ? C.green : C.pink, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text('${w['body']}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                      ]),
-                      const SizedBox(height: 4),
-                      Text('${owner ? '${_m(w['author'])['name']} · ' : ''}${ago('${w['at']}')}${w['granted_at'] != null ? ' · concedido' : ''}', style: const TextStyle(color: C.muted, fontSize: 12)),
-                      if (w['reply'] != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Respuesta: ${w['reply']}', style: const TextStyle(fontSize: 13))),
-                      Row(children: [
-                        if (owner)
-                          TextButton(onPressed: () => _conceder(context, w, reload), child: Text(w['granted_at'] != null ? 'Dejar pendiente' : 'Conceder')),
-                        if (owner || w['granted_at'] == null)
-                          TextButton(
-                            onPressed: () async {
-                              if (await _seguro(context, '¿Retirar este deseo?', si: 'Retirar') && context.mounted && await _accion(context, () => Api.i.delete('/rincon/posts/${w['id']}'))) await reload();
-                            },
-                            child: const Text('Retirar'),
-                          ),
-                      ]),
-                    ]),
-                  ),
-                ),
-              if (srv['enabled'] == true) ...[
-                const SectionTitle('Tu servidor de amigo'),
-                for (final s in _l(srv['servers']))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Box(
-                      child: Row(children: [
+                    child: Row(
+                      children: [
                         Icon(LucideIcons.server, color: C.pink),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${s['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                            Text('${s['egg'] ?? ''} · ${(_i(s['memory']) / 1024).toStringAsFixed(1).replaceAll('.', ',')} GB · ${s['cpu']} % CPU', style: const TextStyle(color: C.muted, fontSize: 12)),
-                            if (s['address'] != null) Text('${s['address']}', style: const TextStyle(color: C.muted, fontSize: 12)),
-                          ]),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('${s['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                              Text(
+                                '${s['egg'] ?? ''} · ${(_i(s['memory']) / 1024).toStringAsFixed(1).replaceAll('.', ',')} GB · ${s['cpu']} % CPU',
+                                style: const TextStyle(color: C.muted, fontSize: 12),
+                              ),
+                              if (s['address'] != null) Text('${s['address']}', style: const TextStyle(color: C.muted, fontSize: 12)),
+                            ],
+                          ),
                         ),
-                      ]),
+                      ],
                     ),
                   ),
-                if (srv['can_create'] == true)
-                  FilledButton.icon(
-                    onPressed: () async {
-                      final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => ServidorAmigoScreen(srv: srv)));
-                      if (ok == true) await reload();
-                    },
-                    icon: const Icon(LucideIcons.plus),
-                    label: const Text('Crear mi servidor de amigo'),
-                  )
-                else if (_l(srv['servers']).isEmpty)
-                  const Text('Ya no puedes crear más servidores de amigo.', style: TextStyle(color: C.muted)),
-              ],
-            ]);
-          },
-        ),
-      );
+                ),
+              if (srv['can_create'] == true)
+                FilledButton.icon(
+                  onPressed: () async {
+                    final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => ServidorAmigoScreen(srv: srv)));
+                    if (ok == true) await reload();
+                  },
+                  icon: const Icon(LucideIcons.plus),
+                  label: const Text('Crear mi servidor de amigo'),
+                )
+              else if (_l(srv['servers']).isEmpty)
+                const Text('Ya no puedes crear más servidores de amigo.', style: TextStyle(color: C.muted)),
+            ],
+          ],
+        );
+      },
+    ),
+  );
 
   static Future<void> _nota(BuildContext context, Map<String, dynamic> lim, Future<void> Function() reload) async {
     final body = TextEditingController();
@@ -1050,23 +1339,38 @@ class RinconScreen extends StatelessWidget {
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
           title: const Text('Nueva nota'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: body, maxLines: 4, maxLength: 280, autofocus: true, decoration: const InputDecoration(hintText: 'Escribe algo bonito')),
-            Row(children: [
-              for (final e in _notaColores.entries)
-                GestureDetector(
-                  onTap: () => set(() => color = e.key),
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(color: e.value, shape: BoxShape.circle, border: Border.all(color: color == e.key ? Colors.white : Colors.transparent, width: 2)),
-                  ),
-                ),
-            ]),
-            const SizedBox(height: 8),
-            Text('Hasta ${lim['notes_per_day'] ?? 3} notas al día.', style: const TextStyle(color: C.muted, fontSize: 12)),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: body,
+                maxLines: 4,
+                maxLength: 280,
+                autofocus: true,
+                decoration: const InputDecoration(hintText: 'Escribe algo bonito'),
+              ),
+              Row(
+                children: [
+                  for (final e in _notaColores.entries)
+                    GestureDetector(
+                      onTap: () => set(() => color = e.key),
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: e.value,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: color == e.key ? Colors.white : Colors.transparent, width: 2),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text('Hasta ${lim['notes_per_day'] ?? 3} notas al día.', style: const TextStyle(color: C.muted, fontSize: 12)),
+            ],
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Pegar en el muro')),
@@ -1085,7 +1389,13 @@ class RinconScreen extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Lanzar un deseo'),
-        content: TextField(controller: body, maxLines: 4, maxLength: 280, autofocus: true, decoration: const InputDecoration(hintText: '¿Qué te gustaría?')),
+        content: TextField(
+          controller: body,
+          maxLines: 4,
+          maxLength: 280,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: '¿Qué te gustaría?'),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Lanzar al pozo')),
@@ -1104,7 +1414,12 @@ class RinconScreen extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(granted ? 'Conceder el deseo' : 'Dejarlo pendiente'),
-        content: TextField(controller: reply, maxLines: 3, maxLength: 280, decoration: const InputDecoration(labelText: 'Respuesta (opcional)')),
+        content: TextField(
+          controller: reply,
+          maxLines: 3,
+          maxLength: 280,
+          decoration: const InputDecoration(labelText: 'Respuesta (opcional)'),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Guardar')),
@@ -1120,7 +1435,12 @@ class RinconScreen extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text('Dedicatoria para ${f['name']}'),
-        content: TextField(controller: t, maxLines: 4, maxLength: 280, decoration: const InputDecoration(hintText: 'Sale en el reverso de su carné')),
+        content: TextField(
+          controller: t,
+          maxLines: 4,
+          maxLength: 280,
+          decoration: const InputDecoration(hintText: 'Sale en el reverso de su carné'),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Guardar')),
@@ -1150,10 +1470,22 @@ class _ServidorAmigoScreenState extends State<ServidorAmigoScreen> {
   Widget slider(String label, String k, double v, String Function(double) f, void Function(double) set) {
     final m = _m(lim[k]);
     final min = (m['min'] as num).toDouble(), max = (m['max'] as num).toDouble(), step = (m['step'] as num).toDouble();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Text(label, style: const TextStyle(fontWeight: FontWeight.w700)), const Spacer(), Text(f(v), style: TextStyle(color: C.pink, fontWeight: FontWeight.w800))]),
-      Slider(value: v, min: min, max: max, divisions: ((max - min) / step).round(), onChanged: (x) => setState(() => set(x))),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const Spacer(),
+            Text(
+              f(v),
+              style: TextStyle(color: C.pink, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+        Slider(value: v, min: min, max: max, divisions: ((max - min) / step).round(), onChanged: (x) => setState(() => set(x))),
+      ],
+    );
   }
 
   @override
@@ -1161,39 +1493,57 @@ class _ServidorAmigoScreenState extends State<ServidorAmigoScreen> {
     final eggs = _l(widget.srv['eggs']);
     String gb(double mb) => '${(mb / 1024).toStringAsFixed(mb % 1024 == 0 ? 0 : 1).replaceAll('.', ',')} GB';
     return Scaffold(
-      appBar: AppBar(title: const Text('Servidor de amigo', style: TextStyle(fontWeight: FontWeight.w800))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Un servidor de regalo por ser Amigo de Cinammon. Elige el juego y cuánta potencia quieres.', style: TextStyle(color: C.muted)),
-        const SizedBox(height: 14),
-        TextField(controller: name, maxLength: 60, decoration: const InputDecoration(labelText: 'Nombre del servidor')),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<int>(
-          initialValue: egg,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Juego o programa'),
-          items: [for (final e in eggs) DropdownMenuItem(value: _i(e['id']), child: Text('${e['name']}${e['category'] != null ? ' · ${e['category']}' : ''}', overflow: TextOverflow.ellipsis))],
-          onChanged: (v) => setState(() => egg = v),
-        ),
-        const SizedBox(height: 16),
-        slider('Memoria', 'memory', memory, gb, (x) => memory = x),
-        slider('Procesador', 'cpu', cpu, (x) => '${x.round()} %', (x) => cpu = x),
-        slider('Disco', 'disk', disk, gb, (x) => disk = x),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: busy
-              ? null
-              : () async {
-                  if (name.text.trim().length < 2) return toast(context, 'Ponle un nombre.');
-                  if (egg == null) return toast(context, 'Elige un juego.');
-                  setState(() => busy = true);
-                  final ok = await _accion(context, () => Api.i.post('/rincon/servidor', {'name': name.text.trim(), 'egg_id': egg, 'memory': memory.round(), 'cpu': cpu.round(), 'disk': disk.round()}));
-                  if (mounted) setState(() => busy = false);
-                  if (ok && context.mounted) Navigator.pop(context, true);
-                },
-          icon: const Icon(LucideIcons.server),
-          label: const Text('Crear servidor'),
-        ),
-      ]),
+      appBar: AppBar(
+        title: const Text('Servidor de amigo', style: TextStyle(fontWeight: FontWeight.w800)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('Un servidor de regalo por ser Amigo de Cinammon. Elige el juego y cuánta potencia quieres.', style: TextStyle(color: C.muted)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: name,
+            maxLength: 60,
+            decoration: const InputDecoration(labelText: 'Nombre del servidor'),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<int>(
+            initialValue: egg,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Juego o programa'),
+            items: [
+              for (final e in eggs)
+                DropdownMenuItem(
+                  value: _i(e['id']),
+                  child: Text('${e['name']}${e['category'] != null ? ' · ${e['category']}' : ''}', overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (v) => setState(() => egg = v),
+          ),
+          const SizedBox(height: 16),
+          slider('Memoria', 'memory', memory, gb, (x) => memory = x),
+          slider('Procesador', 'cpu', cpu, (x) => '${x.round()} %', (x) => cpu = x),
+          slider('Disco', 'disk', disk, gb, (x) => disk = x),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: busy
+                ? null
+                : () async {
+                    if (name.text.trim().length < 2) return toast(context, 'Ponle un nombre.');
+                    if (egg == null) return toast(context, 'Elige un juego.');
+                    setState(() => busy = true);
+                    final ok = await _accion(
+                      context,
+                      () => Api.i.post('/rincon/servidor', {'name': name.text.trim(), 'egg_id': egg, 'memory': memory.round(), 'cpu': cpu.round(), 'disk': disk.round()}),
+                    );
+                    if (mounted) setState(() => busy = false);
+                    if (ok && context.mounted) Navigator.pop(context, true);
+                  },
+            icon: const Icon(LucideIcons.server),
+            label: const Text('Crear servidor'),
+          ),
+        ],
+      ),
     );
   }
 }

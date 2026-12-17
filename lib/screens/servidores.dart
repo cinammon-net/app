@@ -36,18 +36,22 @@ Future<bool> askCode(BuildContext context) async {
       builder: (ctx, set) => AlertDialog(
         backgroundColor: C.card,
         title: const Text('Código de seguridad'),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Tienes el bloqueo de seguridad activo. Escribe tu código para abrir tus servidores durante 30 minutos.', style: TextStyle(color: C.muted)),
-          const SizedBox(height: 14),
-          TextField(
-            controller: ctrl,
-            autofocus: true,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: 'Código', errorText: error),
-            onSubmitted: (_) => Navigator.of(ctx).pop(null),
-          ),
-        ]),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Tienes el bloqueo de seguridad activo. Escribe tu código para abrir tus servidores durante 30 minutos.', style: TextStyle(color: C.muted)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: 'Código', errorText: error),
+              onSubmitted: (_) => Navigator.of(ctx).pop(null),
+            ),
+          ],
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
           FilledButton(
@@ -108,22 +112,32 @@ Widget _statePill(String state) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(99)),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-      const SizedBox(width: 6),
-      Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
-    ]),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+        ),
+      ],
+    ),
   );
 }
 
 IconData _catIcon(String c) => switch (c) {
-      'bots' || 'generic' => LucideIcons.bot,
-      'database' => LucideIcons.database,
-      'voice' => LucideIcons.mic,
-      'software' => LucideIcons.code,
-      'games' => LucideIcons.gamepad2,
-      _ => LucideIcons.box,
-    };
+  'bots' || 'generic' => LucideIcons.bot,
+  'database' => LucideIcons.database,
+  'voice' => LucideIcons.mic,
+  'software' => LucideIcons.code,
+  'games' => LucideIcons.gamepad2,
+  _ => LucideIcons.box,
+};
 
 /* ------------------------------------------------------------------ lista */
 
@@ -139,43 +153,51 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Servidores', style: TextStyle(fontWeight: FontWeight.w800))),
-        body: Loader<Map<String, dynamic>>(
-          key: key,
-          load: () => Api.i.get('/servers?scope=$scope'),
-          builder: (context, d, reload) {
-            final list = (d['servers'] as List? ?? []).cast<Map<String, dynamic>>();
-            return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
-              if (d['staff'] == true)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'mine', label: Text('Míos'), icon: Icon(LucideIcons.user)),
-                      ButtonSegment(value: 'all', label: Text('Todos'), icon: Icon(LucideIcons.server)),
-                    ],
-                    selected: {scope},
-                    onSelectionChanged: (s) => setState(() {
-                      scope = s.first;
-                      key = UniqueKey();
-                    }),
-                  ),
+    appBar: AppBar(
+      title: const Text('Servidores', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    body: Loader<Map<String, dynamic>>(
+      key: key,
+      load: () => Api.i.get('/servers?scope=$scope'),
+      builder: (context, d, reload) {
+        final list = (d['servers'] as List? ?? []).cast<Map<String, dynamic>>();
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          children: [
+            if (d['staff'] == true)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'mine', label: Text('Míos'), icon: Icon(LucideIcons.user)),
+                    ButtonSegment(value: 'all', label: Text('Todos'), icon: Icon(LucideIcons.server)),
+                  ],
+                  selected: {scope},
+                  onSelectionChanged: (s) => setState(() {
+                    scope = s.first;
+                    key = UniqueKey();
+                  }),
                 ),
-              if (list.isEmpty)
-                Box(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ),
+            if (list.isEmpty)
+              Box(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     const Text('Todavía no tienes servidores', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                     const SizedBox(height: 4),
                     const Text('Crea uno en la tienda: hay planes gratis con cinetas.', style: TextStyle(color: C.muted)),
                     const SizedBox(height: 12),
                     FilledButton.icon(onPressed: () => openStore(context, 'store'), icon: const Icon(LucideIcons.store), label: const Text('Ir a la tienda')),
-                  ]),
+                  ],
                 ),
-              for (final s in list) _ServerCard(s: s, onBack: reload),
-            ]);
-          },
-        ),
-      );
+              ),
+            for (final s in list) _ServerCard(s: s, onBack: reload),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 class _ServerCard extends StatefulWidget {
@@ -226,63 +248,99 @@ class _ServerCardState extends State<_ServerCard> {
           await Navigator.push(context, MaterialPageRoute(builder: (_) => ServidorScreen(server: s)));
           widget.onBack();
         },
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: 46,
-                height: 46,
-                color: C.tint,
-                child: s['icon'] != null
-                    ? Image.network('${s['icon']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(_catIcon('${s['category']}'), color: C.pink))
-                    : Icon(_catIcon('${s['category']}'), color: C.pink),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    color: C.tint,
+                    child: s['icon'] != null
+                        ? Image.network(
+                            '${s['icon']}',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Icon(_catIcon('${s['category']}'), color: C.pink),
+                          )
+                        : Icon(_catIcon('${s['category']}'), color: C.pink),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${s['name']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                      ),
+                      Text(
+                        '${s['game']} · ${s['plan']}${s['mine'] == true ? '' : ' · de ${s['owner']}'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: C.muted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                _statePill(state),
+              ],
+            ),
+            if (u != null && state == 'running') ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _mini(LucideIcons.cpu, '${(u['cpu_absolute'] as num).toStringAsFixed(0)} %'),
+                  _mini(LucideIcons.memoryStick, '${_bytes(u['memory_bytes'] as num)}${(limits['memory'] ?? 0) > 0 ? ' / ${_mb(limits['memory'] as num)}' : ''}'),
+                  if (players != null) _mini(LucideIcons.users, '${players['online']} / ${players['max']}'),
+                ],
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                Text('${s['game']} · ${s['plan']}${s['mine'] == true ? '' : ' · de ${s['owner']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 13)),
-              ]),
-            ),
-            _statePill(state),
-          ]),
-          if (u != null && state == 'running') ...[
-            const SizedBox(height: 12),
-            Row(children: [
-              _mini(LucideIcons.cpu, '${(u['cpu_absolute'] as num).toStringAsFixed(0)} %'),
-              _mini(LucideIcons.memoryStick, '${_bytes(u['memory_bytes'] as num)}${(limits['memory'] ?? 0) > 0 ? ' / ${_mb(limits['memory'] as num)}' : ''}'),
-              if (players != null) _mini(LucideIcons.users, '${players['online']} / ${players['max']}'),
-            ]),
+            ],
+            if (s['address'] != null) ...[
+              const SizedBox(height: 10),
+              InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: '${s['address']}'));
+                  toast(context, 'Dirección copiada');
+                },
+                child: Row(
+                  children: [
+                    const Icon(LucideIcons.copy, size: 14, color: C.muted),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        '${s['address']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: C.muted, fontSize: 13, fontFamily: 'monospace'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
-          if (s['address'] != null) ...[
-            const SizedBox(height: 10),
-            InkWell(
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: '${s['address']}'));
-                toast(context, 'Dirección copiada');
-              },
-              child: Row(children: [
-                const Icon(LucideIcons.copy, size: 14, color: C.muted),
-                const SizedBox(width: 6),
-                Flexible(child: Text('${s['address']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, fontSize: 13, fontFamily: 'monospace'))),
-              ]),
-            ),
-          ],
-        ]),
+        ),
       ),
     );
   }
 
   Widget _mini(IconData i, String t) => Padding(
-        padding: const EdgeInsets.only(right: 16),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(i, size: 15, color: C.pink),
-          const SizedBox(width: 5),
-          Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        ]),
-      );
+    padding: const EdgeInsets.only(right: 16),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(i, size: 15, color: C.pink),
+        const SizedBox(width: 5),
+        Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      ],
+    ),
+  );
 }
 
 /* ------------------------------------------------------------------ un servidor */
@@ -293,31 +351,36 @@ class ServidorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 3,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text('${server['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
-            actions: [
-              IconButton(tooltip: 'Abrir en la web', onPressed: () => openUrl(context, '${server['web']}'), icon: const Icon(LucideIcons.globe, size: 20)),
-            ],
-            bottom: TabBar(
-              indicatorColor: C.pink,
-              labelColor: C.pink,
-              unselectedLabelColor: C.muted,
-              tabs: const [
-                Tab(icon: Icon(LucideIcons.terminal, size: 18), text: 'Consola'),
-                Tab(icon: Icon(LucideIcons.folder, size: 18), text: 'Archivos'),
-                Tab(icon: Icon(LucideIcons.chartLine, size: 18), text: 'Uso'),
-              ],
-            ),
-          ),
-          body: TabBarView(children: [
-            Consola(server: server),
-            _Archivos(server: server),
-            _Uso(server: server),
-          ]),
+    length: 3,
+    child: Scaffold(
+      appBar: AppBar(
+        title: Text(
+          '${server['name']}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
-      );
+        actions: [IconButton(tooltip: 'Abrir en la web', onPressed: () => openUrl(context, '${server['web']}'), icon: const Icon(LucideIcons.globe, size: 20))],
+        bottom: TabBar(
+          indicatorColor: C.pink,
+          labelColor: C.pink,
+          unselectedLabelColor: C.muted,
+          tabs: const [
+            Tab(icon: Icon(LucideIcons.terminal, size: 18), text: 'Consola'),
+            Tab(icon: Icon(LucideIcons.folder, size: 18), text: 'Archivos'),
+            Tab(icon: Icon(LucideIcons.chartLine, size: 18), text: 'Uso'),
+          ],
+        ),
+      ),
+      body: TabBarView(
+        children: [
+          Consola(server: server),
+          _Archivos(server: server),
+          _Uso(server: server),
+        ],
+      ),
+    ),
+  );
 }
 
 /* ---------------------------------------------------------------- archivos */
@@ -389,7 +452,12 @@ class _ArchivosState extends State<_Archivos> with AutomaticKeepAliveClientMixin
       builder: (ctx) => AlertDialog(
         backgroundColor: C.card,
         title: Text(title),
-        content: TextField(controller: c, autofocus: true, decoration: InputDecoration(labelText: label), onSubmitted: (v) => Navigator.pop(ctx, v.trim())),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          decoration: InputDecoration(labelText: label),
+          onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Aceptar')),
@@ -404,7 +472,12 @@ class _ArchivosState extends State<_Archivos> with AutomaticKeepAliveClientMixin
     try {
       await serverCall(context, () => Api.i.post('/servers/$id/files/write', {'file': _join(n), 'content': '', 'create': true}));
       if (!mounted) return;
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => _Editor(serverId: id, file: _join(n))));
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => _Editor(serverId: id, file: _join(n)),
+        ),
+      );
       _open(dir);
     } on ApiError catch (e) {
       if (mounted) toast(context, e.message);
@@ -417,47 +490,65 @@ class _ArchivosState extends State<_Archivos> with AutomaticKeepAliveClientMixin
       context: context,
       backgroundColor: C.card,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800))),
-          ListTile(
-            leading: const Icon(LucideIcons.pencil),
-            title: const Text('Cambiar nombre'),
-            onTap: () async {
-              Navigator.pop(ctx);
-              final n = await _ask('Cambiar nombre', 'Nombre nuevo', name);
-              if (n != null && n.isNotEmpty && n != name) _action({'action': 'rename', 'files': [name], 'name': n}, 'Nombre cambiado');
-            },
-          ),
-          if (f['directory'] != true && RegExp(r'\.(zip|tar|gz|tgz|rar|7z)$', caseSensitive: false).hasMatch(name))
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             ListTile(
-              leading: const Icon(LucideIcons.packageOpen),
-              title: const Text('Descomprimir aquí'),
-              onTap: () {
+              title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.pencil),
+              title: const Text('Cambiar nombre'),
+              onTap: () async {
                 Navigator.pop(ctx);
-                _action({'action': 'decompress', 'files': [name], 'name': name}, 'Descomprimido');
+                final n = await _ask('Cambiar nombre', 'Nombre nuevo', name);
+                if (n != null && n.isNotEmpty && n != name)
+                  _action({
+                    'action': 'rename',
+                    'files': [name],
+                    'name': n,
+                  }, 'Nombre cambiado');
               },
             ),
-          ListTile(
-            leading: const Icon(LucideIcons.trash2, color: Color(0xFFEF4444)),
-            title: const Text('Borrar', style: TextStyle(color: Color(0xFFEF4444))),
-            onTap: () async {
-              Navigator.pop(ctx);
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (c) => AlertDialog(
-                  backgroundColor: C.card,
-                  title: Text('¿Borrar «$name»?'),
-                  content: const Text('No se puede deshacer.'),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-                    FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Borrar')),
-                  ],
-                ),
-              );
-              if (ok == true) _action({'action': 'delete', 'files': [name]}, 'Borrado');
-            },
-          ),
-        ]),
+            if (f['directory'] != true && RegExp(r'\.(zip|tar|gz|tgz|rar|7z)$', caseSensitive: false).hasMatch(name))
+              ListTile(
+                leading: const Icon(LucideIcons.packageOpen),
+                title: const Text('Descomprimir aquí'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _action({
+                    'action': 'decompress',
+                    'files': [name],
+                    'name': name,
+                  }, 'Descomprimido');
+                },
+              ),
+            ListTile(
+              leading: const Icon(LucideIcons.trash2, color: Color(0xFFEF4444)),
+              title: const Text('Borrar', style: TextStyle(color: Color(0xFFEF4444))),
+              onTap: () async {
+                Navigator.pop(ctx);
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    backgroundColor: C.card,
+                    title: Text('¿Borrar «$name»?'),
+                    content: const Text('No se puede deshacer.'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+                      FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Borrar')),
+                    ],
+                  ),
+                );
+                if (ok == true)
+                  _action({
+                    'action': 'delete',
+                    'files': [name],
+                  }, 'Borrado');
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -473,74 +564,119 @@ class _ArchivosState extends State<_Archivos> with AutomaticKeepAliveClientMixin
           context: context,
           backgroundColor: C.card,
           builder: (ctx) => SafeArea(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              ListTile(
-                leading: const Icon(LucideIcons.filePlus),
-                title: const Text('Archivo nuevo'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _newFile();
-                },
-              ),
-              ListTile(
-                leading: const Icon(LucideIcons.folderPlus),
-                title: const Text('Carpeta nueva'),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  final n = await _ask('Carpeta nueva', 'Nombre de la carpeta');
-                  if (n != null && n.isNotEmpty) _action({'action': 'mkdir', 'name': n}, 'Carpeta creada');
-                },
-              ),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(LucideIcons.filePlus),
+                  title: const Text('Archivo nuevo'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _newFile();
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(LucideIcons.folderPlus),
+                  title: const Text('Carpeta nueva'),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final n = await _ask('Carpeta nueva', 'Nombre de la carpeta');
+                    if (n != null && n.isNotEmpty) _action({'action': 'mkdir', 'name': n}, 'Carpeta creada');
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         child: const Icon(LucideIcons.plus, color: Colors.white),
       ),
-      body: Column(children: [
-        SizedBox(
-          height: 46,
-          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
-            TextButton.icon(onPressed: () => _open(''), icon: const Icon(LucideIcons.house, size: 16), label: const Text('Inicio')),
-            for (var i = 0; i < parts.length; i++) ...[
-              const Center(child: Icon(LucideIcons.chevronRight, size: 14, color: C.muted)),
-              TextButton(onPressed: () => _open(parts.sublist(0, i + 1).join('/')), child: Text(parts[i])),
-            ],
-          ]),
-        ),
-        Expanded(
-          child: items == null
-              ? Center(child: error != null ? Padding(padding: const EdgeInsets.all(28), child: Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: C.muted))) : const CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: () => _open(dir),
-                  child: ListView(padding: const EdgeInsets.fromLTRB(8, 0, 8, 90), children: [
-                    if (dir.isNotEmpty)
-                      ListTile(
-                        leading: const Icon(LucideIcons.cornerLeftUp, color: C.muted),
-                        title: const Text('..'),
-                        onTap: () => _open(parts.length > 1 ? parts.sublist(0, parts.length - 1).join('/') : ''),
-                      ),
-                    if (items!.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('Esta carpeta está vacía.', textAlign: TextAlign.center, style: TextStyle(color: C.muted))),
-                    for (final f in items!)
-                      ListTile(
-                        leading: Icon(f['directory'] == true ? LucideIcons.folder : LucideIcons.fileText, color: f['directory'] == true ? C.pink : C.muted),
-                        title: Text('${f['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text([if (f['directory'] != true) _bytes(f['size'] as num? ?? 0), if (_fecha(f['modified'] as String?).isNotEmpty) _fecha(f['modified'] as String?), if (f['directory'] != true && languageOf('${f['name']}') != null) languageName(languageOf('${f['name']}'))].join(' · '), style: const TextStyle(color: C.muted, fontSize: 12)),
-                        trailing: f['private'] == true ? const Icon(LucideIcons.lock, size: 16, color: C.muted) : IconButton(icon: const Icon(LucideIcons.ellipsisVertical, size: 18), onPressed: () => _menu(f)),
-                        onLongPress: f['private'] == true ? null : () => _menu(f),
-                        onTap: () {
-                          if (f['directory'] == true) {
-                            _open(_join('${f['name']}'));
-                          } else if (f['private'] == true) {
-                            toast(context, 'Este archivo es privado y no se abre desde aquí.');
-                          } else {
-                            Navigator.push(context, MaterialPageRoute(builder: (_) => _Editor(serverId: id, file: _join('${f['name']}')))).then((_) => _open(dir));
-                          }
-                        },
-                      ),
-                  ]),
-                ),
-        ),
-      ]),
+      body: Column(
+        children: [
+          SizedBox(
+            height: 46,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                TextButton.icon(onPressed: () => _open(''), icon: const Icon(LucideIcons.house, size: 16), label: const Text('Inicio')),
+                for (var i = 0; i < parts.length; i++) ...[
+                  const Center(child: Icon(LucideIcons.chevronRight, size: 14, color: C.muted)),
+                  TextButton(onPressed: () => _open(parts.sublist(0, i + 1).join('/')), child: Text(parts[i])),
+                ],
+              ],
+            ),
+          ),
+          Expanded(
+            child: items == null
+                ? Center(
+                    child: error != null
+                        ? Padding(
+                            padding: const EdgeInsets.all(28),
+                            child: Text(
+                              error!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: C.muted),
+                            ),
+                          )
+                        : const CircularProgressIndicator(),
+                  )
+                : RefreshIndicator(
+                    onRefresh: () => _open(dir),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 90),
+                      children: [
+                        if (dir.isNotEmpty)
+                          ListTile(
+                            leading: const Icon(LucideIcons.cornerLeftUp, color: C.muted),
+                            title: const Text('..'),
+                            onTap: () => _open(parts.length > 1 ? parts.sublist(0, parts.length - 1).join('/') : ''),
+                          ),
+                        if (items!.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Text(
+                              'Esta carpeta está vacía.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: C.muted),
+                            ),
+                          ),
+                        for (final f in items!)
+                          ListTile(
+                            leading: Icon(f['directory'] == true ? LucideIcons.folder : LucideIcons.fileText, color: f['directory'] == true ? C.pink : C.muted),
+                            title: Text('${f['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                            subtitle: Text(
+                              [
+                                if (f['directory'] != true) _bytes(f['size'] as num? ?? 0),
+                                if (_fecha(f['modified'] as String?).isNotEmpty) _fecha(f['modified'] as String?),
+                                if (f['directory'] != true && languageOf('${f['name']}') != null) languageName(languageOf('${f['name']}')),
+                              ].join(' · '),
+                              style: const TextStyle(color: C.muted, fontSize: 12),
+                            ),
+                            trailing: f['private'] == true
+                                ? const Icon(LucideIcons.lock, size: 16, color: C.muted)
+                                : IconButton(icon: const Icon(LucideIcons.ellipsisVertical, size: 18), onPressed: () => _menu(f)),
+                            onLongPress: f['private'] == true ? null : () => _menu(f),
+                            onTap: () {
+                              if (f['directory'] == true) {
+                                _open(_join('${f['name']}'));
+                              } else if (f['private'] == true) {
+                                toast(context, 'Este archivo es privado y no se abre desde aquí.');
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => _Editor(serverId: id, file: _join('${f['name']}')),
+                                  ),
+                                ).then((_) => _open(dir));
+                              }
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -596,45 +732,64 @@ class _EditorState extends State<_Editor> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.file.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(languageName(lang), style: const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w600, color: C.muted, letterSpacing: 0)),
-          ]),
-          actions: [
-            if (error == null && !loading)
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: FilledButton.icon(onPressed: saving ? null : _save, icon: const Icon(LucideIcons.save, size: 16), label: const Text('Guardar')),
+    appBar: AppBar(
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.file.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            languageName(lang),
+            style: const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w600, color: C.muted, letterSpacing: 0),
+          ),
+        ],
+      ),
+      actions: [
+        if (error == null && !loading)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: FilledButton.icon(onPressed: saving ? null : _save, icon: const Icon(LucideIcons.save, size: 16), label: const Text('Guardar')),
+          ),
+      ],
+    ),
+    body: loading
+        ? const Center(child: CircularProgressIndicator())
+        : error != null
+        ? Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Text(
+                error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: C.muted),
               ),
-          ],
-        ),
-        body: loading
-            ? const Center(child: CircularProgressIndicator())
-            : error != null
-                ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: C.muted))))
-                : Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Container(
-                      decoration: BoxDecoration(color: const Color(0xFF0C0A09), borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
-                      clipBehavior: Clip.antiAlias,
-                      child: TextField(
-                        controller: c,
-                        scrollController: scroll,
-                        maxLines: null,
-                        expands: true,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        smartDashesType: SmartDashesType.disabled,
-                        smartQuotesType: SmartQuotesType.disabled,
-                        keyboardType: TextInputType.multiline,
-                        textAlignVertical: TextAlignVertical.top,
-                        style: const TextStyle(fontFamily: 'monospace', fontFamilyFallback: ['Menlo', 'Consolas', 'Courier New'], fontSize: 13, height: 1.45),
-                        decoration: const InputDecoration(border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: EdgeInsets.all(12)),
-                      ),
-                    ),
-                  ),
-      );
+            ),
+          )
+        : Padding(
+            padding: const EdgeInsets.all(12),
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0C0A09),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: C.line),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: TextField(
+                controller: c,
+                scrollController: scroll,
+                maxLines: null,
+                expands: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                smartDashesType: SmartDashesType.disabled,
+                smartQuotesType: SmartQuotesType.disabled,
+                keyboardType: TextInputType.multiline,
+                textAlignVertical: TextAlignVertical.top,
+                style: const TextStyle(fontFamily: 'monospace', fontFamilyFallback: ['Menlo', 'Consolas', 'Courier New'], fontSize: 13, height: 1.45),
+                decoration: const InputDecoration(border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: EdgeInsets.all(12)),
+              ),
+            ),
+          ),
+  );
 }
 
 /* ------------------------------------------------------------------- uso */
@@ -664,24 +819,30 @@ class _UsoState extends State<_Uso> with AutomaticKeepAliveClientMixin {
       builder: (context, d, reload) {
         final pts = (d['points'] as List? ?? []).cast<Map<String, dynamic>>();
         List<double?> col(String k) => pts.map((p) => (p[k] as num?)?.toDouble()).toList();
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          SegmentedButton<String>(
-            segments: const [ButtonSegment(value: '24h', label: Text('24 horas')), ButtonSegment(value: '7d', label: Text('7 días'))],
-            selected: {range},
-            onSelectionChanged: (s) => setState(() {
-              range = s.first;
-              key = UniqueKey();
-            }),
-          ),
-          const SizedBox(height: 16),
-          _Chart(title: 'CPU', unit: '%', values: col('cpu'), max: (limits['cpu'] as num?)?.toDouble()),
-          const SizedBox(height: 12),
-          _Chart(title: 'RAM', unit: 'MB', values: col('memory'), max: (limits['memory'] as num?)?.toDouble()),
-          const SizedBox(height: 12),
-          _Chart(title: 'Disco', unit: 'MB', values: col('disk'), max: (limits['disk'] as num?)?.toDouble()),
-          const SizedBox(height: 10),
-          const Text('Los huecos son ratos en que el servidor estaba apagado.', style: TextStyle(color: C.muted, fontSize: 12)),
-        ]);
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: '24h', label: Text('24 horas')),
+                ButtonSegment(value: '7d', label: Text('7 días')),
+              ],
+              selected: {range},
+              onSelectionChanged: (s) => setState(() {
+                range = s.first;
+                key = UniqueKey();
+              }),
+            ),
+            const SizedBox(height: 16),
+            _Chart(title: 'CPU', unit: '%', values: col('cpu'), max: (limits['cpu'] as num?)?.toDouble()),
+            const SizedBox(height: 12),
+            _Chart(title: 'RAM', unit: 'MB', values: col('memory'), max: (limits['memory'] as num?)?.toDouble()),
+            const SizedBox(height: 12),
+            _Chart(title: 'Disco', unit: 'MB', values: col('disk'), max: (limits['disk'] as num?)?.toDouble()),
+            const SizedBox(height: 10),
+            const Text('Los huecos son ratos en que el servidor estaba apagado.', style: TextStyle(color: C.muted, fontSize: 12)),
+          ],
+        );
       },
     );
   }
@@ -702,15 +863,24 @@ class _Chart extends StatelessWidget {
     final top = (max != null && max! > 0) ? max! : (peak <= 0 ? 1.0 : peak * 1.15);
     String f(double v) => unit == 'MB' ? _mb(v) : '${v.toStringAsFixed(0)} $unit';
     return Box(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-          const Spacer(),
-          Text(last == null ? 'Sin datos' : 'Ahora ${f(last)} · máx. ${f(peak)}', style: const TextStyle(color: C.muted, fontSize: 12)),
-        ]),
-        const SizedBox(height: 10),
-        SizedBox(height: 110, width: double.infinity, child: CustomPaint(painter: _LinePainter(values, top, C.pink))),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+              const Spacer(),
+              Text(last == null ? 'Sin datos' : 'Ahora ${f(last)} · máx. ${f(peak)}', style: const TextStyle(color: C.muted, fontSize: 12)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 110,
+            width: double.infinity,
+            child: CustomPaint(painter: _LinePainter(values, top, C.pink)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -736,13 +906,19 @@ class _LinePainter extends CustomPainter {
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round;
-    final fill = Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: .30), color.withValues(alpha: 0)]).createShader(Offset.zero & size);
+    final fill = Paint()
+      ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: .30), color.withValues(alpha: 0)]).createShader(Offset.zero & size);
     Path? p;
     Path? a;
     double? lastX;
     void close() {
       if (p != null && a != null && lastX != null) {
-        canvas.drawPath(a!..lineTo(lastX, size.height)..close(), fill);
+        canvas.drawPath(
+          a!
+            ..lineTo(lastX, size.height)
+            ..close(),
+          fill,
+        );
         canvas.drawPath(p!, line);
       }
       p = null;

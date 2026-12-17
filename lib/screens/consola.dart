@@ -22,12 +22,12 @@ class Consola extends StatefulWidget {
 
 /// Colores de la terminal, como en la web. El primero sigue a la temporada.
 Map<String, List<Color>> get _themes => {
-      'temporada': [C.pink, C.purple, C.amber],
-      'cyan': const [Color(0xFF22D3EE), Color(0xFFA78BFA), Color(0xFFF472B6)],
-      'matrix': const [Color(0xFF4ADE80), Color(0xFF22D3EE), Color(0xFFA3E635)],
-      'sunset': const [Color(0xFFFB923C), Color(0xFFF472B6), Color(0xFFFACC15)],
-      'hielo': const [Color(0xFF93C5FD), Color(0xFFE0F2FE), Color(0xFFA5B4FC)],
-    };
+  'temporada': [C.pink, C.purple, C.amber],
+  'cyan': const [Color(0xFF22D3EE), Color(0xFFA78BFA), Color(0xFFF472B6)],
+  'matrix': const [Color(0xFF4ADE80), Color(0xFF22D3EE), Color(0xFFA3E635)],
+  'sunset': const [Color(0xFFFB923C), Color(0xFFF472B6), Color(0xFFFACC15)],
+  'hielo': const [Color(0xFF93C5FD), Color(0xFFE0F2FE), Color(0xFFA5B4FC)],
+};
 
 const _mono = 'monospace';
 const _monoFallback = ['Menlo', 'Consolas', 'DejaVu Sans Mono', 'Courier New'];
@@ -102,8 +102,8 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
   }
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
-      });
+    if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
+  });
 
   Future<void> _power(String a) async {
     if (a == 'kill' || a == 'stop') {
@@ -128,7 +128,13 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     }
     try {
       await serverCall(context, () => Api.i.post('/servers/$id/power', {'action': a}));
-      if (mounted) toast(context, switch (a) { 'start' => 'Iniciando…', 'restart' => 'Reiniciando…', 'stop' => 'Deteniendo…', _ => 'Apagado forzado' });
+      if (mounted)
+        toast(context, switch (a) {
+          'start' => 'Iniciando…',
+          'restart' => 'Reiniciando…',
+          'stop' => 'Deteniendo…',
+          _ => 'Apagado forzado',
+        });
       _load();
     } on ApiError catch (e) {
       if (mounted) toast(context, e.message);
@@ -176,7 +182,14 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     if (d == null) {
       return Center(
         child: error != null
-            ? Padding(padding: const EdgeInsets.all(28), child: Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: C.muted)))
+            ? Padding(
+                padding: const EdgeInsets.all(28),
+                child: Text(
+                  error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: C.muted),
+                ),
+              )
             : const CircularProgressIndicator(),
       );
     }
@@ -188,13 +201,16 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(pad, pad, pad, 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _header(wide),
-          SizedBox(height: wide ? 18 : 12),
-          _info(wide),
-          SizedBox(height: wide ? 18 : 12),
-          SizedBox(height: (box.maxHeight * (wide ? .78 : .82)).clamp(420.0, 900.0), child: _terminal(wide)),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _header(wide),
+            SizedBox(height: wide ? 18 : 12),
+            _info(wide),
+            SizedBox(height: wide ? 18 : 12),
+            SizedBox(height: (box.maxHeight * (wide ? .78 : .82)).clamp(420.0, 900.0), child: _terminal(wide)),
+          ],
+        ),
       ),
     );
   }
@@ -205,15 +221,27 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     final state = '${d!['state']}';
     final on = state == 'running' || state == 'starting';
     final stopping = state == 'stopping';
-    final title = Text('CONSOLA',
-        style: TextStyle(fontSize: wide ? 30 : 24, fontWeight: FontWeight.w900, letterSpacing: 3, color: tc[0], shadows: [Shadow(color: tc[0].withValues(alpha: .45), blurRadius: 14)]));
-    final buttons = Wrap(spacing: 8, runSpacing: 8, children: [
-      _powerBtn('Iniciar', LucideIcons.play, const Color(0xFF22C55E), on || stopping ? null : () => _power('start'), compact: !wide),
-      _powerBtn('Reiniciar', LucideIcons.rotateCw, C.text, on ? () => _power('restart') : null, compact: !wide, outline: true),
-      stopping
-          ? _powerBtn('Forzar', LucideIcons.zap, const Color(0xFFEF4444), () => _power('kill'), compact: !wide)
-          : _powerBtn('Detener', LucideIcons.square, const Color(0xFFEF4444), on ? () => _power('stop') : null, compact: !wide, onLong: on ? () => _power('kill') : null),
-    ]);
+    final title = Text(
+      'CONSOLA',
+      style: TextStyle(
+        fontSize: wide ? 30 : 24,
+        fontWeight: FontWeight.w900,
+        letterSpacing: 3,
+        color: tc[0],
+        shadows: [Shadow(color: tc[0].withValues(alpha: .45), blurRadius: 14)],
+      ),
+    );
+    final buttons = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _powerBtn('Iniciar', LucideIcons.play, const Color(0xFF22C55E), on || stopping ? null : () => _power('start'), compact: !wide),
+        _powerBtn('Reiniciar', LucideIcons.rotateCw, C.text, on ? () => _power('restart') : null, compact: !wide, outline: true),
+        stopping
+            ? _powerBtn('Forzar', LucideIcons.zap, const Color(0xFFEF4444), () => _power('kill'), compact: !wide)
+            : _powerBtn('Detener', LucideIcons.square, const Color(0xFFEF4444), on ? () => _power('stop') : null, compact: !wide, onLong: on ? () => _power('kill') : null),
+      ],
+    );
     return Row(children: [title, const Spacer(), buttons]);
   }
 
@@ -232,12 +260,23 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
           decoration: BoxDecoration(
             color: outline ? Colors.transparent : c.withValues(alpha: enabled ? .14 : .06),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: outline ? C.line.withValues(alpha: enabled ? 1 : .5) : c.withValues(alpha: enabled ? .7 : .25)),
+            border: Border.all(
+              color: outline ? C.line.withValues(alpha: enabled ? 1 : .5) : c.withValues(alpha: enabled ? .7 : .25),
+            ),
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 16, color: c),
-            if (!compact) ...[const SizedBox(width: 8), Text(label, style: TextStyle(color: c, fontWeight: FontWeight.w700))],
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: c),
+              if (!compact) ...[
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: TextStyle(color: c, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -251,8 +290,17 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     final u = d!['utilization'] as Map<String, dynamic>?;
     final l = s['limits'] as Map<String, dynamic>? ?? {};
     final up = (u?['uptime'] as num?)?.toInt();
-    final stateLabel = switch (state) { 'running' => 'En línea', 'starting' => 'Iniciando', 'stopping' => 'Deteniéndose', _ => 'Apagado' };
-    final stateColor = switch (state) { 'running' => const Color(0xFF4ADE80), 'starting' || 'stopping' => C.amber, _ => const Color(0xFFF87171) };
+    final stateLabel = switch (state) {
+      'running' => 'En línea',
+      'starting' => 'Iniciando',
+      'stopping' => 'Deteniéndose',
+      _ => 'Apagado',
+    };
+    final stateColor = switch (state) {
+      'running' => const Color(0xFF4ADE80),
+      'starting' || 'stopping' => C.amber,
+      _ => const Color(0xFFF87171),
+    };
     String mib(num? b) => b == null ? '—' : (b / 1048576).toStringAsFixed(1);
     final cpuLim = (l['cpu'] as num? ?? 0) > 0 ? '${l['cpu']} %' : '∞';
     final memLim = (l['memory'] as num? ?? 0) > 0 ? '${l['memory']} MiB' : '∞';
@@ -260,27 +308,52 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     final cells = <Widget>[
       _metric('Nombre', Text('${s['name']}', maxLines: 1, style: _val)),
       _metric(
-          'Estado',
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: stateColor, shape: BoxShape.circle, boxShadow: [BoxShadow(color: stateColor, blurRadius: 6)])),
+        'Estado',
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: stateColor,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: stateColor, blurRadius: 6)],
+              ),
+            ),
             const SizedBox(width: 6),
-            Flexible(child: Text('$stateLabel${state == 'running' && up != null && up > 0 ? ' · ${_uptime(up)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _val.copyWith(color: stateColor))),
-          ])),
+            Flexible(
+              child: Text(
+                '$stateLabel${state == 'running' && up != null && up > 0 ? ' · ${_uptime(up)}' : ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _val.copyWith(color: stateColor),
+              ),
+            ),
+          ],
+        ),
+      ),
       _metric(
-          'Dirección',
-          s['address'] == null
-              ? Text('—', style: _val)
-              : InkWell(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: '${s['address']}'));
-                    toast(context, 'Dirección copiada.');
-                  },
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Flexible(child: Text('${s['address']}', maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _val)),
+        'Dirección',
+        s['address'] == null
+            ? Text('—', style: _val)
+            : InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: '${s['address']}'));
+                  toast(context, 'Dirección copiada.');
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text('${s['address']}', maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _val),
+                    ),
                     const SizedBox(width: 6),
                     Icon(LucideIcons.copy, size: 14, color: tc[0]),
-                  ]),
-                )),
+                  ],
+                ),
+              ),
+      ),
       _metric('CPU', Text('${u == null ? '—' : (u['cpu_absolute'] as num? ?? 0).toStringAsFixed(2)} % / $cpuLim', style: _val)),
       _metric('Memoria', Text('${mib(u?['memory_bytes'] as num?)} MiB / $memLim', maxLines: 1, style: _val)),
       _metric('Almacenamiento', Text('${u == null ? '—' : ((u['disk_bytes'] as num? ?? 0) / 1073741824).toStringAsFixed(2)} GiB / $diskLim', maxLines: 1, style: _val)),
@@ -288,20 +361,26 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     final cols = wide ? 3 : 2;
     return Container(
       padding: EdgeInsets.all(wide ? 14 : 10),
-      decoration: BoxDecoration(color: const Color(0xFF0A0710), borderRadius: BorderRadius.circular(10), border: Border.all(color: tc[0].withValues(alpha: .35))),
-      child: Column(children: [
-        for (var r = 0; r < cells.length; r += cols) ...[
-          if (r > 0) SizedBox(height: wide ? 10 : 8),
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (var c = 0; c < cols; c++) ...[
-                if (c > 0) SizedBox(width: wide ? 10 : 8),
-                Expanded(child: r + c < cells.length ? cells[r + c] : const SizedBox()),
-              ],
-            ]),
-          ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0A0710),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: tc[0].withValues(alpha: .35)),
+      ),
+      child: Column(
+        children: [
+          for (var r = 0; r < cells.length; r += cols) ...[
+            if (r > 0) SizedBox(height: wide ? 10 : 8),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var c = 0; c < cols; c++) ...[if (c > 0) SizedBox(width: wide ? 10 : 8), Expanded(child: r + c < cells.length ? cells[r + c] : const SizedBox())],
+                ],
+              ),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
@@ -309,13 +388,36 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
 
   Widget _metric(String label, Widget value) {
     final wide = MediaQuery.sizeOf(context).width >= 700;
-    final lab = Text(label.toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: tc[0]));
+    final lab = Text(
+      label.toUpperCase(),
+      style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: tc[0]),
+    );
     return Container(
       padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 12, vertical: wide ? 16 : 10),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: .35), borderRadius: BorderRadius.circular(6), border: Border.all(color: tc[0].withValues(alpha: .25))),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: .35),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: tc[0].withValues(alpha: .25)),
+      ),
       child: wide
-          ? Row(children: [lab, const SizedBox(width: 12), Expanded(child: Align(alignment: Alignment.centerRight, child: value))])
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [lab, const SizedBox(height: 4), FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: value)]),
+          ? Row(
+              children: [
+                lab,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Align(alignment: Alignment.centerRight, child: value),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                lab,
+                const SizedBox(height: 4),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: value),
+              ],
+            ),
     );
   }
 
@@ -335,221 +437,300 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
         color: const Color(0xFF07050C),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: full ? tc[0] : tc[0].withValues(alpha: .4)),
-        boxShadow: [BoxShadow(color: tc[0].withValues(alpha: full ? .3 : .12), blurRadius: full ? 60 : 30)],
+        boxShadow: [
+          BoxShadow(
+            color: tc[0].withValues(alpha: full ? .3 : .12),
+            blurRadius: full ? 60 : 30,
+          ),
+        ],
       ),
-      child: Column(children: [
-        // Barra de la ventana
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 10, vertical: 9),
-          decoration: BoxDecoration(color: const Color(0xFF0D0915), border: Border(bottom: BorderSide(color: tc[0].withValues(alpha: .25)))),
-          child: Row(children: [
-            for (final c in const [Color(0xFFFF5F56), Color(0xFFFFBD2E), Color(0xFF27C93F)]) ...[
-              Container(width: 11, height: 11, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-              const SizedBox(width: 6),
-            ],
-            const SizedBox(width: 6),
-            Icon(LucideIcons.terminal, size: 14, color: tc[0]),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text('cinammon@$slug:~\$', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 12.5, fontWeight: FontWeight.w700, color: C.text)),
+      child: Column(
+        children: [
+          // Barra de la ventana
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 10, vertical: 9),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0D0915),
+              border: Border(bottom: BorderSide(color: tc[0].withValues(alpha: .25))),
             ),
-            if (wide) ...[
-              const SizedBox(width: 10),
-              _livePill(state),
-              const SizedBox(width: 10),
-              Text('$lines líneas', style: const TextStyle(fontSize: 12, color: C.muted)),
-            ],
-            const Spacer(),
-            if (wide) ...[
-              for (final e in _themes.entries)
-                Padding(
-                  padding: const EdgeInsets.only(left: 5),
-                  child: Tooltip(
-                    message: e.key == 'temporada' ? 'Colores de la temporada' : e.key,
-                    child: InkWell(
-                      onTap: () {
-                        setState(() => theme = e.key);
-                        SharedPreferences.getInstance().then((p) => p.setString('consola.tema', e.key));
-                      },
-                      customBorder: const CircleBorder(),
-                      child: Container(
-                        width: 14,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(colors: e.value),
-                          border: theme == e.key ? Border.all(color: Colors.white, width: 2) : null,
+            child: Row(
+              children: [
+                for (final c in const [Color(0xFFFF5F56), Color(0xFFFFBD2E), Color(0xFF27C93F)]) ...[
+                  Container(
+                    width: 11,
+                    height: 11,
+                    decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                const SizedBox(width: 6),
+                Icon(LucideIcons.terminal, size: 14, color: tc[0]),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'cinammon@$slug:~\$',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 12.5, fontWeight: FontWeight.w700, color: C.text),
+                  ),
+                ),
+                if (wide) ...[const SizedBox(width: 10), _livePill(state), const SizedBox(width: 10), Text('$lines líneas', style: const TextStyle(fontSize: 12, color: C.muted))],
+                const Spacer(),
+                if (wide) ...[
+                  for (final e in _themes.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 5),
+                      child: Tooltip(
+                        message: e.key == 'temporada' ? 'Colores de la temporada' : e.key,
+                        child: InkWell(
+                          onTap: () {
+                            setState(() => theme = e.key);
+                            SharedPreferences.getInstance().then((p) => p.setString('consola.tema', e.key));
+                          },
+                          customBorder: const CircleBorder(),
+                          child: Container(
+                            width: 14,
+                            height: 14,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(colors: e.value),
+                              border: theme == e.key ? Border.all(color: Colors.white, width: 2) : null,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              const SizedBox(width: 8),
-            ],
-            _tool(LucideIcons.copy, 'Copiar', () {
-              Clipboard.setData(ClipboardData(text: logs.replaceAll(_ansi, '')));
-              toast(context, 'Consola copiada.');
-            }, wide),
-            _tool(clearedAt == null ? LucideIcons.trash2 : LucideIcons.rotateCcw, clearedAt == null ? 'Limpiar' : 'Restaurar', () {
-              setState(() {
-                if (clearedAt == null) {
-                  clearedAt = DateTime.now();
-                  clearedLogs = '${d?['logs'] ?? ''}';
-                } else {
-                  clearedAt = null;
-                  clearedLogs = '';
-                }
-              });
-            }, wide),
-            _tool(full ? LucideIcons.minimize2 : LucideIcons.maximize2, full ? 'Reducir' : 'Expandir', () => setState(() => expanded = !expanded), wide),
-            _tool(LucideIcons.arrowDownToLine, 'Auto-scroll', () {
-              setState(() => auto = !auto);
-              if (auto) _toEnd();
-            }, wide, active: auto),
-          ]),
-        ),
-        // Texto de la consola
-        Expanded(
-          child: SelectionArea(
-            child: ListView(
-              controller: scroll,
-              padding: EdgeInsets.all(wide ? 22 : 12),
-              children: [
-                _banner(state, wide),
-                if (clearedAt != null)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 8),
-                    child: Text('[Vista despejada. Los nuevos registros aparecerán aquí. Pulsa «Restaurar» para ver los anteriores]',
-                        style: TextStyle(fontStyle: FontStyle.italic, color: C.muted, fontSize: 12)),
-                  ),
-                Text.rich(
-                  TextSpan(children: [
-                    ..._ansiSpans(logs.isEmpty && clearedAt == null ? (on ? 'Esperando registros…' : '') : logs),
-                    if (running) WidgetSpan(alignment: PlaceholderAlignment.middle, child: _Cursor(color: tc[0])),
-                  ]),
-                  style: TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: wide ? 13 : 11.5, height: 1.35, color: const Color(0xFFE5E5E5)),
+                  const SizedBox(width: 8),
+                ],
+                _tool(LucideIcons.copy, 'Copiar', () {
+                  Clipboard.setData(ClipboardData(text: logs.replaceAll(_ansi, '')));
+                  toast(context, 'Consola copiada.');
+                }, wide),
+                _tool(clearedAt == null ? LucideIcons.trash2 : LucideIcons.rotateCcw, clearedAt == null ? 'Limpiar' : 'Restaurar', () {
+                  setState(() {
+                    if (clearedAt == null) {
+                      clearedAt = DateTime.now();
+                      clearedLogs = '${d?['logs'] ?? ''}';
+                    } else {
+                      clearedAt = null;
+                      clearedLogs = '';
+                    }
+                  });
+                }, wide),
+                _tool(full ? LucideIcons.minimize2 : LucideIcons.maximize2, full ? 'Reducir' : 'Expandir', () => setState(() => expanded = !expanded), wide),
+                _tool(
+                  LucideIcons.arrowDownToLine,
+                  'Auto-scroll',
+                  () {
+                    setState(() => auto = !auto);
+                    if (auto) _toEnd();
+                  },
+                  wide,
+                  active: auto,
                 ),
               ],
             ),
           ),
-        ),
-        // Rápidos y barra de comandos
-        Container(
-          padding: EdgeInsets.fromLTRB(wide ? 20 : 10, 10, wide ? 20 : 10, 12),
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: tc[0].withValues(alpha: .2))), color: const Color(0xFF09060F)),
-          child: Column(children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                const Icon(LucideIcons.zap, size: 12, color: C.muted),
-                const SizedBox(width: 4),
-                const Text('RÁPIDOS', style: TextStyle(fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w700, color: C.muted)),
-                const SizedBox(width: 10),
-                for (final q in quick)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: on && !sending ? () => _send(q) : null,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: tc[0].withValues(alpha: .08),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: tc[0].withValues(alpha: .35)),
-                        ),
-                        child: Text('/$q', style: TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 12, color: on ? tc[0] : tc[0].withValues(alpha: .4))),
+          // Texto de la consola
+          Expanded(
+            child: SelectionArea(
+              child: ListView(
+                controller: scroll,
+                padding: EdgeInsets.all(wide ? 22 : 12),
+                children: [
+                  _banner(state, wide),
+                  if (clearedAt != null)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        '[Vista despejada. Los nuevos registros aparecerán aquí. Pulsa «Restaurar» para ver los anteriores]',
+                        style: TextStyle(fontStyle: FontStyle.italic, color: C.muted, fontSize: 12),
                       ),
                     ),
-                  ),
-              ]),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(1.2),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(colors: on ? tc : const [Color(0xFF334155), Color(0xFF1E293B)]),
-              ),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: wide ? 14 : 10, vertical: 4),
-                decoration: BoxDecoration(color: const Color(0xFF07050D), borderRadius: BorderRadius.circular(11)),
-                child: Row(children: [
-                  if (wide)
-                    Text.rich(TextSpan(children: [
-                      TextSpan(text: 'cinammon@ ', style: TextStyle(color: tc[0].withValues(alpha: .8))),
-                      TextSpan(text: slug, style: TextStyle(color: tc[0])),
-                      const TextSpan(text: ' ~ ', style: TextStyle(color: C.muted)),
-                    ]), style: const TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  Text('❯ ', style: TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontWeight: FontWeight.w900, color: tc[2])),
-                  Expanded(
-                    child: CallbackShortcuts(
-                      bindings: {
-                        const SingleActivator(LogicalKeyboardKey.arrowUp): () => _hist(-1),
-                        const SingleActivator(LogicalKeyboardKey.arrowDown): () => _hist(1),
-                      },
-                      child: TextField(
-                        controller: cmd,
-                        focusNode: focus,
-                        enabled: on,
-                        onSubmitted: (_) {
-                          _send();
-                          focus.requestFocus();
-                        },
-                        cursorColor: tc[0],
-                        style: const TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 13.5),
-                        decoration: InputDecoration(
-                          hintText: on ? (wide ? 'Escribe un comando… (list, tps, say, stop)' : 'Escribe un comando…') : 'Inicia el servidor para mandar comandos',
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          filled: false,
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        ..._ansiSpans(logs.isEmpty && clearedAt == null ? (on ? 'Esperando registros…' : '') : logs),
+                        if (running)
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: _Cursor(color: tc[0]),
+                          ),
+                      ],
                     ),
+                    style: TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: wide ? 13 : 11.5, height: 1.35, color: const Color(0xFFE5E5E5)),
                   ),
-                  if (!wide && history.isNotEmpty)
-                    IconButton(visualDensity: VisualDensity.compact, tooltip: 'Comando anterior', onPressed: on ? () => _hist(-1) : null, icon: const Icon(LucideIcons.history, size: 17, color: C.muted)),
-                  if (wide) ...[
-                    _key('↑'),
-                    const SizedBox(width: 3),
-                    _key('↓'),
-                    const SizedBox(width: 6),
-                    const Text('historial', style: TextStyle(fontSize: 11, color: C.muted)),
-                    const SizedBox(width: 12),
-                  ],
-                  InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: on && !sending ? () => _send() : null,
-                    child: Opacity(
-                      opacity: on && !sending ? 1 : .35,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 11, vertical: 9),
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), gradient: LinearGradient(colors: [tc[0], tc[1]])),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(LucideIcons.send, size: 15, color: Color(0xFF07050D)),
-                          if (wide) ...[const SizedBox(width: 7), const Text('Ejecutar', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF07050D), fontSize: 13))],
-                        ]),
-                      ),
-                    ),
-                  ),
-                ]),
+                ],
               ),
             ),
-          ]),
-        ),
-      ]),
+          ),
+          // Rápidos y barra de comandos
+          Container(
+            padding: EdgeInsets.fromLTRB(wide ? 20 : 10, 10, wide ? 20 : 10, 12),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: tc[0].withValues(alpha: .2))),
+              color: const Color(0xFF09060F),
+            ),
+            child: Column(
+              children: [
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      const Icon(LucideIcons.zap, size: 12, color: C.muted),
+                      const SizedBox(width: 4),
+                      const Text(
+                        'RÁPIDOS',
+                        style: TextStyle(fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w700, color: C.muted),
+                      ),
+                      const SizedBox(width: 10),
+                      for (final q in quick)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: on && !sending ? () => _send(q) : null,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: tc[0].withValues(alpha: .08),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: tc[0].withValues(alpha: .35)),
+                              ),
+                              child: Text(
+                                '/$q',
+                                style: TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 12, color: on ? tc[0] : tc[0].withValues(alpha: .4)),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(1.2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: LinearGradient(colors: on ? tc : const [Color(0xFF334155), Color(0xFF1E293B)]),
+                  ),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: wide ? 14 : 10, vertical: 4),
+                    decoration: BoxDecoration(color: const Color(0xFF07050D), borderRadius: BorderRadius.circular(11)),
+                    child: Row(
+                      children: [
+                        if (wide)
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'cinammon@ ',
+                                  style: TextStyle(color: tc[0].withValues(alpha: .8)),
+                                ),
+                                TextSpan(
+                                  text: slug,
+                                  style: TextStyle(color: tc[0]),
+                                ),
+                                const TextSpan(
+                                  text: ' ~ ',
+                                  style: TextStyle(color: C.muted),
+                                ),
+                              ],
+                            ),
+                            style: const TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 12.5, fontWeight: FontWeight.w700),
+                          ),
+                        Text(
+                          '❯ ',
+                          style: TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontWeight: FontWeight.w900, color: tc[2]),
+                        ),
+                        Expanded(
+                          child: CallbackShortcuts(
+                            bindings: {const SingleActivator(LogicalKeyboardKey.arrowUp): () => _hist(-1), const SingleActivator(LogicalKeyboardKey.arrowDown): () => _hist(1)},
+                            child: TextField(
+                              controller: cmd,
+                              focusNode: focus,
+                              enabled: on,
+                              onSubmitted: (_) {
+                                _send();
+                                focus.requestFocus();
+                              },
+                              cursorColor: tc[0],
+                              style: const TextStyle(fontFamily: _mono, fontFamilyFallback: _monoFallback, fontSize: 13.5),
+                              decoration: InputDecoration(
+                                hintText: on ? (wide ? 'Escribe un comando… (list, tps, say, stop)' : 'Escribe un comando…') : 'Inicia el servidor para mandar comandos',
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                filled: false,
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (!wide && history.isNotEmpty)
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: 'Comando anterior',
+                            onPressed: on ? () => _hist(-1) : null,
+                            icon: const Icon(LucideIcons.history, size: 17, color: C.muted),
+                          ),
+                        if (wide) ...[
+                          _key('↑'),
+                          const SizedBox(width: 3),
+                          _key('↓'),
+                          const SizedBox(width: 6),
+                          const Text('historial', style: TextStyle(fontSize: 11, color: C.muted)),
+                          const SizedBox(width: 12),
+                        ],
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: on && !sending ? () => _send() : null,
+                          child: Opacity(
+                            opacity: on && !sending ? 1 : .35,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: wide ? 16 : 11, vertical: 9),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                gradient: LinearGradient(colors: [tc[0], tc[1]]),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(LucideIcons.send, size: 15, color: Color(0xFF07050D)),
+                                  if (wide) ...[
+                                    const SizedBox(width: 7),
+                                    const Text(
+                                      'Ejecutar',
+                                      style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF07050D), fontSize: 13),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _key(String k) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: C.line)),
-        child: Text(k, style: const TextStyle(fontSize: 10, color: C.muted)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(4),
+      border: Border.all(color: C.line),
+    ),
+    child: Text(k, style: const TextStyle(fontSize: 10, color: C.muted)),
+  );
 
   Widget _tool(IconData icon, String label, VoidCallback onTap, bool wide, {bool active = false}) {
     final c = active ? tc[0] : C.text;
@@ -567,10 +748,13 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
               color: active ? tc[0].withValues(alpha: .12) : Colors.transparent,
               border: Border.all(color: active ? tc[0].withValues(alpha: .6) : C.line),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 13, color: c),
-              if (wide) ...[const SizedBox(width: 6), Text(label, style: TextStyle(fontSize: 12, color: c))],
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 13, color: c),
+                if (wide) ...[const SizedBox(width: 6), Text(label, style: TextStyle(fontSize: 12, color: c))],
+              ],
+            ),
           ),
         ),
       ),
@@ -586,12 +770,26 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: .5))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 5),
-        Text(label, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: color)),
-      ]),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: .5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: .8, color: color),
+          ),
+        ],
+      ),
     );
   }
 
@@ -605,19 +803,32 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     };
     const logo = '╔═╗╦╔╗╔╔═╗╔╦╗╔╦╗╔═╗╔╗╔    ╔╗╔╔═╗╔╦╗\n║  ║║║║╠═╣║║║║║║║ ║║║║    ║║║║╣  ║ \n╚═╝╩╝╚╝╩ ╩╩ ╩╩ ╩╚═╝╝╚╝  o ╝╚╝╚═╝ ╩ ';
     final small = TextStyle(fontSize: wide ? 13 : 11.5, height: 1.5, color: C.muted, fontFamily: _mono, fontFamilyFallback: _monoFallback);
-    TextSpan kv(String k, String v, Color c) => TextSpan(children: [
-          TextSpan(text: '$k ', style: TextStyle(color: c, fontWeight: FontWeight.w700)),
-          TextSpan(text: v, style: const TextStyle(color: Colors.white)),
-        ]);
-    const sep = TextSpan(text: '  |  ', style: TextStyle(color: Color(0xFF52525B)));
+    TextSpan kv(String k, String v, Color c) => TextSpan(
+      children: [
+        TextSpan(
+          text: '$k ',
+          style: TextStyle(color: c, fontWeight: FontWeight.w700),
+        ),
+        TextSpan(
+          text: v,
+          style: const TextStyle(color: Colors.white),
+        ),
+      ],
+    );
+    const sep = TextSpan(
+      text: '  |  ',
+      style: TextStyle(color: Color(0xFF52525B)),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Column(children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: ShaderMask(
-            shaderCallback: (r) => LinearGradient(colors: tc).createShader(r),
-            child: Text(logo,
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ShaderMask(
+              shaderCallback: (r) => LinearGradient(colors: tc).createShader(r),
+              child: Text(
+                logo,
                 style: TextStyle(
                   fontFamily: _mono,
                   fontFamilyFallback: _monoFallback,
@@ -626,50 +837,74 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                   shadows: [Shadow(color: tc[0].withValues(alpha: .6), blurRadius: 12)],
-                )),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(height: 1, width: wide ? 560 : 260, decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, tc[0].withValues(alpha: .7), Colors.transparent]))),
-        const SizedBox(height: 8),
-        Text('C I N A M M O N . N E T', style: TextStyle(fontSize: wide ? 13 : 10.5, letterSpacing: 5, fontWeight: FontWeight.w700, color: Colors.white)),
-        const SizedBox(height: 14),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: const BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: Color(0xFF3F3F46)))),
-              child: Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: '● $label   ', style: TextStyle(color: color, fontWeight: FontWeight.w800)),
-                  kv('Web:', 'https://cinammon.net', tc[0]),
-                  sep,
-                  kv('Nodo:', '${widget.server['node'] ?? 'Nodo Cinammon'}', tc[0]),
-                  const TextSpan(text: '\n'),
-                  kv('✓ Servidor:', '${widget.server['name']}', C.amber),
-                  sep,
-                  kv('Egg:', '${widget.server['game'] ?? '—'}', const Color(0xFFE879F9)),
-                ]),
-                style: small,
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text.rich(
-            TextSpan(children: [
-              const TextSpan(text: '➜ ', style: TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800)),
-              TextSpan(text: running ? 'Servidor iniciado correctamente en cinammon.net' : 'Servidor detenido. Pulsa Iniciar para arrancarlo', style: const TextStyle(color: Colors.white)),
-            ]),
-            style: small,
+          const SizedBox(height: 8),
+          Container(
+            height: 1,
+            width: wide ? 560 : 260,
+            decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, tc[0].withValues(alpha: .7), Colors.transparent])),
           ),
-        ),
-      ]),
+          const SizedBox(height: 8),
+          Text(
+            'C I N A M M O N . N E T',
+            style: TextStyle(fontSize: wide ? 13 : 10.5, letterSpacing: 5, fontWeight: FontWeight.w700, color: Colors.white),
+          ),
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: const BoxDecoration(
+                  border: Border.symmetric(horizontal: BorderSide(color: Color(0xFF3F3F46))),
+                ),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '● $label   ',
+                        style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                      ),
+                      kv('Web:', 'https://cinammon.net', tc[0]),
+                      sep,
+                      kv('Nodo:', '${widget.server['node'] ?? 'Nodo Cinammon'}', tc[0]),
+                      const TextSpan(text: '\n'),
+                      kv('✓ Servidor:', '${widget.server['name']}', C.amber),
+                      sep,
+                      kv('Egg:', '${widget.server['game'] ?? '—'}', const Color(0xFFE879F9)),
+                    ],
+                  ),
+                  style: small,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(
+                    text: '➜ ',
+                    style: TextStyle(color: Color(0xFF34D399), fontWeight: FontWeight.w800),
+                  ),
+                  TextSpan(
+                    text: running ? 'Servidor iniciado correctamente en cinammon.net' : 'Servidor detenido. Pulsa Iniciar para arrancarlo',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ],
+              ),
+              style: small,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -678,14 +913,8 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
   static final _ansi = RegExp(r'\x1B\[[0-9;?]*[ -/]*[@-~]');
   static final _sgr = RegExp(r'\x1B\[([0-9;]*)m');
 
-  static const _base = [
-    Color(0xFF3F3F46), Color(0xFFF87171), Color(0xFF4ADE80), Color(0xFFFACC15),
-    Color(0xFF60A5FA), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFE5E5E5),
-  ];
-  static const _bright = [
-    Color(0xFF71717A), Color(0xFFFCA5A5), Color(0xFF86EFAC), Color(0xFFFDE047),
-    Color(0xFF93C5FD), Color(0xFFF0ABFC), Color(0xFF67E8F9), Color(0xFFFFFFFF),
-  ];
+  static const _base = [Color(0xFF3F3F46), Color(0xFFF87171), Color(0xFF4ADE80), Color(0xFFFACC15), Color(0xFF60A5FA), Color(0xFFE879F9), Color(0xFF22D3EE), Color(0xFFE5E5E5)];
+  static const _bright = [Color(0xFF71717A), Color(0xFFFCA5A5), Color(0xFF86EFAC), Color(0xFFFDE047), Color(0xFF93C5FD), Color(0xFFF0ABFC), Color(0xFF67E8F9), Color(0xFFFFFFFF)];
 
   Color _c256(int n) {
     if (n < 8) return _base[n];
@@ -707,7 +936,12 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
     var pos = 0;
     void add(String s) {
       if (s.isEmpty) return;
-      out.add(TextSpan(text: s, style: TextStyle(color: fg, fontWeight: bold ? FontWeight.w700 : null)));
+      out.add(
+        TextSpan(
+          text: s,
+          style: TextStyle(color: fg, fontWeight: bold ? FontWeight.w700 : null),
+        ),
+      );
     }
 
     for (final m in _sgr.allMatches(text)) {
@@ -769,12 +1003,15 @@ class _CursorState extends State<_Cursor> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-        opacity: a,
-        child: Container(
-          margin: const EdgeInsets.only(left: 4),
-          width: 8,
-          height: 14,
-          decoration: BoxDecoration(color: widget.color, boxShadow: [BoxShadow(color: widget.color, blurRadius: 8)]),
-        ),
-      );
+    opacity: a,
+    child: Container(
+      margin: const EdgeInsets.only(left: 4),
+      width: 8,
+      height: 14,
+      decoration: BoxDecoration(
+        color: widget.color,
+        boxShadow: [BoxShadow(color: widget.color, blurRadius: 8)],
+      ),
+    ),
+  );
 }

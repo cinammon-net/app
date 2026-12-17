@@ -84,6 +84,9 @@ class Api {
     await _forget();
   }
 
+  /// Cabeceras con la sesión, para imágenes protegidas (capturas de reportes).
+  Map<String, String> get authHeaders => _headers;
+
   Map<String, String> get _headers => {
     'Accept': 'application/json',
     'Content-Type': 'application/json',

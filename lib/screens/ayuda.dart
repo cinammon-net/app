@@ -515,7 +515,10 @@ class GuiaScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
           children: [
-            Align(alignment: Alignment.centerLeft, child: Kicker('${g['category'] ?? 'Guía'}', icon: LucideIcons.bookOpen)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Kicker('${g['category'] ?? 'Guía'}', icon: LucideIcons.bookOpen),
+            ),
             const SizedBox(height: 12),
             if (!ownTitle) Text('${g['title']}'.toUpperCase(), style: orbitron(size: 20, weight: 800, spacing: .6)),
             if (g['read_time'] != null)
@@ -657,10 +660,7 @@ class EstadoScreen extends StatelessWidget {
                         Text('${d['label']}'.toUpperCase(), style: orbitron(size: 17, weight: 800, spacing: .6)),
                         if (d['uptime'] != null) ...[
                           const SizedBox(height: 5),
-                          Text(
-                            '${'${d['uptime']}'.replaceAll('%', '').replaceAll('.', ',')} % en línea en los últimos 90 días',
-                            style: const TextStyle(color: C.muted, fontSize: 12.5),
-                          ),
+                          Text('${'${d['uptime']}'.replaceAll('%', '').replaceAll('.', ',')} % en línea en los últimos 90 días', style: const TextStyle(color: C.muted, fontSize: 12.5)),
                         ],
                       ],
                     ),
@@ -879,7 +879,10 @@ class LegalDocScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
           children: [
-            const Align(alignment: Alignment.centerLeft, child: Kicker('Legal', icon: LucideIcons.scale)),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Kicker('Legal', icon: LucideIcons.scale),
+            ),
             const SizedBox(height: 12),
             Text('${doc['title']}'.toUpperCase(), style: orbitron(size: 20, weight: 800, spacing: .6)),
             const SizedBox(height: 6),
