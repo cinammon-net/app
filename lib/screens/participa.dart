@@ -302,7 +302,14 @@ class _SugerenciaState extends State<_Sugerencia> {
                       decoration: BoxDecoration(
                         border: Border(left: BorderSide(color: color, width: 2)),
                       ),
-                      child: Text('Equipo: ${x['note']}', maxLines: abierta ? null : 2, overflow: abierta ? null : TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                      // Como en sugerencias.cinammon.net: «Respuesta del equipo» encima del texto
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Respuesta del equipo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color)),
+                          Text('${x['note']}', maxLines: abierta ? null : 2, overflow: abierta ? null : TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                        ],
+                      ),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -320,6 +327,15 @@ class _SugerenciaState extends State<_Sugerencia> {
                       ),
                     ],
                   ),
+                  if (abierta && (x['thread'] ?? '') != '')
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => openUrl(context, 'https://discord.com/channels/1190032384096206909/${x['thread']}'),
+                        icon: const Icon(LucideIcons.messageCircle, size: 16),
+                        label: const Text('Comentar en Discord'),
+                      ),
+                    ),
                   if (abierta && widget.staff)
                     Align(
                       alignment: Alignment.centerLeft,

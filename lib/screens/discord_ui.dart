@@ -21,17 +21,39 @@ Color discordColor(dynamic n, [Color fallback = C.muted]) {
 /// Texto con el formato de Discord: # títulos, -# texto pequeño, listas, **negrita**, *cursiva*, __subrayado__,
 /// `código`, [enlaces](https://…), {e:icono}, `<#canal>`, `<@&rol>`, `<t:fecha>` y `</comando:id>`.
 class DiscordText extends StatelessWidget {
-  const DiscordText(this.text, {super.key, this.channels = const [], this.roles = const [], this.size = 14.5, this.skipTitle = true});
+  const DiscordText(this.text, {super.key, this.channels = const [], this.roles = const [], this.size = 14.5, this.skipTitle = true, this.users = const {}, this.roleMap = const {}});
   final String text;
   final List<Map<String, dynamic>> channels, roles;
+
+  /// Tickets (2026-12-17): personas mencionadas {id: {name, c1}} y roles {id: {n, c1}}, como en la web de tickets.
+  final Map<String, Map<String, dynamic>> users, roleMap;
   final double size;
   final bool skipTitle;
 
   @override
   Widget build(BuildContext context) {
     final out = <Widget>[];
+    List<String>? code; // dentro de un bloque ```
     for (final raw in text.split('\n')) {
       var ln = raw;
+      if (ln.trimLeft().startsWith('```')) {
+        if (code == null) {
+          code = [];
+          final rest = ln.trimLeft().substring(3).trim();
+          if (rest.endsWith('```') && rest.length > 3) {
+            out.add(_codeBox(rest.substring(0, rest.length - 3)));
+            code = null;
+          }
+        } else {
+          out.add(_codeBox(code.join('\n')));
+          code = null;
+        }
+        continue;
+      }
+      if (code != null) {
+        code.add(ln);
+        continue;
+      }
       if (skipTitle && RegExp(r'^#\s+Configurar el bot\s*$').hasMatch(ln)) continue;
       if (ln.trim().isEmpty) {
         out.add(const SizedBox(height: 6));
@@ -78,13 +100,29 @@ class DiscordText extends StatelessWidget {
         ),
       );
     }
+    if (code != null && code.isNotEmpty) out.add(_codeBox(code.join('\n')));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: out);
+  }
+
+  Widget _codeBox(String t) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(color: Colors.black.withValues(alpha: .35), borderRadius: BorderRadius.circular(8), border: Border.all(color: C.line)),
+    child: SelectableText(t, style: TextStyle(fontFamily: 'monospace', fontSize: size - 1.5, height: 1.45, color: C.text)),
+  );
+
+  /// Color #rrggbb de los datos del panel.
+  static Color? hex(dynamic v) {
+    final s = '${v ?? ''}'.replaceAll('#', '');
+    final n = int.tryParse(s, radix: 16);
+    return s.length == 6 && n != null ? Color(0xFF000000 | n) : null;
   }
 
   String _name(List<Map<String, dynamic>> list, String id, String none) => '${list.firstWhere((x) => '${x['id']}' == id, orElse: () => {'name': none})['name']}';
 
   static final _re = RegExp(
-    r'\*\*(.+?)\*\*|__(.+?)__|\*(.+?)\*|`([^`]+)`|\[([^\]]+)\]\((https?:[^)\s]+)\)|\{e:([a-z0-9-]+)\}|<#(\d+)>|<@&(\d+)>|<@!?(\d+)>|<t:(\d+)(?::[a-zA-Z])?>|</([\w áéíóúñ-]+):\d+>|<a?:\w+:\d+>',
+    r'\*\*(.+?)\*\*|__(.+?)__|\*(.+?)\*|`([^`]+)`|\[([^\]]+)\]\((https?:[^)\s]+)\)|\{e:([a-z0-9-]+)\}|<#(\d+)>|<@&(\d+)>|<@!?(\d+)>|<t:(\d+)(?::[a-zA-Z])?>|</([\w áéíóúñ-]+):\d+>|<(a?):\w+:(\d+)>',
   );
 
   List<InlineSpan> spans(BuildContext context, String s, TextStyle base) {
@@ -126,10 +164,16 @@ class DiscordText extends StatelessWidget {
       } else if (m[8] != null) {
         out.add(_chip('#${_name(channels, m[8]!, 'canal')}', base));
       } else if (m[9] != null) {
-        final r = roles.firstWhere((x) => '${x['id']}' == m[9], orElse: () => {});
-        out.add(_chip('@${r['name'] ?? 'rol'}', base, color: r.isEmpty ? null : discordColor(r['color'], C.pink)));
+        final rm = roleMap[m[9]];
+        if (rm != null) {
+          out.add(_chip('@${rm['n'] ?? 'rol'}', base, color: hex(rm['c1'])));
+        } else {
+          final r = roles.firstWhere((x) => '${x['id']}' == m[9], orElse: () => {});
+          out.add(_chip('@${r['name'] ?? 'rol'}', base, color: r.isEmpty ? null : discordColor(r['color'], C.pink)));
+        }
       } else if (m[10] != null) {
-        out.add(_chip('@alguien', base));
+        final u = users[m[10]];
+        out.add(_chip('@${u?['name'] ?? 'alguien'}', base, color: hex(u?['c1'])));
       } else if (m[11] != null) {
         final t = DateTime.fromMillisecondsSinceEpoch(int.parse(m[11]!) * 1000).toLocal();
         const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
@@ -141,8 +185,23 @@ class DiscordText extends StatelessWidget {
         );
       } else if (m[12] != null) {
         out.add(_chip('/${m[12]}', base, mono: true));
+      } else if (m[14] != null) {
+        // Emoji propio del servidor: la imagen de Discord, del tamaño del texto
+        out.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1),
+              child: Image.network(
+                'https://cdn.discordapp.com/emojis/${m[14]}.${m[13] == 'a' ? 'gif' : 'png'}?size=48',
+                width: base.fontSize! * 1.35,
+                height: base.fontSize! * 1.35,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        );
       }
-      // <:emoji:id> de Discord: se quita
     }
     if (i < s.length) out.add(TextSpan(text: s.substring(i), style: base));
     return out;

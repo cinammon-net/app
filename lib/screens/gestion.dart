@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'discord_ui.dart';
+import 'ticket_msg.dart';
 import 'ayuda.dart' as ayuda;
 import 'servidores.dart';
 import 'tickets.dart';
@@ -1083,6 +1085,8 @@ class _ReportesScreenState extends State<ReportesScreen> {
 }
 
 /// Un reporte entero, como un ticket: todo el texto, datos, capturas y el estado (2026-12-17).
+final _look = TicketLook(null);
+
 class ReporteScreen extends StatefulWidget {
   const ReporteScreen({super.key, required this.tab, required this.item, required this.statuses});
   final String tab;
@@ -1360,14 +1364,19 @@ class _ReporteScreenState extends State<ReporteScreen> {
                               style: const TextStyle(color: C.muted, fontSize: 13),
                             )
                           : Column(children: [
+                              // Como en los tickets (2026-12-17): foto con marco, insignia, rol con su color y reacciones
                               for (final m in msgs)
-                                ChatBubble(
-                                  mine: m['mine'] == true,
-                                  author: '${m['author']}',
+                                TicketMessage(
+                                  look: _look,
+                                  dc: m['dc'] is Map ? dm(m['dc']) : null,
+                                  name: '${m['author']}',
                                   avatar: m['avatar'] as String?,
                                   text: '${m['text'] ?? ''}',
                                   images: (m['images'] as List? ?? []).cast<String>(),
                                   at: m['at'] as String?,
+                                  team: m['team'] == true,
+                                  bot: m['bot'] == true,
+                                  reactions: dl(m['reactions']),
                                 ),
                             ]),
                 ),

@@ -161,6 +161,14 @@ class Api {
     return _decode(r);
   }
 
+  Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body) async {
+    final r = await client.put(Uri.parse('$base$path'), headers: _headers, body: jsonEncode(body)).timeout(const Duration(seconds: 40));
+    return _decode(r);
+  }
+
+  /// Bytes de una descarga (copias de seguridad) con la sesión de la app.
+  Future<http.Response> raw(String path) => client.get(Uri.parse('$base$path'), headers: _headers).timeout(const Duration(minutes: 10));
+
   Future<Map<String, dynamic>> delete(String path) async {
     final r = await client.delete(Uri.parse('$base$path'), headers: _headers).timeout(const Duration(seconds: 20));
     return _decode(r);

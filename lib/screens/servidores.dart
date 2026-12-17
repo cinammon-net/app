@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api.dart';
 import '../codigo.dart';
 import '../ui.dart';
+import 'secciones.dart';
 import 'consola.dart';
 
 /// Panel de servidores dentro de la app (1.0.9, fase 1 de «toda la web como una app»): lista, consola con
@@ -351,7 +352,7 @@ class ServidorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-    length: 3,
+    length: 4,
     child: Scaffold(
       appBar: AppBar(
         title: Text(
@@ -369,6 +370,7 @@ class ServidorScreen extends StatelessWidget {
             Tab(icon: Icon(LucideIcons.terminal, size: 18), text: 'Consola'),
             Tab(icon: Icon(LucideIcons.folder, size: 18), text: 'Archivos'),
             Tab(icon: Icon(LucideIcons.chartLine, size: 18), text: 'Uso'),
+            Tab(icon: Icon(LucideIcons.layoutGrid, size: 18), text: 'Más'),
           ],
         ),
       ),
@@ -377,6 +379,7 @@ class ServidorScreen extends StatelessWidget {
           Consola(server: server),
           _Archivos(server: server),
           _Uso(server: server),
+          SeccionesServidor(server: server),
         ],
       ),
     ),

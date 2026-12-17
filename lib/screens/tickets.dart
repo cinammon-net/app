@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'discord_ui.dart';
+import 'ticket_msg.dart';
 
 /// Tickets: lista, chat de cada ticket y abrir uno nuevo.
 class TicketsScreen extends StatefulWidget {
@@ -226,6 +228,7 @@ class _TicketChatState extends State<TicketChat> {
   final scroll = ScrollController();
   List<Map<String, dynamic>> msgs = [];
   Map<String, dynamic>? ticket;
+  TicketLook? look; // lo de Discord, como en la web de tickets (2026-12-17)
   final images = <File>[];
   bool sending = false;
   String? error;
@@ -252,12 +255,63 @@ class _TicketChatState extends State<TicketChat> {
       setState(() {
         ticket = j['ticket'] as Map<String, dynamic>;
         msgs = (j['messages'] as List).cast<Map<String, dynamic>>();
+        look = j['discord'] is Map ? TicketLook(dm(j['discord'])) : null;
         error = null;
       });
       if (msgs.length != before) _bottom();
     } catch (e) {
       if (mounted && ticket == null) setState(() => error = '$e');
     }
+  }
+
+  /// Conversación como en la web de tickets: mensajes y avisos del bot por orden de hora.
+  List<Widget> _rich() {
+    final lk = look!;
+    final items = <(DateTime, Widget)>[];
+    DateTime at(String? s) => DateTime.tryParse(s ?? '')?.toLocal() ?? DateTime(2000);
+    final first = '${ticket!['message'] ?? ''}';
+    if (first.isNotEmpty) {
+      items.add((
+        at(ticket!['created_at'] as String?),
+        TicketMessage(look: lk, dc: lk.owner, name: '${ticket!['user'] ?? 'Cliente'}', text: first, at: ticket!['created_at'] as String?),
+      ));
+    }
+    for (final m in msgs) {
+      final team = m.containsKey('client') ? m['client'] != true : m['mine'] != true;
+      items.add((
+        at(m['at'] as String?),
+        TicketMessage(
+          look: lk,
+          dc: m['dc'] is Map ? dm(m['dc']) : null,
+          name: '${m['author']}',
+          avatar: m['avatar'] as String?,
+          text: '${m['text']}',
+          images: (m['images'] as List).cast<String>(),
+          at: m['at'] as String?,
+          team: team,
+          reactions: dl(m['reactions']),
+          gifs: dl(m['gifs']),
+        ),
+      ));
+    }
+    for (final b in lk.botMessages) {
+      items.add((
+        at(b['at'] as String?),
+        TicketMessage(
+          look: lk,
+          dc: lk.botProfile,
+          name: 'Cinammon',
+          bot: true,
+          text: '${b['text'] ?? ''}',
+          images: (b['images'] as List? ?? const []).cast<String>(),
+          at: b['at'] as String?,
+          links: dl(b['links']),
+          reactions: dl(b['reactions']),
+        ),
+      ));
+    }
+    items.sort((a, b) => a.$1.compareTo(b.$1));
+    return [for (final i in items) i.$2];
   }
 
   void _bottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -359,7 +413,7 @@ class _TicketChatState extends State<TicketChat> {
                 : ListView(
                     controller: scroll,
                     padding: const EdgeInsets.all(14),
-                    children: [
+                    children: look != null ? _rich() : [
                       if ((ticket!['message'] ?? '') != '')
                         ChatBubble(
                           mine: !widget.staff,
