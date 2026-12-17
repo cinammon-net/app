@@ -76,7 +76,7 @@ class _Nivel extends StatelessWidget {
     children: [
       Icon(LucideIcons.award, size: 15, color: levelColor('${lvl['key']}')),
       const SizedBox(width: 4),
-      Text('${lvl['name'] ?? ''}${sap != null ? ' · $sap puntos' : ''}', style: const TextStyle(color: C.muted, fontSize: 13)),
+      Text('${lvl['name'] ?? ''}${sap != null ? ' · $sap ${sap == 1 ? 'punto' : 'puntos'}' : ''}', style: const TextStyle(color: C.muted, fontSize: 13)),
     ],
   );
 }
@@ -173,7 +173,7 @@ class _PartnersScreenState extends State<PartnersScreen> {
                                   style: const TextStyle(fontWeight: FontWeight.w700),
                                 ),
                               ),
-                              Text('${s['sap']} puntos', style: const TextStyle(color: C.muted, fontSize: 13)),
+                              Text('${s['sap']} ${s['sap'] == 1 ? 'punto' : 'puntos'}', style: const TextStyle(color: C.muted, fontSize: 13)),
                             ],
                           ),
                         ),

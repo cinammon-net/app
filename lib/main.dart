@@ -74,6 +74,7 @@ String? _tab(Uri u) {
   if ((h == 'cinammon.net' || h == 'www.cinammon.net') && (seg.isEmpty || (seg.length == 1 && seg.first == 'dashboard'))) return 'inicio';
   if (h == 'panel.cinammon.net' && (seg.isEmpty || seg.first == 'servers' || (seg.length == 1 && seg.first == 'dashboard'))) return 'servidores';
   if ((h == 'cinammon.net' || h == 'www.cinammon.net') && seg.isNotEmpty && seg.first == 'servers') return 'servidores';
+  if ((h == 'panel.cinammon.net' || h == 'cinammon.net') && seg.length == 1 && seg.first == 'tickets') return 'tickets';
   return null;
 }
 
@@ -271,6 +272,8 @@ Widget? _native(Uri u) {
     if (seg.first == 'pasaporte') return const PasaporteScreen();
     if (seg.first == 'bosque' && seg.length > 1) return seg[1] == 'solicitar' ? const SolicitarScreen() : MiComunidadScreen(slug: u.queryParameters['c']);
     if (seg.first == 'p' && seg.length == 2) return PartnerScreen(slug: seg[1]);
+    // Tickets (1.6.1): panel.cinammon.net/tickets/{id} abre el chat del ticket
+    if (seg.first == 'tickets' && seg.length == 2 && int.tryParse(seg[1]) != null) return TicketChat(id: int.parse(seg[1]), subject: 'Ticket #${seg[1]}');
     if (seg.first == 'dudas') return seg.length == 2 && int.tryParse(seg[1]) != null ? DudaScreen(id: int.parse(seg[1])) : (seg.length == 1 ? const DudasScreen() : null);
   }
   return null;

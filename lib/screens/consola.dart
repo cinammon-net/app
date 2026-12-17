@@ -37,6 +37,7 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
   String? error;
   Timer? t;
   bool sending = false;
+  String? powering; // botón de encendido en curso (reporte #12: no se veía que estaba haciendo algo)
   bool auto = true;
   bool expanded = false;
   String theme = 'temporada';
@@ -126,6 +127,8 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
       );
       if (ok != true || !mounted) return;
     }
+    if (powering != null) return;
+    setState(() => powering = a);
     try {
       await serverCall(context, () => Api.i.post('/servers/$id/power', {'action': a}));
       if (mounted)
@@ -138,6 +141,8 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
       _load();
     } on ApiError catch (e) {
       if (mounted) toast(context, e.message);
+    } finally {
+      if (mounted) setState(() => powering = null);
     }
   }
 
@@ -235,18 +240,23 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _powerBtn('Iniciar', LucideIcons.play, const Color(0xFF22C55E), on || stopping ? null : () => _power('start'), compact: !wide),
-        _powerBtn('Reiniciar', LucideIcons.rotateCw, C.text, on ? () => _power('restart') : null, compact: !wide, outline: true),
+        _powerBtn('Iniciar', LucideIcons.play, const Color(0xFF22C55E), on || stopping ? null : () => _power('start'), compact: !wide, action: 'start'),
+        _powerBtn('Reiniciar', LucideIcons.rotateCw, C.text, on ? () => _power('restart') : null, compact: !wide, outline: true, action: 'restart'),
         stopping
-            ? _powerBtn('Forzar', LucideIcons.zap, const Color(0xFFEF4444), () => _power('kill'), compact: !wide)
-            : _powerBtn('Detener', LucideIcons.square, const Color(0xFFEF4444), on ? () => _power('stop') : null, compact: !wide, onLong: on ? () => _power('kill') : null),
+            ? _powerBtn('Forzar', LucideIcons.zap, const Color(0xFFEF4444), () => _power('kill'), compact: !wide, action: 'kill')
+            : _powerBtn('Detener', LucideIcons.square, const Color(0xFFEF4444), on ? () => _power('stop') : null, compact: !wide, onLong: on ? () => _power('kill') : null, action: 'stop'),
       ],
     );
     return Row(children: [title, const Spacer(), buttons]);
   }
 
-  Widget _powerBtn(String label, IconData icon, Color color, VoidCallback? onTap, {bool compact = false, bool outline = false, VoidCallback? onLong}) {
-    final enabled = onTap != null;
+  Widget _powerBtn(String label, IconData icon, Color color, VoidCallback? onTap, {bool compact = false, bool outline = false, VoidCallback? onLong, String? action}) {
+    final busy = powering != null && (powering == action || (powering == 'kill' && action == 'stop'));
+    if (powering != null) {
+      onTap = null; // mientras va una orden, los botones esperan
+      onLong = null;
+    }
+    final enabled = onTap != null || busy;
     final c = enabled ? color : color.withValues(alpha: .4);
     return Tooltip(
       message: onLong != null ? '$label (mantén pulsado para forzar el apagado)' : label,
@@ -267,7 +277,7 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: c),
+              busy ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c)) : Icon(icon, size: 16, color: c),
               if (!compact) ...[
                 const SizedBox(width: 8),
                 Text(
