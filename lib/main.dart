@@ -33,6 +33,8 @@ import 'screens/servidores.dart';
 import 'screens/login.dart';
 import 'screens/tickets.dart';
 import 'screens/tienda.dart';
+import 'screens/tiendas_extra.dart';
+import 'screens/bots_extra.dart';
 import 'ui.dart';
 import 'update.dart';
 
@@ -54,6 +56,8 @@ Future<void> main() async {
         'coins' => const TiendaScreen(tab: 1),
         'store' => const TiendaScreen(),
         'invoice' when id != null => FacturaScreen(id: id),
+        'soy' => const SoyPremiumScreen(),
+        'minecraft' => const MinecraftTiendaScreen(),
         _ => null,
       };
   await step('sesión', Api.i.load);
@@ -78,7 +82,10 @@ Widget? _native(Uri u) {
   final h = u.host.toLowerCase(), p = u.path.toLowerCase();
   final web = h == 'cinammon.net' || h == 'www.cinammon.net' || h == 'panel.cinammon.net';
   if (h == 'babel.cinammon.net' || h == 'economia.cinammon.net' || (web && (p.startsWith('/babel') || p == '/yo' || p.startsWith('/economia')))) {
-    if (p.startsWith('/yo/')) return null; // cartera de otra persona: sigue en la web
+    if (p.startsWith('/yo/')) { // cartera de otra persona (1.6.0)
+      final n = Uri.decodeComponent(u.path.substring(4)).replaceAll('/', '').trim();
+      return n.isEmpty ? const EconomiaScreen() : PersonaEcoScreen(nombre: n);
+    }
     final tab = p.contains('ranking') || p.contains('rangos') ? 4 : (p.contains('tienda') ? 3 : (p.contains('recolect') ? 2 : (h == 'babel.cinammon.net' && (p == '' || p == '/') ? 1 : 0)));
     return EconomiaScreen(tab: tab);
   }
@@ -133,8 +140,13 @@ Widget? _native(Uri u) {
     final sec = rest.isNotEmpty ? rest.first : (u.fragment.isEmpty ? null : u.fragment);
     return RecursosScreen(seccion: sec);
   }
-  // Bots (1.3.0): bot., comandos., plantillas., musica., live., security. y shards. Los sorteos y los eventos siguen en la web
-  if (h == 'bot.cinammon.net' && !u.queryParameters.containsKey('sorteo') && !u.queryParameters.containsKey('eventos')) {
+  // Bots (1.3.0): bot., comandos., plantillas., musica., live., security. y shards. Sorteos y eventos desde la 1.6.0
+  if (h == 'bot.cinammon.net' && u.queryParameters.containsKey('sorteo')) {
+    final id = u.queryParameters['sorteo'] ?? '';
+    return RegExp(r'^[a-z0-9]{6,14}$').hasMatch(id) ? SorteoScreen(id: id) : null;
+  }
+  if (h == 'bot.cinammon.net' && u.queryParameters.containsKey('eventos')) return const EventosScreen();
+  if (h == 'bot.cinammon.net') {
     if (seg.isEmpty) return const BotsScreen();
     if (seg.first == 'dashboard') return const ServidoresBotScreen();
   }
@@ -207,6 +219,8 @@ Widget? _native(Uri u) {
     return switch (seg.first) {
       'coins' || 'cinetas' || 'monedas' when seg.length == 1 => const TiendaScreen(tab: 1),
       'renovaciones' || 'dashboard' when seg.length == 1 => const ComprasScreen(),
+      'soy' when seg.length == 1 => const SoyPremiumScreen(),
+      'minecraft' when seg.length == 2 && seg[1] == 'tienda' => const MinecraftTiendaScreen(),
       _ => null,
     };
   }

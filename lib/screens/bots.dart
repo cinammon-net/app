@@ -7,6 +7,7 @@ import '../api.dart';
 import '../lucide_nombres.dart';
 import '../ui.dart';
 import 'ajustes.dart';
+import 'bots_extra.dart';
 import 'bots_otros.dart';
 import 'comandos_propios.dart';
 import 'discord_ui.dart';
@@ -115,6 +116,7 @@ class BotsScreen extends StatelessWidget {
               _Atajo(LucideIcons.copy, 'Plantillas', 'Servidores ya hechos', () => irA(context, const PlantillasScreen())),
               _Atajo(LucideIcons.activity, 'Shards', 'Estado de los bots', () => irA(context, const ShardsScreen())),
               _Atajo(LucideIcons.bellRing, 'Notificaciones', 'Cuándo te avisan', () => irA(context, const NotifBotScreen())),
+              _Atajo(LucideIcons.calendarDays, 'Eventos', 'Los que organizas', () => irA(context, const EventosScreen())),
             ]),
             const SectionTitle('Los bots'),
             for (final b in bots)

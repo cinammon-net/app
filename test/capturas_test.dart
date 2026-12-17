@@ -28,6 +28,9 @@ import 'package:cinammon/season.dart';
 import 'package:cinammon/screens/servidores.dart';
 import 'package:cinammon/screens/tickets.dart';
 import 'package:cinammon/screens/tienda.dart';
+import 'package:cinammon/screens/apidocs.dart';
+import 'package:cinammon/screens/tiendas_extra.dart';
+import 'package:cinammon/screens/bots_extra.dart';
 import 'package:cinammon/ui.dart';
 import 'package:cinammon/web.dart';
 import 'package:flutter/services.dart';
@@ -55,12 +58,14 @@ final botsJ = jsonDecode(File('test/datos/bots.json').readAsStringSync()) as Map
 final ayudaJ = jsonDecode(File('test/datos/ayuda.json').readAsStringSync()) as Map<String, dynamic>;
 
 final herrJ = jsonDecode(File('test/datos/herramientas.json').readAsStringSync()) as Map<String, dynamic>;
+final extraJ = jsonDecode(File('test/datos/extra160.json').readAsStringSync()) as Map<String, dynamic>;
 
 Map<String, dynamic> datos(String path) {
   final sp = path.split('?').first;
   if (botsJ.containsKey(Uri.decodeComponent(path))) return botsJ[Uri.decodeComponent(path)] as Map<String, dynamic>;
   if (ayudaJ.containsKey(Uri.decodeComponent(sp))) return ayudaJ[Uri.decodeComponent(sp)] as Map<String, dynamic>;
   if (herrJ.containsKey(sp)) return herrJ[sp] as Map<String, dynamic>;
+  if (extraJ.containsKey(sp)) return extraJ[sp] as Map<String, dynamic>;
   const soc = {'/ranking': 'ranking', '/boosters': 'boosters', '/amigos-de-cinammon': 'amigos', '/etiqueta': 'etiqueta', '/invitaciones': 'invitaciones', '/sugerencias': 'sugerencias', '/resenas': 'resenas', '/postulaciones': 'postulaciones', '/rincon': 'rincon'};
   if (soc.containsKey(sp)) return social[soc[sp]] as Map<String, dynamic>;
   if (sp == '/admin/reports/fallos/7/chat') {
@@ -388,6 +393,12 @@ void main() {
   testWidgets('beta-pro', (t) => shot(t, const BetaProScreen(), '96-beta-pro'));
   testWidgets('registro', (t) => shot(t, RegistroScreen(onDone: () {}), '97-registro'));
   testWidgets('recuperar', (t) => shot(t, RecuperarScreen(onDone: () {}), '98-recuperar'));
+  testWidgets('sorteo', (t) => shot(t, const SorteoScreen(id: 'abc123'), '100-sorteo'));
+  testWidgets('eventos', (t) => shot(t, const EventosScreen(), '101-eventos'));
+  testWidgets('persona-eco', (t) => shot(t, const PersonaEcoScreen(nombre: 'Lucia'), '102-persona-eco'));
+  testWidgets('soy-premium', (t) => shot(t, const SoyPremiumScreen(), '103-soy-premium'));
+  testWidgets('mc-tienda', (t) => shot(t, const MinecraftTiendaScreen(), '104-mc-tienda'));
+  testWidgets('claves-ssh', (t) => shot(t, const ApiClavesScreen(), '105-claves-ssh'));
   testWidgets('entrar', (t) => shot(t, LoginScreen(onDone: () {}), '1-entrar'));
   testWidgets('inicio', (t) => shot(t, Shell(onLogout: () {}), '2-inicio'));
   testWidgets('tienda', (t) => shot(t, Shell(onLogout: () {}), '3-tienda', then: () => tab(t, 'Tienda')));

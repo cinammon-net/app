@@ -1,0 +1,317 @@
+{
+ "/bot/sorteo/abc123": {
+  "sorteo": {
+   "id": "abc123",
+   "prize": "Nitro de un mes",
+   "state": "done",
+   "start": null,
+   "end": 1797300000000,
+   "winners": 2,
+   "entries": 148,
+   "host": "Lucía",
+   "won": [
+    "Marta",
+    "Pablo"
+   ],
+   "cin": 5000,
+   "cinPaid": "pagado",
+   "acct": 30,
+   "memb": 3,
+   "req": null,
+   "extra": [
+    "Booster"
+   ],
+   "extraN": 2,
+   "guild": {
+    "name": "Comunidad de ejemplo",
+    "icon": ""
+   },
+   "link": "https://discord.com/channels/1/2/3"
+  }
+ },
+ "/bot/eventos": {
+  "channel": "1",
+  "events": [
+   {
+    "n": "ev1",
+    "title": "Noche de ajedrez",
+    "body": "Torneo rápido para todos los niveles. Apúntate con el botón del mensaje.",
+    "sum": "",
+    "auto": "",
+    "edited": 0,
+    "at": 1797449120295,
+    "by": "Lucía",
+    "count": 12,
+    "joined": [
+     {
+      "name": "Marta",
+      "avatar": null
+     },
+     {
+      "name": "Pablo",
+      "avatar": null
+     }
+    ],
+    "url": "https://discord.com/channels/1/2/3"
+   },
+   {
+    "n": "ev2",
+    "title": "Karaoke del viernes",
+    "body": "Cantamos en el canal de voz a las 22:00.",
+    "sum": "Karaoke en voz el viernes a las 22:00.",
+    "auto": "",
+    "edited": 0,
+    "at": 1797276320295,
+    "by": "Lucía",
+    "count": 5,
+    "joined": [],
+    "url": null
+   }
+  ]
+ },
+ "/eco/persona/Lucia": {
+  "privado": false,
+  "yo": false,
+  "slug": "lucia",
+  "perfil": {
+   "name": "Lucía",
+   "titulo": "Arquitecta de Babel",
+   "cartera": 12840,
+   "camara": 40210,
+   "tope": 46410,
+   "capacidad": 45000,
+   "nivel": 12,
+   "xp": 5200,
+   "xp_nivel": 4840,
+   "xp_siguiente": 5760,
+   "racha": 9,
+   "puesto": 3,
+   "piso": 214,
+   "oficio": "guardia",
+   "oficio_nombre": "Guardia de Babel",
+   "carcel": false,
+   "congelada": false,
+   "candado": true,
+   "mascota": {
+    "tipo": "zorro",
+    "nombre": "Canelo",
+    "nivel": 4,
+    "especie": "Zorro rojo"
+   },
+   "banda": {
+    "nombre": "Los del ático"
+   },
+   "stats": {
+    "trabajos": 86,
+    "aportado": 91200,
+    "piso_max": 214,
+    "ascensos": 7,
+    "robos_ok": 4,
+    "robos_mal": 2,
+    "carcel": 1
+   }
+  }
+ },
+ "/tienda/soy": {
+  "eur": 1.49,
+  "perks": [
+   "1.486 plantillas, 23 colocaciones y 20 letras",
+   "Bordes y entradas de la tarjeta",
+   "Efectos del ratón y sonidos al pulsar",
+   "5 nombres extra para tu página",
+   "Hasta 40 enlaces",
+   "Visitas de cada día",
+   "Insignia Soy Premium"
+  ],
+  "until": null,
+  "pending": null,
+  "why": null,
+  "why_label": null
+ },
+ "/tienda/minecraft": {
+  "cats": [
+   {
+    "id": "sombrero",
+    "name": "Sombreros",
+    "icon": "crown",
+    "desc": "Se ven en la cabeza por todo el lobby."
+   },
+   {
+    "id": "estela",
+    "name": "Estelas",
+    "icon": "sparkles",
+    "desc": "Partículas que dejas al andar."
+   },
+   {
+    "id": "mascota",
+    "name": "Mascotas",
+    "icon": "heart",
+    "desc": "Te siguen por el lobby."
+   },
+   {
+    "id": "victoria",
+    "name": "Efectos de victoria",
+    "icon": "trophy",
+    "desc": "Saltan cuando ganas un minijuego."
+   }
+  ],
+  "items": [
+   {
+    "id": "gorro_corona",
+    "cat": "sombrero",
+    "name": "Corona dorada",
+    "desc": "Para quien manda en el lobby.",
+    "coins": 150,
+    "eur": 0.51,
+    "rarity": "raro",
+    "rank": null,
+    "owned": false,
+    "img": "https://billing.cinammon.net/skin/mc-tienda/gorro_corona.png?v=1"
+   },
+   {
+    "id": "gorro_flor",
+    "cat": "sombrero",
+    "name": "Flor de primavera",
+    "desc": "Una amapola enorme.",
+    "coins": 40,
+    "eur": 0.14,
+    "rarity": "común",
+    "rank": null,
+    "owned": true,
+    "img": "https://billing.cinammon.net/skin/mc-tienda/gorro_flor.png?v=1"
+   },
+   {
+    "id": "gorro_canela",
+    "cat": "sombrero",
+    "name": "Gorro de canela",
+    "desc": "Exclusivo del rango Canela.",
+    "coins": 0,
+    "eur": null,
+    "rarity": null,
+    "rank": 1,
+    "owned": false,
+    "img": "https://billing.cinammon.net/skin/mc-tienda/gorro_canela.png?v=1"
+   },
+   {
+    "id": "estela_notas",
+    "cat": "estela",
+    "name": "Notas musicales",
+    "desc": "Música a cada paso.",
+    "coins": 80,
+    "eur": 0.27,
+    "rarity": "común",
+    "rank": null,
+    "owned": false,
+    "img": "https://billing.cinammon.net/skin/mc-tienda/estela_notas.png?v=1"
+   },
+   {
+    "id": "estela_llamas",
+    "cat": "estela",
+    "name": "Llamas",
+    "desc": "Pies de fuego (no quema).",
+    "coins": 120,
+    "eur": 0.41,
+    "rarity": "raro",
+    "rank": null,
+    "owned": false,
+    "img": "https://billing.cinammon.net/skin/mc-tienda/estela_llamas.png?v=1"
+   },
+   {
+    "id": "mascota_zorro",
+    "cat": "mascota",
+    "name": "Zorrito",
+    "desc": "Un zorro bebé que te sigue.",
+    "coins": 200,
+    "eur": 0.67,
+    "rarity": "épico",
+    "rank": null,
+    "owned": false,
+    "img": "https://billing.cinammon.net/skin/mc-tienda/mascota_zorro.png?v=1"
+   },
+   {
+    "id": "victoria_rayo",
+    "cat": "victoria",
+    "name": "Rayo",
+    "desc": "Cae un rayo (sin daño) al ganar.",
+    "coins": 150,
+    "eur": 0.51,
+    "rarity": "raro",
+    "rank": null,
+    "owned": false,
+    "img": "https://billing.cinammon.net/skin/mc-tienda/victoria_rayo.png?v=1"
+   }
+  ],
+  "ranks": [
+   {
+    "id": "rango_canela",
+    "name": "Canela",
+    "color": "#E8833A",
+    "eur": 2.99,
+    "perks": [
+     "Etiqueta CANELA en el chat y en la lista",
+     "Gorro de canela exclusivo",
+     "1 caja misteriosa de regalo"
+    ],
+    "popular": false,
+    "owned": false,
+    "price": {
+     "eur": 2.99,
+     "coins": 897
+    }
+   },
+   {
+    "id": "rango_ambar",
+    "name": "Ámbar",
+    "color": "#F59E0B",
+    "eur": 5.99,
+    "perks": [
+     "Todo lo de Canela",
+     "Etiqueta ÁMBAR",
+     "2 cajas misteriosas de regalo"
+    ],
+    "popular": true,
+    "owned": false,
+    "price": {
+     "eur": 5.99,
+     "coins": 1797
+    }
+   }
+  ],
+  "rank": null,
+  "box": {
+   "eur": 0.99,
+   "coins": 250,
+   "img": "https://billing.cinammon.net/skin/mc-tienda/caja.png?v=1"
+  },
+  "boxes": 1,
+  "coins": 640,
+  "pending": []
+ },
+ "/apidocs/claves": {
+  "base": "https://panel.cinammon.net/api/client",
+  "max": 10,
+  "tokens": [
+   {
+    "id": 3,
+    "name": "Mi bot",
+    "kind": "read",
+    "label": "Solo leer",
+    "current": false,
+    "created_at": "2026-12-01T10:00:00+01:00",
+    "last_used_at": null,
+    "expires_at": null
+   }
+  ],
+  "ssh_max": 10,
+  "ssh": [
+   {
+    "id": 1,
+    "name": "Mi portátil",
+    "fingerprint": "SHA256:Zx3pQ0ejemploInventado0000000000000000000",
+    "type": "ssh-ed25519",
+    "created_at": "2026-12-10T10:00:00+01:00",
+    "last_used_at": null
+   }
+  ]
+ }
+}

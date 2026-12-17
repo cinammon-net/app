@@ -1589,6 +1589,7 @@ class _RankingState extends State<_Ranking> with AutomaticKeepAliveClientMixin {
               padding: const EdgeInsets.only(bottom: 6),
               child: Box(
                 color: r['yo'] == true ? C.tintStrong : null,
+                onTap: r['yo'] == true ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => PersonaEcoScreen(nombre: '${r['name']}'))),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Row(
                   children: [
@@ -1632,4 +1633,125 @@ class _RankingState extends State<_Ranking> with AutomaticKeepAliveClientMixin {
       ),
     );
   }
+}
+
+/* ================================================================ cartera de otra persona (1.6.0) */
+
+/// babel.cinammon.net/yo/{nombre}: lo mismo que su página, si su perfil es público. Datos: /eco/persona/{nombre}.
+class PersonaEcoScreen extends StatelessWidget {
+  const PersonaEcoScreen({super.key, required this.nombre});
+  final String nombre;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(nombre)),
+    body: Loader<Map<String, dynamic>>(
+      load: () => Api.i.get('/eco/persona/${Uri.encodeComponent(nombre)}'),
+      builder: (context, d, reload) {
+        if (d['privado'] == true) {
+          return const Padding(
+            padding: EdgeInsets.all(28),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(LucideIcons.lock, size: 44, color: C.muted),
+              SizedBox(height: 12),
+              Text('Su cartera es privada', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+              SizedBox(height: 6),
+              Text('Esta persona ha decidido no enseñar su perfil.', textAlign: TextAlign.center, style: TextStyle(color: C.muted)),
+            ]),
+          );
+        }
+        final p = _m(d['perfil']);
+        final st = _m(p['stats']);
+        final masc = _m(p['mascota']);
+        final xp0 = _i(p['xp_nivel']), xp1 = _i(p['xp_siguiente']), xp = _i(p['xp']);
+        final estados = [
+          if (p['carcel'] == true) ('En la cárcel', C.amber),
+          if (p['congelada'] == true) ('Cartera congelada', C.cyan),
+          if (p['candado'] == true) ('Con candado', C.green),
+        ];
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+          children: [
+            Box(
+              color: C.tint,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${p['name']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                if (p['titulo'] != null) Text('${p['titulo']}', style: TextStyle(color: C.pink, fontWeight: FontWeight.w700)),
+                if (d['yo'] == true) const Text('Es tu cartera', style: TextStyle(color: C.muted, fontSize: 12.5)),
+                const SizedBox(height: 12),
+                Row(children: [
+                  const Cinabrio(size: 48),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(fmtN(_i(p['cartera'])), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900))),
+                      const Text('cinabrios en la cartera', style: TextStyle(color: C.muted, fontSize: 13)),
+                    ]),
+                  ),
+                  if (p['puesto'] != null)
+                    Column(children: [
+                      Text('#${p['puesto']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: C.amber)),
+                      Text('piso ${p['piso'] ?? 0}', style: const TextStyle(color: C.muted, fontSize: 12)),
+                    ]),
+                ]),
+                const SizedBox(height: 14),
+                Row(children: [
+                  _Dato('Cámara', fmtN(_i(p['camara'])), color: C.cyan),
+                  _Dato('Racha', _i(p['racha']) == 1 ? '1 día' : '${_i(p['racha'])} días', color: C.amber),
+                  _Dato('Nivel', '${p['nivel']}', color: C.purple),
+                ]),
+                const SizedBox(height: 12),
+                _Barra((xp - xp0) / ((xp1 - xp0) == 0 ? 1 : xp1 - xp0), color: C.purple),
+                const SizedBox(height: 4),
+                Text('${fmtN(xp - xp0)} / ${fmtN(xp1 - xp0)} XP para el nivel ${_i(p['nivel']) + 1}', style: const TextStyle(color: C.muted, fontSize: 12)),
+                if (estados.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final (t, c) in estados)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(color: c.withValues(alpha: .13), borderRadius: BorderRadius.circular(99)),
+                        child: Text(t, style: TextStyle(color: c, fontWeight: FontWeight.w700, fontSize: 12)),
+                      ),
+                  ]),
+                ],
+              ]),
+            ),
+            const SizedBox(height: 10),
+            Box(
+              child: Column(children: [
+                _Fila(icon: const EcoIcon('o-maletin'), title: p['oficio_nombre'] != null ? 'Trabaja de ${p['oficio_nombre']}' : 'Aún no tiene oficio'),
+                if (masc.isNotEmpty) _Fila(icon: Icon(LucideIcons.pawPrint, color: C.pink, size: 30), title: '${masc['nombre']}', sub: '${masc['especie'] ?? ''} · nivel ${masc['nivel'] ?? 1}'),
+                if (p['banda'] != null) _Fila(icon: const Icon(LucideIcons.users, color: C.cyan, size: 30), title: 'Banda ${_m(p['banda'])['nombre']}'),
+              ]),
+            ),
+            const SectionTitle('Lo que ha hecho'),
+            Box(
+              child: Column(children: [
+                for (final (k, t) in [
+                  ('trabajos', 'Trabajos'),
+                  ('aportado', 'Cinabrios aportados a la torre'),
+                  ('piso_max', 'Piso más alto'),
+                  ('ascensos', 'Ascensos'),
+                  ('robos_ok', 'Robos con éxito'),
+                  ('robos_mal', 'Robos fallidos'),
+                  ('crimen_ok', 'Crímenes con éxito'),
+                  ('crimen_mal', 'Crímenes fallidos'),
+                  ('carcel', 'Veces en la cárcel'),
+                ])
+                  if (st[k] != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Row(children: [
+                        Expanded(child: Text(t, style: const TextStyle(color: C.muted))),
+                        Text(fmtN(_i(st[k])), style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
+              ]),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

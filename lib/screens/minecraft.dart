@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
 import '../ui.dart';
 import 'ajustes.dart';
+import 'tiendas_extra.dart';
 
 /// minecraft.cinammon.net en la app (2026-12-17): portada (estado, dirección, novedades, Crónicas, minijuegos,
 /// parejas, cómo entrar, rangos), Mi cuenta (código, portal del amanecer, panel del jugador) y La Obra.
@@ -230,6 +231,21 @@ class MinecraftScreen extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('Mi cuenta de Minecraft', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
                       Text('Tu código para entrar, el portal y tu panel de jugador', style: TextStyle(color: C.muted, fontSize: 12.5)),
+                    ]),
+                  ),
+                  Icon(LucideIcons.chevronRight, color: C.muted),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Box(
+                onTap: () => _ir(context, const MinecraftTiendaScreen()),
+                child: const Row(children: [
+                  IconTile(LucideIcons.shoppingBag, color: C.amber),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Tienda de Minecraft', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      Text('Rangos, sombreros, estelas, mascotas y cajas misteriosas', style: TextStyle(color: C.muted, fontSize: 12.5)),
                     ]),
                   ),
                   Icon(LucideIcons.chevronRight, color: C.muted),

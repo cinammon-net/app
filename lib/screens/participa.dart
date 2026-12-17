@@ -348,7 +348,7 @@ class _NuevaSugerenciaScreenState extends State<NuevaSugerenciaScreen> {
   Timer? deb;
   List<Map<String, dynamic>> parecidas = [];
 
-  static const cats = {'panel': 'Panel y Web', 'games': 'Servidores y Juegos', 'bot': 'Bot y Discord', 'billing': 'Tienda y Cinetas', 'infra': 'Infraestructura', 'general': 'Otra idea'};
+  static const cats = {'panel': 'Panel y Web', 'games': 'Servidores y Juegos', 'bot': 'Bot y Discord', 'billing': 'Tienda y Cinetas', 'infra': 'Infraestructura', 'app': 'App Cinammon', 'general': 'Otra idea'};
 
   @override
   void dispose() {

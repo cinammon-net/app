@@ -661,6 +661,33 @@ class _ApiClavesScreenState extends State<ApiClavesScreen> {
     }
   }
 
+  Future<void> _nuevaSsh() async {
+    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => const _NuevaSsh());
+    if (ok == true) _reload();
+  }
+
+  Future<void> _borrarSsh(Map<String, dynamic> k) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('¿Borrar «${k['name']}»?'),
+        content: const Text('Ese equipo ya no podrá entrar por SFTP sin contraseña.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      final r = await Api.i.delete('/apidocs/ssh/${k['id']}');
+      if (mounted) toast(context, '${r['message'] ?? 'Clave borrada.'}');
+      _reload();
+    } catch (e) {
+      if (mounted) toast(context, e is ApiError ? e.message : 'No se pudo borrar. Prueba otra vez.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Claves de la API')),
@@ -694,6 +721,17 @@ class _ApiClavesScreenState extends State<ApiClavesScreen> {
               const SectionTitle('Sesiones de la app'),
               Card(child: Column(children: [for (final (i, t) in apps.indexed) ...[if (i > 0) const Divider(height: 1), _ClaveRow(t: t, onDelete: t['current'] == true ? null : () => _borrar(t))]])),
             ],
+            // Claves SSH del SFTP (1.6.0): en la web están en la misma página, settings/keys
+            SectionTitle('Claves SSH para el SFTP', trailing: TextButton.icon(onPressed: _nuevaSsh, icon: const Icon(LucideIcons.plus, size: 16), label: const Text('Añadir'))),
+            Text(
+              'Con una clave SSH entras por SFTP en todos tus servidores sin escribir la contraseña. Pega la clave pública (el archivo .pub), nunca la privada. Hasta ${d['ssh_max'] ?? 10}.',
+              style: const TextStyle(color: C.muted, fontSize: 12.5, height: 1.4),
+            ),
+            const SizedBox(height: 10),
+            if (_l(d['ssh']).isEmpty)
+              const Box(child: Text('No tienes claves SSH. Si no sabes qué es, no te hace falta: el SFTP funciona con tu contraseña.', style: TextStyle(color: C.muted)))
+            else
+              Card(child: Column(children: [for (final (i, k) in _l(d['ssh']).indexed) ...[if (i > 0) const Divider(height: 1), _SshRow(k: k, onDelete: () => _borrarSsh(k))]])),
           ],
         );
       },
@@ -737,6 +775,95 @@ class _ClaveRow extends StatelessWidget {
       ]),
     );
   }
+}
+
+class _SshRow extends StatelessWidget {
+  const _SshRow({required this.k, required this.onDelete});
+  final Map<String, dynamic> k;
+  final VoidCallback onDelete;
+  @override
+  Widget build(BuildContext context) {
+    final used = k['last_used_at'] as String?;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const IconTile(LucideIcons.terminal, color: C.green, size: 38),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${k['name']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+            const SizedBox(height: 4),
+            SelectableText('${k['type']} · ${k['fingerprint']}', style: const TextStyle(color: C.muted, fontSize: 12, fontFamily: 'monospace')),
+            const SizedBox(height: 4),
+            Text('Añadida el ${_fecha(k['created_at'] as String?)} · ${used == null ? 'Sin usar' : 'Usada ${ago(used)}'}', style: const TextStyle(color: C.muted, fontSize: 12.5)),
+          ]),
+        ),
+        IconButton(tooltip: 'Borrar', onPressed: onDelete, icon: const Icon(LucideIcons.trash2, size: 18, color: Color(0xFFF87171))),
+      ]),
+    );
+  }
+}
+
+class _NuevaSsh extends StatefulWidget {
+  const _NuevaSsh();
+  @override
+  State<_NuevaSsh> createState() => _NuevaSshState();
+}
+
+class _NuevaSshState extends State<_NuevaSsh> {
+  final _name = TextEditingController();
+  final _key = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _key.dispose();
+    super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final r = await Api.i.post('/apidocs/ssh', {'name': _name.text.trim(), 'public_key': _key.text.trim()});
+      if (!mounted) return;
+      toast(context, '${r['message'] ?? 'Clave añadida.'}');
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) setState(() => _error = e is ApiError ? e.message : 'No se pudo guardar. Prueba otra vez.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+    child: SingleChildScrollView(
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Añadir clave SSH', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+        const SizedBox(height: 4),
+        const Text('Si no tienes una, créala en tu ordenador con: ssh-keygen -t ed25519. Luego copia el contenido de ~/.ssh/id_ed25519.pub.', style: TextStyle(color: C.muted, fontSize: 13, height: 1.4)),
+        const SizedBox(height: 14),
+        TextField(controller: _name, maxLength: 60, decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Ej.: Mi portátil')),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _key,
+          minLines: 3,
+          maxLines: 6,
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+          decoration: const InputDecoration(labelText: 'Clave pública', hintText: 'ssh-ed25519 AAAA… tu@equipo', alignLabelWithHint: true),
+        ),
+        if (_error != null) ...[const SizedBox(height: 8), Text(_error!, style: const TextStyle(color: Color(0xFFF87171)))],
+        const SizedBox(height: 14),
+        FilledButton(onPressed: _busy ? null : _guardar, child: Text(_busy ? 'Guardando…' : 'Añadir clave')),
+      ]),
+    ),
+  );
 }
 
 class _NuevaClave extends StatefulWidget {
