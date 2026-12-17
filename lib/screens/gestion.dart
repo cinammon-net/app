@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'ayuda.dart' as ayuda;
 import 'servidores.dart';
 import 'tickets.dart';
 
@@ -86,7 +87,7 @@ class _SectionCard extends StatelessWidget {
         'tickets' => const TicketsStaffScreen(),
         'usuarios' => const UsuariosScreen(),
         'reportes' => const ReportesScreen(),
-        'estado' => const EstadoScreen(),
+        'estado' => const EstadoVpsScreen(),
         'staff' => const PostulacionesScreen(),
         _ => const EquipoScreen(),
       };
@@ -805,8 +806,8 @@ class _ReportesScreenState extends State<ReportesScreen> {
 
 /* ============================================================ estado */
 
-class EstadoScreen extends StatelessWidget {
-  const EstadoScreen({super.key});
+class EstadoVpsScreen extends StatelessWidget {
+  const EstadoVpsScreen({super.key});
 
   static String _gb(num? b) => b == null ? '—' : '${(b / 1073741824).toStringAsFixed(1)} GB';
   static String _up(int s) {
@@ -818,7 +819,7 @@ class EstadoScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: const Text('Estado del VPS', style: TextStyle(fontWeight: FontWeight.w800)),
-          actions: [IconButton(tooltip: 'Página de estado', onPressed: () => openUrl(context, 'https://status.cinammon.net', title: 'Estado'), icon: const Icon(LucideIcons.globe))],
+          actions: [IconButton(tooltip: 'Página de estado', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ayuda.EstadoScreen())), icon: const Icon(LucideIcons.globe))],
         ),
         body: Loader<Map<String, dynamic>>(
           load: () => Api.i.get('/admin/status'),

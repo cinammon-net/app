@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../codigo.dart';
 import '../ui.dart';
 import 'consola.dart';
 
@@ -73,8 +74,29 @@ Future<bool> askCode(BuildContext context) async {
   return r == true;
 }
 
-String _mb(num mb) => mb >= 1024 ? '${(mb / 1024).toStringAsFixed(mb >= 10240 ? 0 : 1)} GB' : '${mb.round()} MB';
-String _bytes(num b) => _mb(b / 1048576);
+String _mb(num mb) => mb >= 1024 ? '${(mb / 1024).toStringAsFixed(mb >= 10240 ? 0 : 1).replaceAll('.', ',')} GB' : '${mb.round()} MB';
+
+/// Tamaño en formato español (2026-12-17): 512 bytes, 3,4 KB, 1,5 MB, 2,1 GB.
+String _bytes(num b) {
+  String f(double v) => v >= 100 ? v.round().toString() : v.toStringAsFixed(1).replaceAll('.', ',').replaceAll(RegExp(r',0$'), '');
+  if (b < 1024) return '${b.round()} ${b == 1 ? 'byte' : 'bytes'}';
+  if (b < 1048576) return '${f(b / 1024)} KB';
+  if (b < 1073741824) return '${f(b / 1048576)} MB';
+  return '${f(b / 1073741824)} GB';
+}
+
+/// Fecha de modificación como en España: «hoy, 14:05», «ayer, 9:30», «17/12/2026, 14:05».
+String _fecha(String? iso) {
+  final t = iso == null ? null : DateTime.tryParse(iso)?.toLocal();
+  if (t == null) return '';
+  String two(int n) => n.toString().padLeft(2, '0');
+  final hora = '${t.hour}:${two(t.minute)}';
+  final hoy = DateTime.now(), d = DateTime(t.year, t.month, t.day), h = DateTime(hoy.year, hoy.month, hoy.day);
+  final dias = h.difference(d).inDays;
+  if (dias == 0) return 'hoy, $hora';
+  if (dias == 1) return 'ayer, $hora';
+  return '${two(t.day)}/${two(t.month)}/${t.year}, $hora';
+}
 
 Widget _statePill(String state) {
   final (color, text) = switch (state) {
@@ -502,7 +524,7 @@ class _ArchivosState extends State<_Archivos> with AutomaticKeepAliveClientMixin
                       ListTile(
                         leading: Icon(f['directory'] == true ? LucideIcons.folder : LucideIcons.fileText, color: f['directory'] == true ? C.pink : C.muted),
                         title: Text('${f['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: f['directory'] == true ? null : Text(_bytes(f['size'] as num? ?? 0), style: const TextStyle(color: C.muted, fontSize: 12)),
+                        subtitle: Text([if (f['directory'] != true) _bytes(f['size'] as num? ?? 0), if (_fecha(f['modified'] as String?).isNotEmpty) _fecha(f['modified'] as String?), if (f['directory'] != true && languageOf('${f['name']}') != null) languageName(languageOf('${f['name']}'))].join(' · '), style: const TextStyle(color: C.muted, fontSize: 12)),
                         trailing: f['private'] == true ? const Icon(LucideIcons.lock, size: 16, color: C.muted) : IconButton(icon: const Icon(LucideIcons.ellipsisVertical, size: 18), onPressed: () => _menu(f)),
                         onLongPress: f['private'] == true ? null : () => _menu(f),
                         onTap: () {
@@ -532,7 +554,9 @@ class _Editor extends StatefulWidget {
 }
 
 class _EditorState extends State<_Editor> {
-  final c = TextEditingController();
+  late final lang = languageOf(widget.file);
+  late final c = CodeController(lang: lang);
+  final scroll = ScrollController();
   String? error;
   bool loading = true;
   bool saving = false;
@@ -573,7 +597,10 @@ class _EditorState extends State<_Editor> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: Text(widget.file.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.file.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(languageName(lang), style: const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w600, color: C.muted, letterSpacing: 0)),
+          ]),
           actions: [
             if (error == null && !loading)
               Padding(
@@ -588,13 +615,23 @@ class _EditorState extends State<_Editor> {
                 ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: C.muted))))
                 : Padding(
                     padding: const EdgeInsets.all(12),
-                    child: TextField(
-                      controller: c,
-                      maxLines: null,
-                      expands: true,
-                      textAlignVertical: TextAlignVertical.top,
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 13, height: 1.4),
-                      decoration: const InputDecoration(border: OutlineInputBorder(), filled: true, fillColor: Color(0xFF07040C)),
+                    child: Container(
+                      decoration: BoxDecoration(color: const Color(0xFF0C0A09), borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
+                      clipBehavior: Clip.antiAlias,
+                      child: TextField(
+                        controller: c,
+                        scrollController: scroll,
+                        maxLines: null,
+                        expands: true,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        smartDashesType: SmartDashesType.disabled,
+                        smartQuotesType: SmartQuotesType.disabled,
+                        keyboardType: TextInputType.multiline,
+                        textAlignVertical: TextAlignVertical.top,
+                        style: const TextStyle(fontFamily: 'monospace', fontFamilyFallback: ['Menlo', 'Consolas', 'Courier New'], fontSize: 13, height: 1.45),
+                        decoration: const InputDecoration(border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: EdgeInsets.all(12)),
+                      ),
                     ),
                   ),
       );

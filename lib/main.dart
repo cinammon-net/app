@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'api.dart';
 import 'avisos.dart';
 import 'season.dart';
+import 'screens/ayuda.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
 import 'screens/dudas.dart';
@@ -62,6 +63,30 @@ Widget? _native(Uri u) {
   }
   // Partners y pasaporte (1.1.1)
   final seg = u.pathSegments.where((x) => x.isNotEmpty).toList();
+  // Ayuda (1.2.0): estado, legal, novedades, guías y reportar un fallo
+  if (h == 'status.cinammon.net') return const EstadoScreen();
+  if (h == 'changelog.cinammon.net') return const NovedadesScreen();
+  if (h == 'legal.cinammon.net') return seg.length == 1 && RegExp(r'^[a-z-]+$').hasMatch(seg.first) && seg.first != 'legal' ? LegalDocScreen(slug: seg.first) : const LegalScreen();
+  if (h == 'docs.cinammon.net') {
+    final path = seg.join('/').replaceAll(RegExp(r'\.html$'), '');
+    return path.isEmpty ? const GuiasScreen() : GuiaScreen(slug: 'docs:$path');
+  }
+  if (web && seg.isNotEmpty) {
+    const legalViejo = {'terms': 'terminos', 'privacy': 'privacidad', 'sponsors': 'patrocinadores'};
+    final w = switch (seg.first) {
+      'estado' || 'status' => const EstadoScreen(),
+      'changelog' when seg.length == 1 => const NovedadesScreen(),
+      'reportar-error' => const FallosScreen(),
+      'ayuda' => const AyudaScreen(),
+      'guias' when seg.length == 1 => const GuiasScreen(),
+      'guias' when seg.length == 2 => GuiaScreen(slug: seg[1]),
+      'legal' when seg.length == 1 => const LegalScreen(),
+      'legal' when seg.length == 2 => LegalDocScreen(slug: seg[1]),
+      'terms' || 'privacy' || 'sponsors' => LegalDocScreen(slug: legalViejo[seg.first]!),
+      _ => null,
+    };
+    if (w != null) return w;
+  }
   if (h == 'partners.cinammon.net') {
     if (seg.isEmpty) return const PartnersScreen();
     return switch (seg.first) {
@@ -313,7 +338,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       return Scaffold(
         body: Row(children: [
           NavigationRail(
-            backgroundColor: const Color(0xFF120B1D),
+            backgroundColor: C.bar,
             selectedIndex: tab,
             onDestinationSelected: (i) => setState(() => tab = i),
             labelType: NavigationRailLabelType.all,

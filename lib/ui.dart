@@ -8,24 +8,37 @@ import 'api.dart';
 import 'web.dart';
 import 'web_windows.dart';
 
-/// Colores de Cinammon (rosa, morado y cian sobre fondo oscuro).
+/// Colores de Cinammon, los mismos que la web (2026-12-17, «que se vea como la web pero con el diseño de la app»):
+/// negro cálido, tarjetas con borde fino, acento de la temporada y letras Inter (texto) y Orbitron (títulos).
 class C {
   /// Fondo de tarjeta destacada y de opción elegida, con el color de la temporada.
   static Color get tint => Color.alphaBlend(pink.withValues(alpha: .14), card);
   static Color get tintStrong => Color.alphaBlend(pink.withValues(alpha: .22), card);
 
-  static const bg = Color(0xFF0C0814);
-  static const card = Color(0xFF171022);
-  static const line = Color(0xFF2A1F3A);
+  static const bg = Color(0xFF0A0908);
+  static const card = Color(0xFF14110F);
+  static const line = Color(0xFF2A2522);
+  static const bar = Color(0xFF0D0B0A); // barra de abajo y del chat
   // Acento y secundario: cambian con la temporada (season.dart)
   static Color pink = const Color(0xFFEC4899);
   static Color purple = const Color(0xFFA855F7);
   static const cyan = Color(0xFF22D3EE);
   static const green = Color(0xFF22C55E);
   static const amber = Color(0xFFFBBF24);
-  static const text = Color(0xFFF5F3FF);
-  static const muted = Color(0xFFA1A1B5);
+  static const text = Color(0xFFF5F5F4);
+  static const muted = Color(0xFFA8A29E);
 }
+
+/// Títulos como los de la web: Orbitron (la letra es variable, el grosor va por su eje).
+TextStyle orbitron({double size = 16, double weight = 700, Color? color, double spacing = .4}) => TextStyle(
+      fontFamily: 'Orbitron',
+      fontSize: size,
+      fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
+      fontVariations: [FontVariation.weight(weight)],
+      letterSpacing: spacing,
+      color: color,
+      height: 1.15,
+    );
 
 ThemeData cinTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: C.pink, brightness: Brightness.dark).copyWith(
@@ -34,29 +47,51 @@ ThemeData cinTheme() {
     surface: C.bg,
     onSurface: C.text,
   );
+  final base = ThemeData(brightness: Brightness.dark, fontFamily: 'Inter').textTheme;
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'Inter',
     colorScheme: scheme,
     scaffoldBackgroundColor: C.bg,
-    appBarTheme: const AppBarTheme(backgroundColor: C.bg, foregroundColor: C.text, elevation: 0, centerTitle: false),
-    cardTheme: CardThemeData(color: C.card, elevation: 0, margin: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: C.line))),
+    textTheme: base.copyWith(
+      headlineLarge: orbitron(size: 26, weight: 800),
+      headlineMedium: orbitron(size: 22, weight: 800),
+      headlineSmall: orbitron(size: 19, weight: 800),
+      titleLarge: orbitron(size: 17, weight: 700),
+    ).apply(bodyColor: C.text, displayColor: C.text),
+    appBarTheme: AppBarTheme(
+      backgroundColor: C.bg, surfaceTintColor: Colors.transparent, foregroundColor: C.text, elevation: 0, scrolledUnderElevation: 0, centerTitle: false,
+      titleTextStyle: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.3, color: C.text),
+      shape: const Border(bottom: BorderSide(color: C.line)),
+    ),
+    dividerTheme: const DividerThemeData(color: C.line, space: 1),
+    cardTheme: CardThemeData(color: C.card, elevation: 0, margin: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.line))),
+    listTileTheme: const ListTileThemeData(iconColor: C.muted, textColor: C.text),
+    chipTheme: ChipThemeData(backgroundColor: C.card, side: const BorderSide(color: C.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)), labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600)),
+    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.card, surfaceTintColor: Colors.transparent),
+    dialogTheme: DialogThemeData(backgroundColor: C.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: C.line))),
+    snackBarTheme: SnackBarThemeData(backgroundColor: const Color(0xFF1F1B18), contentTextStyle: const TextStyle(fontFamily: 'Inter', color: C.text), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: C.line))),
+    tabBarTheme: TabBarThemeData(labelColor: C.text, unselectedLabelColor: C.muted, indicatorColor: C.pink, dividerColor: C.line, labelStyle: orbitron(size: 12.5, weight: 700, spacing: .6), unselectedLabelStyle: orbitron(size: 12.5, weight: 500, spacing: .6)),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: const Color(0xFF120B1D),
-      indicatorColor: C.pink.withValues(alpha: .22),
-      labelTextStyle: WidgetStatePropertyAll(const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, letterSpacing: -.2)),
+      backgroundColor: C.bar,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: C.pink.withValues(alpha: .16),
+      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: C.pink.withValues(alpha: .45))),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(size: 22, color: s.contains(WidgetState.selected) ? C.pink : C.muted)),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontFamily: 'Inter', fontSize: 10.5, fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500, letterSpacing: -.1, color: s.contains(WidgetState.selected) ? C.text : C.muted)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: C.card,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.line)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.line)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: C.pink, width: 1.6)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: C.line)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: C.line)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: C.pink, width: 1.4)),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(backgroundColor: C.pink, foregroundColor: Colors.white, minimumSize: const Size(0, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+      style: FilledButton.styleFrom(backgroundColor: C.pink, foregroundColor: Colors.white, minimumSize: const Size(0, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 15)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(foregroundColor: C.text, minimumSize: const Size(0, 46), side: const BorderSide(color: C.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+      style: OutlinedButton.styleFrom(foregroundColor: C.text, backgroundColor: C.card, minimumSize: const Size(0, 46), side: const BorderSide(color: C.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 14.5)),
     ),
   );
 }
@@ -72,6 +107,8 @@ class Box extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         color: color,
         clipBehavior: Clip.antiAlias,
+        // Las tarjetas de color (destacadas) llevan el borde de su color, como en la web
+        shape: color == null ? null : RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: Color.alphaBlend(C.pink.withValues(alpha: .38), C.line))),
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
       );
 }
@@ -82,9 +119,10 @@ class SectionTitle extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
+        padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
         child: Row(children: [
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          Container(width: 3, height: 14, margin: const EdgeInsets.only(right: 9), decoration: BoxDecoration(color: C.pink, borderRadius: BorderRadius.circular(2))),
+          Expanded(child: Text(text.toUpperCase(), style: orbitron(size: 13, weight: 700, spacing: 1.3))),
           if (trailing != null) trailing!,
         ]),
       );
@@ -327,4 +365,68 @@ class Portada extends StatelessWidget {
       ]);
     });
   }
+}
+
+/* ------------------------------------------------ piezas con el aire de la web (2026-12-17) */
+
+/// Etiqueta pequeña en mayúsculas con el color de la temporada, como las de encima de los títulos en la web.
+class Kicker extends StatelessWidget {
+  const Kicker(this.text, {super.key, this.icon, this.color});
+  final String text;
+  final IconData? icon;
+  final Color? color;
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? C.pink;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: c.withValues(alpha: .10), borderRadius: BorderRadius.circular(999), border: Border.all(color: c.withValues(alpha: .35))),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 13, color: c), const SizedBox(width: 6)],
+        Text(text.toUpperCase(), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: c)),
+      ]),
+    );
+  }
+}
+
+/// Cuadrado con un icono y borde fino del color, como los de las tarjetas de la web.
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key, this.color, this.size = 42});
+  final IconData icon;
+  final Color? color;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? C.pink;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(size * .28), border: Border.all(color: c.withValues(alpha: .32))),
+      child: Icon(icon, size: size * .48, color: c),
+    );
+  }
+}
+
+/// Cabecera de página como las de la web: etiqueta, título grande en Orbitron y una frase, sobre un brillo suave.
+class PageHead extends StatelessWidget {
+  const PageHead({super.key, required this.kicker, required this.title, this.sub, this.icon});
+  final String kicker, title;
+  final String? sub;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Color.alphaBlend(C.pink.withValues(alpha: .25), C.line)),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.pink.withValues(alpha: .13), C.purple.withValues(alpha: .04), C.card]),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Kicker(kicker, icon: icon),
+          const SizedBox(height: 12),
+          Text(title.toUpperCase(), style: orbitron(size: 21, weight: 800, spacing: .8)),
+          if (sub != null) ...[const SizedBox(height: 8), Text(sub!, style: const TextStyle(color: C.muted, fontSize: 14, height: 1.45))],
+        ]),
+      );
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'ayuda.dart';
 import 'dudas.dart';
 import 'participa.dart';
 import 'partners.dart';
@@ -37,6 +38,10 @@ class ComunidadScreen extends StatelessWidget {
                   _Acceso(icon: LucideIcons.sparkles, title: 'Patrocinio', sub: 'Para creadores', onTap: () => ir(const PatrocinioScreen())),
                   _Acceso(icon: LucideIcons.megaphone, title: 'Publicidad', sub: 'Servidor por anunciar', onTap: () => ir(const PublicidadScreen())),
                   if (mine.isEmpty) _Acceso(icon: LucideIcons.sprout, title: 'Hacerme partner', sub: 'Trae tu comunidad', onTap: () => ir(const SolicitarScreen())),
+                  _Acceso(icon: LucideIcons.lifeBuoy, title: 'Ayuda', sub: 'Guías, fallos y estado', onTap: () => ir(const AyudaScreen())),
+                  _Acceso(icon: LucideIcons.bug, title: 'Reportar un fallo', sub: 'Avísanos si algo falla', onTap: () => ir(const FallosScreen())),
+                  _Acceso(icon: LucideIcons.bookOpen, title: 'Guías', sub: 'Paso a paso', onTap: () => ir(const GuiasScreen())),
+                  _Acceso(icon: LucideIcons.sparkles, title: 'Novedades', sub: 'Lo nuevo de Cinammon', onTap: () => ir(const NovedadesScreen())),
                   _Acceso(icon: LucideIcons.trophy, title: 'Ranking', sub: 'Niveles del Discord', onTap: () => ir(const RankingScreen())),
                   _Acceso(icon: LucideIcons.lightbulb, title: 'Sugerencias', sub: 'Propón y vota ideas', onTap: () => ir(const SugerenciasScreen())),
                   _Acceso(icon: LucideIcons.star, title: 'Reseñas', sub: 'Opina de Cinammon', onTap: () => ir(const ResenasScreen())),

@@ -292,7 +292,7 @@ class _TicketChatState extends State<TicketChat> {
             top: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-              decoration: const BoxDecoration(color: Color(0xFF120B1D), border: Border(top: BorderSide(color: C.line))),
+              decoration: const BoxDecoration(color: C.bar, border: Border(top: BorderSide(color: C.line))),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 if (images.isNotEmpty)
                   SizedBox(

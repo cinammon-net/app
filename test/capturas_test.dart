@@ -7,6 +7,7 @@ import 'package:cinammon/api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
+import 'package:cinammon/screens/ayuda.dart';
 import 'package:cinammon/screens/economia.dart';
 import 'package:cinammon/screens/gestion.dart';
 import 'package:cinammon/screens/dudas.dart';
@@ -43,8 +44,11 @@ final tiendaJ = jsonDecode(File('test/tienda.json').readAsStringSync()) as Map<S
 
 final social = jsonDecode(File('test/social.json').readAsStringSync()) as Map<String, dynamic>;
 
+final ayudaJ = jsonDecode(File('test/datos/ayuda.json').readAsStringSync()) as Map<String, dynamic>;
+
 Map<String, dynamic> datos(String path) {
   final sp = path.split('?').first;
+  if (ayudaJ.containsKey(Uri.decodeComponent(sp))) return ayudaJ[Uri.decodeComponent(sp)] as Map<String, dynamic>;
   const soc = {'/ranking': 'ranking', '/boosters': 'boosters', '/amigos-de-cinammon': 'amigos', '/etiqueta': 'etiqueta', '/invitaciones': 'invitaciones', '/sugerencias': 'sugerencias', '/resenas': 'resenas', '/postulaciones': 'postulaciones', '/rincon': 'rincon'};
   if (soc.containsKey(sp)) return social[soc[sp]] as Map<String, dynamic>;
   if (path == '/tienda/cinetas') return tiendaJ['cinetas'] as Map<String, dynamic>;
@@ -263,6 +267,17 @@ Future<void> fuentes() async {
     def.addFont(Future.value(ByteData.view(File('$dir/$f').readAsBytesSync().buffer)));
   }
   await def.load();
+  // Letras de la web (2026-12-17): Inter y Orbitron, como en la app
+  final inter = FontLoader('Inter');
+  for (final f in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    inter.addFont(Future.value(ByteData.view(File('assets/fonts/Inter-$f.ttf').readAsBytesSync().buffer)));
+  }
+  await inter.load();
+  // Letra de código (en el móvil la pone el sistema)
+  final mono = FontLoader('monospace')..addFont(Future.value(ByteData.view(File('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf').readAsBytesSync().buffer)));
+  await mono.load();
+  final orb = FontLoader('Orbitron')..addFont(Future.value(ByteData.view(File('assets/fonts/Orbitron.ttf').readAsBytesSync().buffer)));
+  await orb.load();
   final icons = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(File('$dir/MaterialIcons-Regular.otf').readAsBytesSync().buffer)));
   await icons.load();
   final pub = '${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev';
@@ -275,7 +290,7 @@ ThemeData tema() {
   final t = cinTheme();
   return t.copyWith(
     filledButtonTheme: FilledButtonThemeData(
-      style: t.filledButtonTheme.style!.copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w700, fontSize: 15))),
+      style: t.filledButtonTheme.style!.copyWith(textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 15))),
     ),
   );
 }
@@ -336,7 +351,7 @@ void main() {
   });
   testWidgets('pagos', (t) => shot(t, const PedidosScreen(), '16-pagos'));
   testWidgets('tickets-staff', (t) => shot(t, const TicketsStaffScreen(), '17-tickets-staff'));
-  testWidgets('estado', (t) => shot(t, const EstadoScreen(), '18-estado'));
+  testWidgets('estado', (t) => shot(t, const EstadoVpsScreen(), '18-estado'));
   testWidgets('eco-cartera', (t) => shot(t, const EconomiaScreen(), '19-eco-cartera'));
   testWidgets('eco-torre', (t) => shot(t, const EconomiaScreen(tab: 1), '20-eco-torre'));
   testWidgets('eco-recolectar', (t) => shot(t, const EconomiaScreen(tab: 2), '21-eco-recolectar'));
@@ -393,5 +408,14 @@ void main() {
   testWidgets('play-chat', (t) => shot(t, const TicketChat(id: 41, subject: 'No arranca mi servidor'), 'play-3-chat', play: true));
   testWidgets('play-comunidad', (t) => shot(t, Shell(onLogout: () {}), 'play-4-comunidad', play: true, then: () => tab(t, 'Comunidad')));
   testWidgets('play-webs', (t) => shot(t, const WebsScreen(), 'play-5-webs', play: true));
+  testWidgets('ayuda', (t) => shot(t, const AyudaScreen(), '40-ayuda'));
+  testWidgets('fallos', (t) => shot(t, const FallosScreen(), '41-fallos'));
+  testWidgets('guias', (t) => shot(t, const GuiasScreen(), '42-guias'));
+  testWidgets('guia', (t) => shot(t, const GuiaScreen(slug: 'errores-comunes', title: 'Errores comunes'), '43-guia'));
+  testWidgets('guia-docs', (t) => shot(t, const GuiaScreen(slug: 'docs:wings/docker', title: 'Docker y redes'), '44-guia-docs'));
+  testWidgets('novedades', (t) => shot(t, const NovedadesScreen(), '45-novedades'));
+  testWidgets('estado-servicios', (t) => shot(t, const EstadoScreen(), '46-estado'));
+  testWidgets('legal', (t) => shot(t, const LegalScreen(), '47-legal'));
+  testWidgets('legal-doc', (t) => shot(t, const LegalDocScreen(slug: 'privacidad', title: 'Política de privacidad'), '48-legal-doc'));
   testWidgets('play-entrar', (t) => shot(t, LoginScreen(onDone: () {}), 'play-6-entrar', play: true));
 }

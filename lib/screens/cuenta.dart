@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'ayuda.dart';
 import '../update.dart';
 import '../web.dart';
 import 'ajustes.dart';
@@ -73,8 +74,10 @@ class CuentaScreen extends StatelessWidget {
               ),
               _Item(icon: LucideIcons.messageCircle, label: u['discord_linked'] == true ? 'Discord vinculado' : 'Vincular Discord', onTap: () => ir(const DiscordScreen())),
               const SectionTitle('Ayuda'),
-              _Item(icon: LucideIcons.fileText, label: 'Términos y privacidad', onTap: () => openUrl(context, 'https://legal.cinammon.net')),
-              _Item(icon: LucideIcons.activity, label: 'Estado de los servicios', onTap: () => openUrl(context, 'https://status.cinammon.net')),
+              _Item(icon: LucideIcons.lifeBuoy, label: 'Centro de ayuda: guías, novedades y fallos', onTap: () => ir(const AyudaScreen())),
+              _Item(icon: LucideIcons.bug, label: 'Reportar un fallo', onTap: () => ir(const FallosScreen())),
+              _Item(icon: LucideIcons.fileText, label: 'Términos y privacidad', onTap: () => ir(const LegalScreen())),
+              _Item(icon: LucideIcons.activity, label: 'Estado de los servicios', onTap: () => ir(const EstadoScreen())),
               _Item(
                 icon: LucideIcons.download,
                 label: 'Buscar actualizaciones',
