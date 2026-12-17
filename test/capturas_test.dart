@@ -58,6 +58,17 @@ Map<String, dynamic> datos(String path) {
   if (ayudaJ.containsKey(Uri.decodeComponent(sp))) return ayudaJ[Uri.decodeComponent(sp)] as Map<String, dynamic>;
   const soc = {'/ranking': 'ranking', '/boosters': 'boosters', '/amigos-de-cinammon': 'amigos', '/etiqueta': 'etiqueta', '/invitaciones': 'invitaciones', '/sugerencias': 'sugerencias', '/resenas': 'resenas', '/postulaciones': 'postulaciones', '/rincon': 'rincon'};
   if (soc.containsKey(sp)) return social[soc[sp]] as Map<String, dynamic>;
+  if (sp == '/admin/reports/fallos/7/chat') {
+    return {
+      'where': 'discord',
+      'messages': [
+        {'mine': false, 'author': 'Lucía', 'text': 'Qué pasa: al darle a «Liberar» en /mascota sale «Algo ha fallado».', 'images': <String>[], 'at': iso(const Duration(hours: 5))},
+        {'mine': false, 'bot': true, 'author': 'Cinammon', 'text': 'En revisión\nGracias por avisar, el equipo ya lo está mirando.', 'images': <String>[], 'at': iso(const Duration(hours: 4))},
+        {'mine': true, 'author': 'Nini', 'text': 'Ya lo hemos encontrado: el botón fallaba al preguntar por tu mascota. Prueba ahora y nos dices.', 'images': <String>[], 'at': iso(const Duration(minutes: 20))},
+        {'mine': false, 'author': 'Lucía', 'text': '¡Ya funciona, gracias!', 'images': <String>[], 'at': iso(const Duration(minutes: 3))},
+      ],
+    };
+  }
   if (path == '/tienda/cinetas') return tiendaJ['cinetas'] as Map<String, dynamic>;
   if (path == '/tienda/compras') return tiendaJ['compras'] as Map<String, dynamic>;
   if (path.startsWith('/tienda/facturas/')) return tiendaJ['factura'] as Map<String, dynamic>;
@@ -376,6 +387,15 @@ void main() {
   testWidgets('chat', (t) => shot(t, const TicketChat(id: 41, subject: 'No arranca mi servidor'), '7-chat'));
   testWidgets('comunidad', (t) => shot(t, Shell(onLogout: () {}), '8-comunidad', then: () => tab(t, 'Comunidad')));
   testWidgets('cuenta', (t) => shot(t, Shell(onLogout: () {}), '9-cuenta', then: () => tab(t, 'Cuenta')));
+  testWidgets('reporte-chat', (t) => shot(
+    t,
+    const ReporteScreen(
+      tab: 'fallos',
+      item: {'id': 7, 'title': 'Liberar mascota da error', 'body': 'Al darle a «Liberar» sale «Algo ha fallado».', 'who': 'Lucía', 'where': 'bot', 'status': 'review', 'status_label': 'En revisión', 'at': '2026-12-17T10:00:00Z', 'details': <Map>[], 'shots': 0},
+      statuses: [],
+    ),
+    '16-reporte-chat',
+  ));
   testWidgets('gestion', (t) async {
     staff = true;
     await shot(t, Shell(onLogout: () {}), '15-gestion', then: () => tab(t, 'Gestión'));

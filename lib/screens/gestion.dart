@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1095,6 +1097,129 @@ class _ReporteScreenState extends State<ReporteScreen> {
   String get tab => widget.tab;
   bool cambiado = false;
 
+  // Conversación como en los tickets (2026-12-17): hilo de Discord en los fallos, notas del equipo en lo demás
+  final text = TextEditingController();
+  final scroll = ScrollController();
+  final images = <File>[];
+  List<Map<String, dynamic>> msgs = [];
+  String? where;
+  bool sending = false;
+  bool cargado = false;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    timer = Timer.periodic(const Duration(seconds: 15), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    text.dispose();
+    scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool bajar = false}) async {
+    try {
+      final j = await Api.i.get('/admin/reports/$tab/${it['id']}/chat');
+      if (!mounted) return;
+      final before = msgs.length;
+      setState(() {
+        msgs = (j['messages'] as List? ?? []).cast<Map<String, dynamic>>();
+        where = j['where'] as String?;
+        cargado = true;
+      });
+      if (bajar || (before > 0 && msgs.length != before)) _bottom();
+    } catch (_) {
+      if (mounted && !cargado) setState(() => cargado = true);
+    }
+  }
+
+  void _bottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (scroll.hasClients) scroll.animateTo(scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+  });
+
+  Future<void> _pick() async {
+    final files = await ImagePicker().pickMultiImage(imageQuality: 85, limit: 6);
+    setState(() => images.addAll(files.map((f) => File(f.path)).take(6 - images.length)));
+  }
+
+  Future<void> _send() async {
+    if (text.text.trim().isEmpty && images.isEmpty) return;
+    setState(() => sending = true);
+    try {
+      await Api.i.multipart('/admin/reports/$tab/${it['id']}/chat', {'message': text.text.trim()}, fileField: 'images[]', files: images);
+      text.clear();
+      images.clear();
+      await _load(bajar: true);
+    } on ApiError catch (e) {
+      if (mounted) toast(context, e.message);
+    } catch (e) {
+      if (mounted) toast(context, '$e');
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  Widget _composer() => SafeArea(
+    top: false,
+    child: Container(
+      padding: const EdgeInsets.all(8),
+      decoration: const BoxDecoration(
+        color: C.bar,
+        border: Border(top: BorderSide(color: C.line)),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (images.isNotEmpty)
+          SizedBox(
+            height: 70,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              for (final f in images)
+                Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Stack(children: [
+                    ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.file(f, width: 62, height: 62, fit: BoxFit.cover)),
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: GestureDetector(
+                        onTap: () => setState(() => images.remove(f)),
+                        child: const CircleAvatar(radius: 10, backgroundColor: Colors.black87, child: Icon(LucideIcons.x, size: 13)),
+                      ),
+                    ),
+                  ]),
+                ),
+            ]),
+          ),
+        Row(children: [
+          IconButton(onPressed: sending ? null : _pick, icon: const Icon(LucideIcons.image, color: C.muted)),
+          Expanded(
+            child: TextField(
+              controller: text,
+              minLines: 1,
+              maxLines: 5,
+              decoration: InputDecoration(
+                hintText: where == 'discord' ? 'Escribe en el hilo…' : 'Escribe una nota…',
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          IconButton.filled(
+            style: IconButton.styleFrom(backgroundColor: C.pink),
+            onPressed: sending ? null : _send,
+            icon: sending
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                : const Icon(LucideIcons.send, color: Colors.white),
+          ),
+        ]),
+      ]),
+    ),
+  );
+
   Future<void> _change(Map<String, dynamic> it, List<Map<String, dynamic>> statuses) async {
     final st = await showModalBottomSheet<String>(
       context: context,
@@ -1171,11 +1296,18 @@ class _ReporteScreenState extends State<ReporteScreen> {
               style: const TextStyle(color: C.muted, fontSize: 12),
             ),
           ]),
+          actions: [
+            TextButton.icon(
+              onPressed: () => _change(it, widget.statuses),
+              icon: const Icon(LucideIcons.refreshCw, size: 16),
+              label: const Text('Estado'),
+            ),
+          ],
         ),
         body: SafeArea(
           child: Column(children: [
             Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), children: [
+              child: ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: SelectableText('${it['title']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17))),
                   const SizedBox(width: 8),
@@ -1218,19 +1350,35 @@ class _ReporteScreenState extends State<ReporteScreen> {
                   ),
                 if ((it['note'] ?? '') != '')
                   _seccion(tab == 'usuarios' ? 'Nota interna' : 'Nota para quien lo reportó', Text('${it['note']}', style: TextStyle(color: C.pink, fontSize: 13.5))),
+                _seccion(
+                  where == 'discord' ? 'Conversación en el hilo de Discord' : 'Conversación del equipo',
+                  !cargado
+                      ? const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
+                      : msgs.isEmpty
+                          ? Text(
+                              where == 'discord' ? 'Aún no hay mensajes en el hilo.' : 'Aún no hay notas. Lo que escribas aquí solo lo ve el equipo.',
+                              style: const TextStyle(color: C.muted, fontSize: 13),
+                            )
+                          : Column(children: [
+                              for (final m in msgs)
+                                ChatBubble(
+                                  mine: m['mine'] == true,
+                                  author: '${m['author']}',
+                                  avatar: m['avatar'] as String?,
+                                  text: '${m['text'] ?? ''}',
+                                  images: (m['images'] as List? ?? []).cast<String>(),
+                                  at: m['at'] as String?,
+                                ),
+                            ]),
+                ),
+                if (where == 'discord')
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Text('Lo que escribas sale en el hilo como tarjeta del equipo y lo ve quien lo reportó.', style: TextStyle(color: C.muted, fontSize: 12)),
+                  ),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _change(it, widget.statuses),
-                  icon: const Icon(LucideIcons.refreshCw, size: 18),
-                  label: const Text('Cambiar estado'),
-                ),
-              ),
-            ),
+            _composer(),
           ]),
         ),
       ),

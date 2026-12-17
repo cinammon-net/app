@@ -361,7 +361,7 @@ class _TicketChatState extends State<TicketChat> {
                     padding: const EdgeInsets.all(14),
                     children: [
                       if ((ticket!['message'] ?? '') != '')
-                        _Bubble(
+                        ChatBubble(
                           mine: !widget.staff,
                           author: widget.staff ? '${ticket!['user'] ?? 'Cliente'}' : 'Tú',
                           text: '${ticket!['message']}',
@@ -369,7 +369,7 @@ class _TicketChatState extends State<TicketChat> {
                           at: ticket!['created_at'] as String?,
                         ),
                       for (final m in msgs)
-                        _Bubble(
+                        ChatBubble(
                           mine: m['mine'] == true,
                           author: '${m['author']}',
                           avatar: m['avatar'] as String?,
@@ -466,8 +466,8 @@ class _TicketChatState extends State<TicketChat> {
   }
 }
 
-class _Bubble extends StatelessWidget {
-  const _Bubble({required this.mine, required this.author, this.avatar, required this.text, required this.images, this.at});
+class ChatBubble extends StatelessWidget {
+  const ChatBubble({super.key, required this.mine, required this.author, this.avatar, required this.text, required this.images, this.at});
   final bool mine;
   final String author;
   final String? avatar;
