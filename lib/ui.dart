@@ -184,8 +184,18 @@ class _LoaderState<T> extends State<Loader<T>> {
 /// de ellas, se abre la pantalla en vez de la web.
 Widget? Function(Uri u)? nativeFor;
 
+/// Enlaces que son una pestaña de la barra de abajo (Inicio, Servidores…): main.dart rellena las dos.
+String? Function(Uri u)? tabFor;
+void Function(String id)? goTab;
+
 Future<void> openUrl(BuildContext context, String url, {String? title, bool external = false}) async {
   final u = Uri.tryParse(url);
+  final tab = u == null || external ? null : tabFor?.call(u);
+  if (tab != null && goTab != null) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    goTab!(tab);
+    return;
+  }
   final native = u == null || external ? null : nativeFor?.call(u);
   if (native != null) {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => native));

@@ -11,6 +11,11 @@ import 'screens/bots_otros.dart';
 import 'screens/comandos_propios.dart';
 import 'screens/plantillas.dart';
 import 'screens/ayuda.dart';
+import 'screens/juegos.dart';
+import 'screens/apidocs.dart';
+import 'screens/recursos.dart';
+import 'screens/minecraft.dart';
+import 'screens/soy.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
 import 'screens/dudas.dart';
@@ -42,6 +47,7 @@ Future<void> main() async {
   }
 
   nativeFor = _native;
+  tabFor = _tab;
   nativeStore = (to, id) => switch (to) {
         'renewals' => const ComprasScreen(),
         'coins' => const TiendaScreen(tab: 1),
@@ -54,6 +60,16 @@ Future<void> main() async {
   await step('temporada', Season.i.loadCached);
   debugPrint('Arranque: dibujando la app');
   runApp(const CinammonApp());
+}
+
+/// Enlaces que son una pestaña de la barra de abajo: la portada de la web es Inicio y el panel, Servidores.
+String? _tab(Uri u) {
+  final h = u.host.toLowerCase();
+  final seg = u.pathSegments.where((x) => x.isNotEmpty).toList();
+  if ((h == 'cinammon.net' || h == 'www.cinammon.net') && (seg.isEmpty || (seg.length == 1 && seg.first == 'dashboard'))) return 'inicio';
+  if (h == 'panel.cinammon.net' && (seg.isEmpty || seg.first == 'servers' || (seg.length == 1 && seg.first == 'dashboard'))) return 'servidores';
+  if ((h == 'cinammon.net' || h == 'www.cinammon.net') && seg.isNotEmpty && seg.first == 'servers') return 'servidores';
+  return null;
 }
 
 /// Enlaces de Cinammon que ya tienen pantalla propia: se abren en la app en vez de la web.
@@ -74,6 +90,47 @@ Widget? _native(Uri u) {
   if (h == 'docs.cinammon.net') {
     final path = seg.join('/').replaceAll(RegExp(r'\.html$'), '');
     return path.isEmpty ? const GuiasScreen() : GuiaScreen(slug: 'docs:$path');
+  }
+  // Minijuegos y guía de la API (1.4.0)
+  if (h == 'juegos.cinammon.net') {
+    final sala = u.queryParameters['sala'] ?? '';
+    return RegExp(r'^[a-z0-9]{4,12}$').hasMatch(sala) ? JuegoSalaScreen(sala: sala) : const JuegosScreen();
+  }
+  if (h == 'api.cinammon.net' || (web && seg.length == 1 && seg.first == 'api-docs')) {
+    return ApiDocsScreen(section: u.fragment.isEmpty ? null : u.fragment);
+  }
+  if (web && seg.join('/') == 'settings/keys') return const ApiClavesScreen();
+  // Soy Cinammon: soy.cinammon.net (mi página) y soy.cinammon.net/<nombre> (la de otra persona)
+  const soyTaken = {'soy', 'api', 'storage', 'build', 'logos', 'login', 'register', 'editar', 'entrar', 'www', 'index', 'public', 'fonts', 'motion', 'pwa', 'og', 'tienda', 'store', 'panel', 'dashboard', 'billing', 'legal', 'bot', 'null', 'undefined', 'servers', 'settings', 'tickets', 'logout', 'admin', 'guias', 'carnet', 'musica', 'babel', 'ranking', 'partners', 'publicidad', 'staff', 'beta', 'vps', 'changelog', 'community', 'users'};
+  Widget? soyNombre(String raw) {
+    final n = raw.startsWith('@') ? raw.substring(1) : raw;
+    if (n.toLowerCase() == 'editar') return SoyScreen(tab: u.fragment == 'plantillas' ? 3 : 0);
+    if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{1,19}$').hasMatch(n) || soyTaken.contains(n.toLowerCase())) return null;
+    return SoyPerfilScreen(nombre: n);
+  }
+  if (h == 'soy.cinammon.net') {
+    if (seg.isEmpty) return const SoyScreen();
+    if (seg.length == 1) return soyNombre(seg.first);
+    return null;
+  }
+  if (web && seg.isNotEmpty) {
+    if (seg.first == 'soy' && (seg.length == 1 || (seg.length == 2 && seg[1] == 'entrar'))) return const SoyScreen();
+    if (seg.length == 1 && seg.first.startsWith('@')) return soyNombre(seg.first);
+  }
+  final mcPanel = web && seg.isNotEmpty && seg.first == 'minecraft-cinammon';
+  if (h == 'minecraft.cinammon.net' || mcPanel) {
+    final rest = mcPanel ? seg.skip(1).toList() : seg;
+    const archivos = {'logo.png', 'pack.zip', 'bailes.zip', 'icono.png', 'paquetes', 'admin'};
+    if (rest.isNotEmpty && archivos.contains(rest.first)) return null;
+    final ver = u.queryParameters['ver'];
+    if (ver == 'obra') return const MinecraftObraScreen();
+    if (ver == 'cuenta' || u.fragment == 'cuenta' || (rest.isNotEmpty && (rest.first == 'cuenta' || rest.first == 'entrar'))) return const MinecraftCuentaScreen();
+    return const MinecraftScreen();
+  }
+  if (h == 'recursos.cinammon.net' || (web && seg.isNotEmpty && seg.first == 'recursos-web')) {
+    final rest = h == 'recursos.cinammon.net' ? seg : seg.skip(1).toList();
+    final sec = rest.isNotEmpty ? rest.first : (u.fragment.isEmpty ? null : u.fragment);
+    return RecursosScreen(seccion: sec);
   }
   // Bots (1.3.0): bot., comandos., plantillas., musica., live., security. y shards. Los sorteos y los eventos siguen en la web
   if (h == 'bot.cinammon.net' && !u.queryParameters.containsKey('sorteo') && !u.queryParameters.containsKey('eventos')) {
@@ -251,6 +308,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    goTab = _go;
     Avisos.i.start(onOpenTicket: (_) => _go('tickets'));
     _loadStaff();
     // Versión nueva: aviso arriba al abrir, al volver a la app y cada 6 horas (no solo al cargar Inicio)
