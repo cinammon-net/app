@@ -8,6 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
 import 'package:cinammon/screens/ayuda.dart';
+import 'package:cinammon/screens/bots.dart';
+import 'package:cinammon/screens/bots_otros.dart';
+import 'package:cinammon/screens/comandos_propios.dart';
+import 'package:cinammon/screens/plantillas.dart';
 import 'package:cinammon/screens/economia.dart';
 import 'package:cinammon/screens/gestion.dart';
 import 'package:cinammon/screens/dudas.dart';
@@ -44,10 +48,13 @@ final tiendaJ = jsonDecode(File('test/tienda.json').readAsStringSync()) as Map<S
 
 final social = jsonDecode(File('test/social.json').readAsStringSync()) as Map<String, dynamic>;
 
+final botsJ = jsonDecode(File('test/datos/bots.json').readAsStringSync()) as Map<String, dynamic>;
+
 final ayudaJ = jsonDecode(File('test/datos/ayuda.json').readAsStringSync()) as Map<String, dynamic>;
 
 Map<String, dynamic> datos(String path) {
   final sp = path.split('?').first;
+  if (botsJ.containsKey(Uri.decodeComponent(path))) return botsJ[Uri.decodeComponent(path)] as Map<String, dynamic>;
   if (ayudaJ.containsKey(Uri.decodeComponent(sp))) return ayudaJ[Uri.decodeComponent(sp)] as Map<String, dynamic>;
   const soc = {'/ranking': 'ranking', '/boosters': 'boosters', '/amigos-de-cinammon': 'amigos', '/etiqueta': 'etiqueta', '/invitaciones': 'invitaciones', '/sugerencias': 'sugerencias', '/resenas': 'resenas', '/postulaciones': 'postulaciones', '/rincon': 'rincon'};
   if (soc.containsKey(sp)) return social[soc[sp]] as Map<String, dynamic>;
@@ -330,6 +337,31 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
   }
 
+  // Bots (1.3.0)
+  const g = '900000000000000000', home = '1190032384096206909';
+  testWidgets('bots', (t) => shot(t, const BotsScreen(), '70-bots'));
+  testWidgets('bots-servidores', (t) => shot(t, const ServidoresBotScreen(), '71-bots-servidores'));
+  testWidgets('bots-resumen', (t) => shot(t, const ServidorBotScreen(g: g, name: 'Servidor'), '72-bots-resumen'));
+  testWidgets('bots-ajustes', (t) => shot(t, const ServidorBotScreen(g: g, name: 'Servidor'), '73-bots-ajustes', then: () => tab(t, 'Ajustes')));
+  testWidgets('bots-modulos', (t) => shot(t, const ServidorBotScreen(g: g, name: 'Servidor'), '74-bots-modulos', then: () => tab(t, 'Módulos')));
+  testWidgets('bots-moderacion', (t) => shot(t, const PaginaBotScreen(g: g, p: 'moderacion', title: 'Moderación y registros'), '75-bots-moderacion'));
+  testWidgets('bots-music', (t) => shot(t, const OtroBotScreen(g: home, b: 'musica', title: 'Cinammon Music'), '76-bots-music'));
+  testWidgets('bots-live', (t) => shot(t, const OtroBotScreen(g: home, b: 'noticias', title: 'Cinammon Live'), '77-bots-live'));
+  testWidgets('bots-security', (t) => shot(t, const OtroBotScreen(g: home, b: 'seguridad', title: 'Cinammon Security'), '78-bots-security'));
+  testWidgets('musica', (t) => shot(t, const MusicaScreen(), '79-musica'));
+  testWidgets('live', (t) => shot(t, const LiveScreen(), '80-live'));
+  testWidgets('security', (t) => shot(t, const SecurityScreen(), '81-security'));
+  testWidgets('shards', (t) => shot(t, const ShardsScreen(), '82-shards'));
+  testWidgets('plantillas', (t) => shot(t, const PlantillasScreen(), '83-plantillas'));
+  testWidgets('plantilla', (t) => shot(t, const PlantillaScreen(code: '16329538', name: 'Plantilla'), '84-plantilla'));
+  testWidgets('cmd-bot', (t) => shot(t, const ComandosBotScreen(), '85-comandos-bot'));
+  testWidgets('cmd-propios', (t) => shot(t, const ComandosPropiosScreen(), '86-comandos-propios'));
+  testWidgets('cmd-servidor', (t) => shot(t, const ComandosServidorScreen(g: g, name: 'Comunidad Aurora'), '87-comandos-servidor'));
+  testWidgets('cmd-editor', (t) => shot(t, const ComandosServidorScreen(g: g, name: 'Comunidad Aurora'), '88-comandos-editor', then: () async {
+    await t.tap(find.text('/normas'));
+    await t.pumpAndSettle();
+  }));
+  testWidgets('notif', (t) => shot(t, const NotifBotScreen(), '89-notif'));
   testWidgets('entrar', (t) => shot(t, LoginScreen(onDone: () {}), '1-entrar'));
   testWidgets('inicio', (t) => shot(t, Shell(onLogout: () {}), '2-inicio'));
   testWidgets('tienda', (t) => shot(t, Shell(onLogout: () {}), '3-tienda', then: () => tab(t, 'Tienda')));

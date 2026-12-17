@@ -6,6 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'api.dart';
 import 'avisos.dart';
 import 'season.dart';
+import 'screens/bots.dart';
+import 'screens/bots_otros.dart';
+import 'screens/comandos_propios.dart';
+import 'screens/plantillas.dart';
 import 'screens/ayuda.dart';
 import 'screens/comunidad.dart';
 import 'screens/cuenta.dart';
@@ -71,6 +75,23 @@ Widget? _native(Uri u) {
     final path = seg.join('/').replaceAll(RegExp(r'\.html$'), '');
     return path.isEmpty ? const GuiasScreen() : GuiaScreen(slug: 'docs:$path');
   }
+  // Bots (1.3.0): bot., comandos., plantillas., musica., live., security. y shards. Los sorteos y los eventos siguen en la web
+  if (h == 'bot.cinammon.net' && !u.queryParameters.containsKey('sorteo') && !u.queryParameters.containsKey('eventos')) {
+    if (seg.isEmpty) return const BotsScreen();
+    if (seg.first == 'dashboard') return const ServidoresBotScreen();
+  }
+  final bots = switch (h) {
+    'comandos.cinammon.net' => const ComandosPropiosScreen(),
+    'plantillas.cinammon.net' when seg.isEmpty => const PlantillasScreen(),
+    'musica.cinammon.net' when seg.isEmpty => const MusicaScreen(),
+    'live.cinammon.net' when seg.isEmpty => const LiveScreen(),
+    'security.cinammon.net' when seg.isEmpty => const SecurityScreen(),
+    'shards.cinammon.net' when seg.isEmpty => const ShardsScreen(),
+    _ when web && seg.length == 1 && seg.first == 'musica' => const MusicaScreen(),
+    _ when web && seg.length == 1 && seg.first == 'bot' => const BotsScreen(),
+    _ => null,
+  };
+  if (bots != null) return bots;
   if (web && seg.isNotEmpty) {
     const legalViejo = {'terms': 'terminos', 'privacy': 'privacidad', 'sponsors': 'patrocinadores'};
     final w = switch (seg.first) {
