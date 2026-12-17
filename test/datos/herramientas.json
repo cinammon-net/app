@@ -1,0 +1,418 @@
+{
+ "/correos": {
+  "tienda": true,
+  "mails": [
+   {
+    "source": "billing",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "to": "lucia@ejemplo.com",
+    "subject": "Pago recibido · CIN-202612-0031",
+    "label": "Pago confirmado",
+    "sent_at": "2026-12-17T15:29:00Z"
+   },
+   {
+    "source": "panel",
+    "uuid": "00000000-0000-4000-8000-000000000002",
+    "to": "lucia@ejemplo.com",
+    "subject": "Tu servidor «Aurora SMP» está listo",
+    "label": "Servidor nuevo",
+    "sent_at": "2026-12-16T18:29:00Z"
+   },
+   {
+    "source": "panel",
+    "uuid": "00000000-0000-4000-8000-000000000003",
+    "to": "lucia@ejemplo.com",
+    "subject": "Respuesta a tu ticket #41",
+    "label": "Soporte",
+    "sent_at": "2026-12-15T18:29:00Z"
+   },
+   {
+    "source": "billing",
+    "uuid": "00000000-0000-4000-8000-000000000004",
+    "to": "lucia@ejemplo.com",
+    "subject": "Pedido creado · factura CIN-202612-0031",
+    "label": "Pedido",
+    "sent_at": "2026-12-15T16:29:00Z"
+   },
+   {
+    "source": "panel",
+    "uuid": "00000000-0000-4000-8000-000000000005",
+    "to": "lucia@ejemplo.com",
+    "subject": "Nuevo inicio de sesión en tu cuenta de Cinammon",
+    "label": "Aviso",
+    "sent_at": "2026-12-11T18:29:00Z"
+   },
+   {
+    "source": "panel",
+    "uuid": "00000000-0000-4000-8000-000000000006",
+    "to": "lucia@ejemplo.com",
+    "subject": "¡Bienvenida a Cinammon!",
+    "label": "Bienvenida",
+    "sent_at": "2026-11-17T18:29:00Z"
+   }
+  ]
+ },
+ "/correos/billing/00000000-0000-4000-8000-000000000001": {
+  "title": "Pago recibido",
+  "kicker": "Pago confirmado",
+  "color": "#f59e0b",
+  "foot": [
+   "Panel · Tienda · Discord · cinammon.net",
+   "Recibes este correo por tu cuenta en Cinammon Network. Si tienes cualquier duda, responde a este mensaje y te contestamos."
+  ],
+  "blocks": [
+   {
+    "t": "p",
+    "r": [
+     {
+      "x": "Hola, Lucía. Hemos recibido el pago de la factura "
+     },
+     {
+      "x": "CIN-202612-0031",
+      "b": 1
+     },
+     {
+      "x": "."
+     }
+    ]
+   },
+   {
+    "t": "table",
+    "rows": [
+     [
+      "Concepto",
+      "Importe",
+      "Método"
+     ],
+     [
+      "Servidor Iron · mensual",
+      "3,99 €",
+      "Bizum"
+     ]
+    ]
+   },
+   {
+    "t": "p",
+    "r": [
+     {
+      "x": "Tu servidor «Aurora SMP» sigue encendido hasta el 17/01/2027."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "r": [
+     {
+      "x": "Próxima renovación: 17/01/2027."
+     }
+    ]
+   },
+   {
+    "t": "btn",
+    "x": "Ir al panel",
+    "u": "https://panel.cinammon.net/servers"
+   },
+   {
+    "t": "p",
+    "r": [
+     {
+      "x": "Gracias por confiar en Cinammon Network."
+     }
+    ]
+   }
+  ]
+ },
+ "/claves": {
+  "codigo": false,
+  "max": 300,
+  "minutos": 15,
+  "lista": [
+   {
+    "id": 1,
+    "nombre": "Correo de Gmail",
+    "usuario": "lucia@ejemplo.com",
+    "web": "https://mail.google.com",
+    "rota": false
+   },
+   {
+    "id": 2,
+    "nombre": "Discord",
+    "usuario": "lucia_aurora",
+    "web": "https://discord.com",
+    "rota": false
+   },
+   {
+    "id": 3,
+    "nombre": "Netflix",
+    "usuario": "lucia@ejemplo.com",
+    "web": "",
+    "rota": false
+   },
+   {
+    "id": 4,
+    "nombre": "Panel de mi router",
+    "usuario": "admin",
+    "web": "http://192.168.1.1",
+    "rota": false
+   },
+   {
+    "id": 5,
+    "nombre": "Servidor Aurora (RCON)",
+    "usuario": "",
+    "web": "",
+    "rota": false
+   },
+   {
+    "id": 6,
+    "nombre": "Steam",
+    "usuario": "luciagamer",
+    "web": "https://store.steampowered.com",
+    "rota": false
+   }
+  ]
+ },
+ "/crear-web": {
+  "allowed": true,
+  "left": {
+   "new": 2,
+   "changes": 13,
+   "month": false
+  },
+  "limits": {
+   "new": 2,
+   "changes": 15
+  },
+  "from": 1.49,
+  "sites": [
+   {
+    "id": 12,
+    "title": "Aurora SMP",
+    "status": "ready",
+    "updated": "2026-12-17T16:29:00Z",
+    "share": "https://panel.cinammon.net/crear-web/v/abcdefghijklmnopqrstuvwx"
+   },
+   {
+    "id": 9,
+    "title": "Portfolio de dibujos",
+    "status": "ready",
+    "updated": "2026-12-14T18:29:00Z",
+    "share": "https://panel.cinammon.net/crear-web/v/bcdefghijklmnopqrstuvwxy"
+   }
+  ]
+ },
+ "/crear-web/12": {
+  "status": "ready",
+  "title": "Aurora SMP",
+  "id": 12,
+  "updated": "2026-12-17T16:29:00Z",
+  "share": "https://panel.cinammon.net/crear-web/v/abcdefghijklmnopqrstuvwx",
+  "chars": 0,
+  "left": {
+   "new": 2,
+   "changes": 13,
+   "month": false
+  },
+  "error": null,
+  "plans": [
+   {
+    "name": "Web Start",
+    "price": 1.49,
+    "storage": 5,
+    "features": [
+     "1 web",
+     "SSL gratis",
+     "Dominio propio"
+    ],
+    "popular": false
+   },
+   {
+    "name": "Web Plus",
+    "price": 2.99,
+    "storage": 15,
+    "features": [
+     "3 webs",
+     "SSL gratis",
+     "Copias diarias"
+    ],
+    "popular": true
+   }
+  ],
+  "history": [
+   {
+    "role": "user",
+    "kind": "text",
+    "text": "Una web para mi servidor de Minecraft con la IP, las normas y un botón a Discord. Colores verdes y estilo bosque.",
+    "at": "2026-12-17T15:29:00Z"
+   },
+   {
+    "role": "ai",
+    "kind": "text",
+    "text": "Aquí tienes tu web: portada con la IP para copiarla, las normas en tarjetas y un botón grande para entrar al Discord.",
+    "at": "2026-12-17T15:29:00Z"
+   },
+   {
+    "role": "user",
+    "kind": "text",
+    "text": "Añade una sección con el horario de eventos de los sábados.",
+    "at": "2026-12-17T16:29:00Z"
+   },
+   {
+    "role": "ai",
+    "kind": "text",
+    "text": "Hecho: nueva sección «Eventos» con el horario de los sábados debajo de las normas.",
+    "at": "2026-12-17T16:29:00Z"
+   }
+  ]
+ },
+ "/beta": {
+  "tester": {
+   "number": "#014",
+   "status": "active",
+   "points": 11,
+   "via": "web",
+   "joined_at": "2026-11-27T18:29:00Z",
+   "opinions": 7,
+   "pro": false,
+   "pro_trial_until": null,
+   "rank": {
+    "label": "Ayudante de laboratorio",
+    "color": "#22d3ee",
+    "min": 5,
+    "next": {
+     "label": "Investigador",
+     "min": 15,
+     "color": "#a855f7"
+    }
+   }
+  },
+  "active": true,
+  "staff": false,
+  "owner": false,
+  "linked": true,
+  "testers": 6,
+  "ranks": [
+   {
+    "label": "Becario",
+    "min": 0,
+    "color": "#a3e635"
+   },
+   {
+    "label": "Ayudante de laboratorio",
+    "min": 5,
+    "color": "#22d3ee"
+   },
+   {
+    "label": "Investigador",
+    "min": 15,
+    "color": "#a855f7"
+   },
+   {
+    "label": "Científico jefe",
+    "min": 40,
+    "color": "#fbbf24"
+   }
+  ],
+  "live": [
+   {
+    "id": 21,
+    "title": "La app: crear cuenta sin salir",
+    "summary": "Ahora puedes crear tu cuenta y recuperar la contraseña dentro de la app, con un código al correo.",
+    "how": "Cierra sesión en un móvil de prueba, pulsa «Crear una cuenta gratis» y sigue los pasos.",
+    "area": "Web",
+    "url": "",
+    "live": true,
+    "ends_at": "2026-12-23T18:29:00Z",
+    "closed_at": null,
+    "starter": false,
+    "counts": {
+     "ok": 4,
+     "bug": 1,
+     "idea": 2,
+     "total": 7
+    },
+    "mine": {
+     "verdict": "ok",
+     "note": "Me llegó el código en 10 segundos.",
+     "useful": false
+    }
+   },
+   {
+    "id": 20,
+    "title": "Mascotas: escapadas con la flauta dorada",
+    "summary": "Las mascotas pueden irse de escapada y volver con objetos.",
+    "how": "Usa /mascota y pulsa «Escapada».",
+    "area": "Bot de Discord",
+    "url": "",
+    "live": true,
+    "ends_at": null,
+    "closed_at": null,
+    "starter": false,
+    "counts": {
+     "ok": 2,
+     "bug": 0,
+     "idea": 1,
+     "total": 3
+    },
+    "mine": null
+   }
+  ],
+  "past": [
+   {
+    "id": 18,
+    "title": "Panel: carpetas de servidores",
+    "summary": "Ordena tus servidores en carpetas arrastrándolos.",
+    "how": "",
+    "area": "Panel",
+    "url": "",
+    "live": false,
+    "ends_at": null,
+    "closed_at": "2026-12-08T18:29:00Z",
+    "starter": false,
+    "counts": {
+     "ok": 6,
+     "bug": 2,
+     "idea": 3,
+     "total": 11
+    },
+    "mine": {
+     "verdict": "bug",
+     "note": "Al arrastrar en el móvil se movía la página.",
+     "useful": true
+    }
+   }
+  ],
+  "puzzle": null,
+  "blocked": null
+ },
+ "/beta/pro": {
+  "tester": true,
+  "pro": false,
+  "trial_until": null,
+  "status": null,
+  "open": false,
+  "reqs": [
+   {
+    "label": "Carnet del laboratorio activo",
+    "ok": true
+   },
+   {
+    "label": "Rango Investigador (15 probetas). Tienes 11",
+    "ok": false
+   },
+   {
+    "label": "14 días en el laboratorio. Llevas 20",
+    "ok": true
+   },
+   {
+    "label": "Cuenta web con Discord vinculado",
+    "ok": true
+   }
+  ],
+  "meets": false,
+  "blocked": null,
+  "wait": null,
+  "exam": null,
+  "agreement": [],
+  "name": "Lucía"
+ }
+}

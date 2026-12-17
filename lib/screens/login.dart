@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import 'alta.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.onDone});
@@ -236,8 +237,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       else ...[
                         OutlinedButton.icon(onPressed: busy ? null : browser, icon: const Icon(LucideIcons.externalLink), label: const Text('Entrar con el navegador (Discord)')),
                         const SizedBox(height: 4),
-                        TextButton(onPressed: () => openUrl(context, 'https://panel.cinammon.net/forgot-password'), child: const Text('¿Has olvidado la contraseña?')),
-                        TextButton(onPressed: () => openUrl(context, 'https://panel.cinammon.net/register'), child: const Text('Crear una cuenta gratis')),
+                        // Sin salir de la app (1.5.0): con un código al correo
+                        TextButton(
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RecuperarScreen(onDone: widget.onDone, email: email.text.trim()))),
+                          child: const Text('¿Has olvidado la contraseña?'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RegistroScreen(onDone: widget.onDone))),
+                          child: const Text('Crear una cuenta gratis'),
+                        ),
                       ],
                     ],
                   ),

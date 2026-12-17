@@ -7,6 +7,7 @@ import 'ayuda.dart';
 import '../update.dart';
 import '../web.dart';
 import 'ajustes.dart';
+import 'herramientas.dart';
 import 'pagar.dart';
 
 /// Cuenta: perfil, insignias, carnet, ajustes y cerrar sesión.
@@ -95,6 +96,12 @@ class CuentaScreen extends StatelessWidget {
               onTap: () => ir(const SeguridadScreen()),
             ),
             _Item(icon: LucideIcons.messageCircle, label: u['discord_linked'] == true ? 'Discord vinculado' : 'Vincular Discord', onTap: () => ir(const DiscordScreen())),
+            // 1.5.0: sin abrir la web
+            const SectionTitle('Herramientas'),
+            _Item(icon: LucideIcons.mail, label: 'Mis correos', onTap: () => ir(const CorreosScreen())),
+            _Item(icon: LucideIcons.lockKeyhole, label: 'Contraseñas guardadas', onTap: () => ir(const ClavesScreen())),
+            _Item(icon: LucideIcons.sparkles, label: 'Crear web con IA', onTap: () => ir(const CrearWebScreen())),
+            _Item(icon: LucideIcons.flaskConical, label: 'Laboratorio beta', onTap: () => ir(const BetaScreen())),
             const SectionTitle('Ayuda'),
             _Item(icon: LucideIcons.lifeBuoy, label: 'Centro de ayuda: guías, novedades y fallos', onTap: () => ir(const AyudaScreen())),
             _Item(icon: LucideIcons.bug, label: 'Reportar un fallo', onTap: () => ir(const FallosScreen())),

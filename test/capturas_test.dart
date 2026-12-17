@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
 import 'package:cinammon/screens/ayuda.dart';
+import 'package:cinammon/screens/alta.dart';
+import 'package:cinammon/screens/herramientas.dart';
 import 'package:cinammon/screens/bots.dart';
 import 'package:cinammon/screens/bots_otros.dart';
 import 'package:cinammon/screens/comandos_propios.dart';
@@ -52,10 +54,13 @@ final botsJ = jsonDecode(File('test/datos/bots.json').readAsStringSync()) as Map
 
 final ayudaJ = jsonDecode(File('test/datos/ayuda.json').readAsStringSync()) as Map<String, dynamic>;
 
+final herrJ = jsonDecode(File('test/datos/herramientas.json').readAsStringSync()) as Map<String, dynamic>;
+
 Map<String, dynamic> datos(String path) {
   final sp = path.split('?').first;
   if (botsJ.containsKey(Uri.decodeComponent(path))) return botsJ[Uri.decodeComponent(path)] as Map<String, dynamic>;
   if (ayudaJ.containsKey(Uri.decodeComponent(sp))) return ayudaJ[Uri.decodeComponent(sp)] as Map<String, dynamic>;
+  if (herrJ.containsKey(sp)) return herrJ[sp] as Map<String, dynamic>;
   const soc = {'/ranking': 'ranking', '/boosters': 'boosters', '/amigos-de-cinammon': 'amigos', '/etiqueta': 'etiqueta', '/invitaciones': 'invitaciones', '/sugerencias': 'sugerencias', '/resenas': 'resenas', '/postulaciones': 'postulaciones', '/rincon': 'rincon'};
   if (soc.containsKey(sp)) return social[soc[sp]] as Map<String, dynamic>;
   if (sp == '/admin/reports/fallos/7/chat') {
@@ -373,6 +378,16 @@ void main() {
     await t.pumpAndSettle();
   }));
   testWidgets('notif', (t) => shot(t, const NotifBotScreen(), '89-notif'));
+  // Herramientas y crear cuenta (1.5.0)
+  testWidgets('correos', (t) => shot(t, const CorreosScreen(), '90-correos'));
+  testWidgets('correo', (t) => shot(t, const CorreoScreen(source: 'billing', uuid: '00000000-0000-4000-8000-000000000001', subject: 'Pago recibido · CIN-202612-0031'), '91-correo'));
+  testWidgets('claves', (t) => shot(t, const ClavesScreen(), '92-claves'));
+  testWidgets('crear-web', (t) => shot(t, const CrearWebScreen(), '93-crear-web'));
+  testWidgets('crear-web-sitio', (t) => shot(t, const CrearWebSitioScreen(id: 12), '94-crear-web-sitio'));
+  testWidgets('beta', (t) => shot(t, const BetaScreen(), '95-beta'));
+  testWidgets('beta-pro', (t) => shot(t, const BetaProScreen(), '96-beta-pro'));
+  testWidgets('registro', (t) => shot(t, RegistroScreen(onDone: () {}), '97-registro'));
+  testWidgets('recuperar', (t) => shot(t, RecuperarScreen(onDone: () {}), '98-recuperar'));
   testWidgets('entrar', (t) => shot(t, LoginScreen(onDone: () {}), '1-entrar'));
   testWidgets('inicio', (t) => shot(t, Shell(onLogout: () {}), '2-inicio'));
   testWidgets('tienda', (t) => shot(t, Shell(onLogout: () {}), '3-tienda', then: () => tab(t, 'Tienda')));

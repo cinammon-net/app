@@ -12,6 +12,7 @@ import 'screens/comandos_propios.dart';
 import 'screens/plantillas.dart';
 import 'screens/ayuda.dart';
 import 'screens/juegos.dart';
+import 'screens/herramientas.dart';
 import 'screens/apidocs.dart';
 import 'screens/recursos.dart';
 import 'screens/minecraft.dart';
@@ -161,6 +162,14 @@ Widget? _native(Uri u) {
       'legal' when seg.length == 1 => const LegalScreen(),
       'legal' when seg.length == 2 => LegalDocScreen(slug: seg[1]),
       'terms' || 'privacy' || 'sponsors' => LegalDocScreen(slug: legalViejo[seg.first]!),
+      // Herramientas de la cuenta (1.5.0): correos, contraseñas, crear web con IA y laboratorio beta
+      'correos' when seg.length == 1 => const CorreosScreen(),
+      'correos' when seg.length == 3 && (seg[1] == 'panel' || seg[1] == 'billing') => CorreoScreen(source: seg[1], uuid: seg[2]),
+      'claves' when seg.length == 1 => const ClavesScreen(),
+      'crear-web' when seg.length == 1 => const CrearWebScreen(),
+      'crear-web' when seg.length == 2 && int.tryParse(seg[1]) != null => CrearWebSitioScreen(id: int.parse(seg[1])),
+      'beta' when seg.length == 1 => const BetaScreen(),
+      'beta' when seg.length == 2 && seg[1] == 'pro' => const BetaProScreen(),
       _ => null,
     };
     if (w != null) return w;

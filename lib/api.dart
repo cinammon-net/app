@@ -117,6 +117,15 @@ class Api {
     await _save(j['token'] as String);
   }
 
+  /// Crear cuenta o cambiar la contraseña (1.5.0): la respuesta trae la sesión, o el «challenge» si pide 2FA.
+  Future<String?> session(Map<String, dynamic> j) async {
+    if (j['two_factor'] == true) return j['challenge'] as String;
+    await _save(j['token'] as String);
+    return null;
+  }
+
+  String get device => _device;
+
   /// Entrar con el navegador (cuentas de Discord): la web confirma el código y la app recoge el token.
   Future<Map<String, dynamic>> deviceStart() =>
       post('/login/device', {'device': _device});

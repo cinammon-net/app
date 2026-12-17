@@ -1094,6 +1094,22 @@ class _BloquesState extends State<Bloques> {
               ),
             ),
           );
+        // Correos (1.5.0): el botón del correo y sus imágenes grandes
+        case 'btn':
+          final url = '${b['u']}';
+          out.add(
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Center(child: FilledButton(onPressed: () => openUrl(context, url), child: Text('${b['x']}'))),
+            ),
+          );
+        case 'img':
+          out.add(
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network('${b['u']}', width: double.infinity, fit: BoxFit.fitWidth, errorBuilder: (_, _, _) => const SizedBox.shrink())),
+            ),
+          );
         case 'table':
           final rows = (b['rows'] as List? ?? []).map((r) => (r as List).map((e) => '$e').toList()).toList();
           if (rows.isEmpty) break;
