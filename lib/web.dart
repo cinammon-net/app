@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'api.dart';
+import 'screens/bots.dart' show ServidorBotScreen;
+import 'screens/bots_otros.dart' show OtroBotScreen;
 import 'ui.dart';
 
 /// Las webs de Cinammon se abren dentro de la app: en móvil y Mac con webview_flutter, en Windows con WebView2
@@ -136,9 +138,17 @@ class WebsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Webs de Cinammon', style: TextStyle(fontWeight: FontWeight.w800))),
         body: Loader<Map<String, dynamic>>(
-          load: () => Api.i.get('/webs'),
+          load: () async {
+            final d = await Api.i.get('/webs');
+            // Dónde está puesto cada bot (2026-12-17, «que se mostrara si ya está puesto»). Sin Discord vinculado, nada.
+            try {
+              d['bots'] = await Api.i.get('/bot/servidores');
+            } catch (_) {}
+            return d;
+          },
           builder: (context, d, reload) {
             final groups = (d['groups'] as List? ?? []).cast<Map<String, dynamic>>();
+            final bots = d['bots'] as Map<String, dynamic>?;
             return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
               SectionTitle('Panel'),
               _Tile(name: 'Panel de servidores', icon: LucideIcons.server, url: 'https://panel.cinammon.net'),
@@ -146,11 +156,12 @@ class WebsScreen extends StatelessWidget {
                 SectionTitle('${g['title']}'),
                 GridView(
                   // Botones de la misma altura en el móvil y en el ordenador
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisExtent: 52, mainAxisSpacing: 8, crossAxisSpacing: 8),
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisExtent: bots != null && g['title'] == 'Bots' ? 64 : 52, mainAxisSpacing: 8, crossAxisSpacing: 8),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    for (final w in (g['webs'] as List).cast<Map<String, dynamic>>()) _Tile(name: '${w['name']}', icon: icon('${w['icon']}'), url: '${w['url']}', grid: true),
+                    for (final w in (g['webs'] as List).cast<Map<String, dynamic>>())
+                      _Tile(name: '${w['name']}', icon: icon('${w['icon']}'), url: '${w['url']}', grid: true, bot: _botDe('${w['host']}'), bots: bots),
                   ],
                 ),
               ],
@@ -160,23 +171,102 @@ class WebsScreen extends StatelessWidget {
       );
 }
 
+/// Clave del bot en /bot/servidores (presence) y nombre de su pantalla, según la web.
+(String, String)? _botDe(String host) => switch (host) {
+      'bot.cinammon.net' => ('bot', 'Cinammon'),
+      'musica.cinammon.net' => ('musica', 'Cinammon Music'),
+      'live.cinammon.net' => ('live', 'Cinammon Live'),
+      'security.cinammon.net' => ('security', 'Cinammon Security'),
+      _ => null,
+    };
+
 class _Tile extends StatelessWidget {
-  const _Tile({required this.name, required this.icon, required this.url, this.grid = false});
+  const _Tile({required this.name, required this.icon, required this.url, this.grid = false, this.bot, this.bots});
   final String name;
   final IconData icon;
   final String url;
   final bool grid;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(bottom: grid ? 0 : 8),
-        child: Box(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          onTap: () => openUrl(context, url, title: name),
-          child: Row(children: [
-            Icon(icon, color: C.pink, size: 20),
-            const SizedBox(width: 10),
-            Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+  final (String, String)? bot;
+  final Map<String, dynamic>? bots;
+
+  /// Tus servidores donde está puesto este bot.
+  List<Map<String, dynamic>> get _puesto {
+    if (bot == null || bots == null) return const [];
+    final pres = (bots!['presence'] as Map?) ?? const {};
+    return ((bots!['servers'] as List?) ?? const []).cast<Map<String, dynamic>>().where((s) => (pres['${s['id']}'] as Map?)?[bot!.$1] == true).toList();
+  }
+
+  void _abrir(BuildContext context, Map<String, dynamic> s) {
+    final g = '${s['id']}', n = '${s['name']}';
+    final b = {'musica': 'musica', 'live': 'noticias', 'security': 'seguridad'}[bot!.$1];
+    Navigator.push(context, MaterialPageRoute(builder: (_) => b == null ? ServidorBotScreen(g: g, name: n) : OtroBotScreen(g: g, b: b, title: '${bot!.$2} · $n')));
+  }
+
+  Future<void> _tap(BuildContext context, List<Map<String, dynamic>> puesto) async {
+    if (puesto.isEmpty) return openUrl(context, url, title: name);
+    if (puesto.length == 1) return _abrir(context, puesto.first);
+    final s = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      backgroundColor: C.card,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(padding: const EdgeInsets.all(16), child: Text('${bot!.$2} está en estos servidores', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+            for (final s in puesto)
+              ListTile(
+                leading: Avatar(url: s['icon'] as String?, name: '${s['name']}', size: 36),
+                title: Text('${s['name']}'),
+                subtitle: s['members'] != null ? Text('${s['members']} miembros', style: const TextStyle(color: C.muted)) : null,
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () => Navigator.pop(c, s),
+              ),
+            ListTile(
+              leading: Icon(LucideIcons.globe, color: C.pink),
+              title: Text('Abrir la web de $name'),
+              onTap: () {
+                Navigator.pop(c);
+                openUrl(context, url, title: name);
+              },
+            ),
           ]),
         ),
-      );
+      ),
+    );
+    if (s != null && context.mounted) _abrir(context, s);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final puesto = _puesto;
+    final estado = bot != null && bots != null;
+    return Padding(
+      padding: EdgeInsets.only(bottom: grid ? 0 : 8),
+      child: Box(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        onTap: () => _tap(context, puesto),
+        child: Row(children: [
+          Icon(icon, color: C.pink, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+              if (estado)
+                Row(children: [
+                  if (puesto.isNotEmpty) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(LucideIcons.circleCheck, size: 12, color: C.green)),
+                  Flexible(
+                    child: Text(
+                      puesto.isEmpty ? 'Sin poner' : (puesto.length == 1 ? 'Puesto en ${puesto.first['name']}' : 'Puesto en ${puesto.length} servidores'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, color: puesto.isEmpty ? C.muted : C.green),
+                    ),
+                  ),
+                ]),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
 }
