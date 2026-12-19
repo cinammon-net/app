@@ -6,8 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'api.dart';
-import 'screens/bots.dart' show ServidorBotScreen;
-import 'screens/bots_otros.dart' show OtroBotScreen;
 import 'ui.dart';
 
 /// Las webs de Cinammon se abren dentro de la app: en móvil y Mac con webview_flutter, en Windows con WebView2
@@ -196,46 +194,6 @@ class _Tile extends StatelessWidget {
     return ((bots!['servers'] as List?) ?? const []).cast<Map<String, dynamic>>().where((s) => (pres['${s['id']}'] as Map?)?[bot!.$1] == true).toList();
   }
 
-  void _abrir(BuildContext context, Map<String, dynamic> s) {
-    final g = '${s['id']}', n = '${s['name']}';
-    final b = {'musica': 'musica', 'live': 'noticias', 'security': 'seguridad'}[bot!.$1];
-    Navigator.push(context, MaterialPageRoute(builder: (_) => b == null ? ServidorBotScreen(g: g, name: n) : OtroBotScreen(g: g, b: b, title: '${bot!.$2} · $n')));
-  }
-
-  Future<void> _tap(BuildContext context, List<Map<String, dynamic>> puesto) async {
-    if (puesto.isEmpty) return openUrl(context, url, title: name);
-    if (puesto.length == 1) return _abrir(context, puesto.first);
-    final s = await showModalBottomSheet<Map<String, dynamic>>(
-      context: context,
-      backgroundColor: C.card,
-      isScrollControlled: true,
-      builder: (c) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(padding: const EdgeInsets.all(16), child: Text('${bot!.$2} está en estos servidores', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
-            for (final s in puesto)
-              ListTile(
-                leading: Avatar(url: s['icon'] as String?, name: '${s['name']}', size: 36),
-                title: Text('${s['name']}'),
-                subtitle: s['members'] != null ? Text('${s['members']} miembros', style: const TextStyle(color: C.muted)) : null,
-                trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                onTap: () => Navigator.pop(c, s),
-              ),
-            ListTile(
-              leading: Icon(LucideIcons.globe, color: C.pink),
-              title: Text('Abrir la web de $name'),
-              onTap: () {
-                Navigator.pop(c);
-                openUrl(context, url, title: name);
-              },
-            ),
-          ]),
-        ),
-      ),
-    );
-    if (s != null && context.mounted) _abrir(context, s);
-  }
-
   @override
   Widget build(BuildContext context) {
     final puesto = _puesto;
@@ -244,7 +202,9 @@ class _Tile extends StatelessWidget {
       padding: EdgeInsets.only(bottom: grid ? 0 : 8),
       child: Box(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        onTap: () => _tap(context, puesto),
+        // Siempre a su sección (1.8.1, «en la sección de bots ¿por qué no puedo acceder?»): antes salía la lista de
+        // servidores y la entrada quedaba al final. Cada servidor se ajusta dentro, en «Tus servidores».
+        onTap: () => openUrl(context, url, title: name),
         child: Row(children: [
           Icon(icon, color: C.pink, size: 20),
           const SizedBox(width: 10),
@@ -256,7 +216,7 @@ class _Tile extends StatelessWidget {
                   if (puesto.isNotEmpty) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(LucideIcons.circleCheck, size: 12, color: C.green)),
                   Flexible(
                     child: Text(
-                      puesto.isEmpty ? 'Sin poner' : (puesto.length == 1 ? 'Puesto en ${puesto.first['name']}' : 'Puesto en ${puesto.length} servidores'),
+                      puesto.isEmpty ? 'Sin poner' : (puesto.length == 1 ? 'Puesto en ${puesto.first['name']}' : 'En ${puesto.length} de tus servidores'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11.5, color: puesto.isEmpty ? C.muted : C.green),
