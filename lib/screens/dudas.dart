@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 
 /// Dudas de la comunidad (1.1.1): las mismas preguntas que cinammon.net/dudas y #soporte de Discord.
@@ -213,7 +214,7 @@ class _DudaScreenState extends State<DudaScreen> {
                       Avatar(url: _m(q['author'])['avatar'] as String?, name: '${_m(q['author'])['name']}', size: 22),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text('${_m(q['author'])['name']} · ${q['category_label']} · ${ago('${q['at']}')} · ${q['views']} vistas', style: const TextStyle(color: C.muted, fontSize: 12)),
+                        child: _Autor(_m(q['author']), '${q['category_label']} · ${ago('${q['at']}')} · ${q['views']} vistas'),
                       ),
                     ],
                   ),
@@ -273,7 +274,7 @@ class _DudaScreenState extends State<DudaScreen> {
                                 Avatar(url: _m(a['author'])['avatar'] as String?, name: '${_m(a['author'])['name']}', size: 22),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text('${_m(a['author'])['name']} · ${ago('${a['at']}')}', style: const TextStyle(color: C.muted, fontSize: 12)),
+                                  child: _Autor(_m(a['author']), ago('${a['at']}')),
                                 ),
                                 if (a['best'] == true)
                                   const Text(
@@ -423,4 +424,22 @@ class _NuevaDudaScreenState extends State<NuevaDudaScreen> {
       ],
     ),
   );
+}
+
+/// Autor con su letra de Discord y, detrás, los datos en gris.
+class _Autor extends StatelessWidget {
+  const _Autor(this.a, this.datos);
+  final Map<String, dynamic> a;
+  final String datos;
+  @override
+  Widget build(BuildContext context) {
+    const gris = TextStyle(color: C.muted, fontSize: 12);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Nombre('${a['name']}', foto: a['avatar'], style: gris),
+        Text(' · $datos', style: gris),
+      ],
+    );
+  }
 }

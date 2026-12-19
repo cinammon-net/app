@@ -180,9 +180,10 @@ class _Num extends StatelessWidget {
 /* ================================================================== eventos */
 
 /// Quitar el formato de Discord que no se puede pintar aquí (marcas de hora, menciones) para la vista previa.
-String _limpio(String s) => s
+String _limpio(String s, [Map<String, dynamic> nombres = const {}]) => s
+    .replaceAllMapped(RegExp(r'<@!?(\d+)>'), (m) => '@${nombres[m[1]] ?? 'usuario'}')
     .replaceAllMapped(RegExp(r'<t:(\d+)(?::[a-zA-Z])?>'), (m) => _cuando(int.parse(m[1]!) * 1000))
-    .replaceAll(RegExp(r'<@[!&]?\d+>'), '@alguien')
+    .replaceAll(RegExp(r'<@&\d+>'), '@rol')
     .replaceAll(RegExp(r'<#\d+>'), '#canal')
     .replaceAll(RegExp(r'<a?:(\w+):\d+>'), ':\$1:')
     .replaceAll(RegExp(r'\*\*|__|~~'), '');
@@ -204,6 +205,7 @@ class _EventosScreenState extends State<EventosScreen> {
       load: () async => botOk(await Api.i.get('/bot/eventos')),
       builder: (context, d, reload) {
         final evs = _l(d['events']);
+        final nom = d['menciones'] is Map ? (d['menciones'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
@@ -229,11 +231,11 @@ class _EventosScreenState extends State<EventosScreen> {
                     },
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        Expanded(child: Text(_limpio('${e['title']}'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                        Expanded(child: Text(_limpio('${e['title']}', nom), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
                         const Icon(LucideIcons.pencil, size: 17, color: C.muted),
                       ]),
                       const SizedBox(height: 4),
-                      Text(_limpio('${'${e['sum'] ?? ''}'.trim().isNotEmpty ? e['sum'] : e['body'] ?? ''}'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, height: 1.4)),
+                      Text(_limpio('${'${e['sum'] ?? ''}'.trim().isNotEmpty ? e['sum'] : e['body'] ?? ''}', nom), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted, height: 1.4)),
                       const SizedBox(height: 8),
                       Row(children: [
                         const Icon(LucideIcons.users, size: 15, color: C.cyan),

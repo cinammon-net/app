@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 
 /// Webs de la comunidad con pantalla propia (1.1.4): ranking de niveles, boosters, amigos de Cinammon,
@@ -263,11 +264,7 @@ class _FilaRanking extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${r['name']}${r['me'] == true ? ' (tú)' : ''}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  Nombre('${r['name']}', foto: r['avatar'], sufijo: r['me'] == true ? ' (tú)' : '', style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text('Nivel ${r['level']}${r['rango'] != null ? ' · ${r['rango']}' : ''}', style: const TextStyle(color: C.muted, fontSize: 12)),
                 ],
@@ -411,11 +408,7 @@ class _Booster extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${b['name']}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color),
+                        Nombre('${b['name']}', foto: b['avatar'], style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color),
                         ),
                         if (b['username'] != null) Text('@${b['username']}', style: const TextStyle(color: C.muted, fontSize: 12)),
                         if (b['since'] != null) Text('Desde el ${_fecha('${b['since']}')}', style: const TextStyle(color: C.muted, fontSize: 12)),
@@ -481,11 +474,7 @@ class AmigosCinammonScreen extends StatelessWidget {
                       children: [
                         Avatar(url: p['avatar'] as String?, name: '${p['name']}', size: 54),
                         const SizedBox(height: 8),
-                        Text(
-                          '${p['name']}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        Nombre('${p['name']}', foto: p['avatar'], style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         Text(
                           p['kind'] == 'amigo' ? 'Amigo' : 'Trotamundos',
@@ -651,7 +640,7 @@ class EtiquetaScreen extends StatelessWidget {
                 for (final p in people)
                   Chip(
                     avatar: Avatar(url: p['avatar'] as String?, name: '${p['name']}', size: 24),
-                    label: Text('${p['name']}'),
+                    label: Nombre('${p['name']}', foto: p['avatar']),
                   ),
               ],
             ),
@@ -711,11 +700,7 @@ class InvitacionesScreen extends StatelessWidget {
                       Avatar(url: ranking[i]['avatar'] as String?, name: '${ranking[i]['name']}', size: 34),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          '${ranking[i]['name']}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        child: Nombre('${ranking[i]['name']}', foto: ranking[i]['avatar'], style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                       Column(

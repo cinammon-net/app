@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 import 'discord_ui.dart';
 import 'ticket_msg.dart';
@@ -702,11 +703,7 @@ class _UserTile extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(
-                        '${u['name']}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      child: Nombre('${u['name']}', foto: u['avatar'], style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -794,7 +791,7 @@ class UsuarioScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${u['name']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                      Nombre('${u['name']}', foto: u['avatar'], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
                       Text('Cuenta nº ${u['id']}', style: const TextStyle(color: C.muted)),
                     ],
                   ),
@@ -1592,7 +1589,7 @@ class _PostulacionesScreenState extends State<PostulacionesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${a['name']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                    Nombre('${a['name']}', foto: a['avatar'], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
                     Text('${a['position_label']} · ${a['status_label']}', style: const TextStyle(color: C.muted)),
                   ],
                 ),

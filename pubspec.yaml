@@ -96,6 +96,46 @@ flutter:
     - family: Orbitron
       fonts:
         - asset: assets/fonts/Orbitron.ttf
+    # Letras de los nombres de Discord (1.8.2), solo con el alfabeto latino; licencias OFL al lado
+    - family: Bangers
+      fonts:
+        - asset: assets/fonts/discord/Bangers.ttf
+    - family: BioRhyme
+      fonts:
+        - asset: assets/fonts/discord/BioRhyme.ttf
+    - family: CherryBombOne
+      fonts:
+        - asset: assets/fonts/discord/CherryBombOne.ttf
+    - family: Chicle
+      fonts:
+        - asset: assets/fonts/discord/Chicle.ttf
+    - family: MuseoModerno
+      fonts:
+        - asset: assets/fonts/discord/MuseoModerno.ttf
+    - family: PirataOne
+      fonts:
+        - asset: assets/fonts/discord/PirataOne.ttf
+    - family: PixelifySans
+      fonts:
+        - asset: assets/fonts/discord/PixelifySans.ttf
+    - family: Creepster
+      fonts:
+        - asset: assets/fonts/discord/Creepster.ttf
+    - family: ZillaSlab
+      fonts:
+        - asset: assets/fonts/discord/ZillaSlab.ttf
+    - family: PlaypenSans
+      fonts:
+        - asset: assets/fonts/discord/PlaypenSans.ttf
+    - family: NewRocker
+      fonts:
+        - asset: assets/fonts/discord/NewRocker.ttf
+    - family: Kalam
+      fonts:
+        - asset: assets/fonts/discord/Kalam.ttf
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/discord/Anton.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

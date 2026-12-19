@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 
 /// Participar con pantalla propia (1.1.4): sugerencias, reseñas, postulaciones al staff y el Rincón de Amigos.
@@ -643,11 +644,7 @@ class _Resena extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${r['name']}${r['mine'] == true ? ' (tú)' : ''}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    Nombre('${r['name']}', foto: r['avatar'], sufijo: r['mine'] == true ? ' (tú)' : '', style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text(ago('${r['at']}'), style: const TextStyle(color: C.muted, fontSize: 12)),
                   ],
@@ -1173,7 +1170,7 @@ class RinconScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${me['name']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                                Nombre('${me['name']}', foto: me['avatar'], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                                 Text('Amigo desde el ${_fechaCorta('${me['since']}')}', style: const TextStyle(color: C.muted)),
                               ],
                             ),

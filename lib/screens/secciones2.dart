@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 import 'secciones.dart';
 
@@ -810,7 +811,7 @@ class ActividadSeccion extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Flexible(child: Text('${u['name'] ?? 'Sistema'}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5), overflow: TextOverflow.ellipsis)),
+                          Flexible(child: Nombre('${u['name'] ?? 'Sistema'}', foto: u['avatar'], style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5))),
                           const SizedBox(width: 6),
                           Icon(_src[a['source']] ?? LucideIcons.circleDot, size: 13, color: C.muted),
                           const Spacer(),

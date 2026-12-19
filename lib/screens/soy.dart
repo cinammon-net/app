@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 
 /// Soy Cinammon en la app (2026-12-17): la página personal (soy.cinammon.net), su editor, las 1.486 plantillas y
@@ -528,7 +529,7 @@ class _Discord extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${dc['name'] ?? ''}', style: TextStyle(fontWeight: FontWeight.w800, color: text)),
+            Nombre('${dc['name'] ?? ''}', foto: dc['avatar'], style: TextStyle(fontWeight: FontWeight.w800, color: text)),
             if ('${dc['user'] ?? ''}'.isNotEmpty) Text('@${dc['user']}', style: TextStyle(color: muted, fontSize: 12)),
             if (act.isNotEmpty) Text([act['k'], act['t']].where((e) => '${e ?? ''}'.isNotEmpty).join(' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: muted, fontSize: 12.5)),
           ]),

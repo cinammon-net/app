@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import '../nombres.dart';
 
 import '../ui.dart';
 import 'discord_ui.dart';
@@ -82,7 +83,8 @@ class DcAvatar extends StatelessWidget {
 
 /// Nombre con el color de su rol (degradado si el rol lo tiene).
 class DcName extends StatelessWidget {
-  const DcName(this.name, {super.key, this.c1, this.c2, this.size = 14.5});
+  const DcName(this.name, {super.key, this.c1, this.c2, this.size = 14.5, this.foto});
+  final Object? foto;
   final String name;
   final String? c1, c2;
   final double size;
@@ -90,6 +92,7 @@ class DcName extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = DiscordText.hex(c1), b = DiscordText.hex(c2);
+    if (foto != null && Nombres.i.busca(name, foto) != null) return Nombre(name, foto: foto, style: TextStyle(fontWeight: FontWeight.w800, fontSize: size, color: a ?? C.text));
     final t = Text(
       name,
       maxLines: 1,
@@ -147,7 +150,7 @@ class TicketMessage extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: dc == null ? null : () => _perfil(context, p, shown),
-          child: DcName(shown, c1: p['c1'] as String?, c2: p['c2'] as String?),
+          child: DcName(shown, c1: p['c1'] as String?, c2: p['c2'] as String?, foto: p['avatar'] ?? avatar),
         ),
         if (bot)
           Container(
@@ -335,7 +338,7 @@ class TicketMessage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    DcName(shown, c1: p['c1'] as String?, c2: p['c2'] as String?, size: 19),
+                    DcName(shown, c1: p['c1'] as String?, c2: p['c2'] as String?, size: 19, foto: p['avatar']),
                     if (p['username'] != null) Text('${p['username']}', style: const TextStyle(color: C.muted)),
                     if (p['title'] != null)
                       Padding(padding: const EdgeInsets.only(top: 6), child: Text('${p['title']}', style: TextStyle(color: C.pink, fontWeight: FontWeight.w700))),

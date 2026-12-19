@@ -173,7 +173,7 @@ class DiscordText extends StatelessWidget {
         }
       } else if (m[10] != null) {
         final u = users[m[10]];
-        out.add(_chip('@${u?['name'] ?? 'alguien'}', base, color: hex(u?['c1'])));
+        out.add(_chip('@${u?['name'] ?? 'usuario'}', base, color: hex(u?['c1'])));
       } else if (m[11] != null) {
         final t = DateTime.fromMillisecondsSinceEpoch(int.parse(m[11]!) * 1000).toLocal();
         const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];

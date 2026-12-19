@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 
 part 'economia_guia.dart';
@@ -1687,10 +1688,10 @@ class _RankingState extends State<_Ranking> with AutomaticKeepAliveClientMixin {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        '${r['name']}${r['yo'] == true ? '  (tú)' : ''}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      child: Nombre(
+                        '${r['name']}',
+                        foto: r['avatar'],
+                        sufijo: r['yo'] == true ? '  (tú)' : '',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -1745,7 +1746,7 @@ class PersonaEcoScreen extends StatelessWidget {
             Box(
               color: C.tint,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${p['name']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                Nombre('${p['name']}', foto: p['avatar'], style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                 if (p['titulo'] != null) Text('${p['titulo']}', style: TextStyle(color: C.pink, fontWeight: FontWeight.w700)),
                 if (d['yo'] == true) const Text('Es tu cartera', style: TextStyle(color: C.muted, fontSize: 12.5)),
                 const SizedBox(height: 12),

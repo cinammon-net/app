@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
+import 'nombres.dart';
 import 'web.dart';
 import 'web_windows.dart';
 
@@ -354,7 +355,10 @@ class Portada extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 18 + foto + 8 + 12, top: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('¡Hola, ${user['name']}!', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            Row(children: [
+              const Text('¡Hola, ', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              Flexible(child: Nombre('${user['name']}', foto: user['avatar'], sufijo: '!', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
+            ]),
             Text('Cuenta nº ${user['id']}', style: const TextStyle(color: C.muted)),
           ]),
         ),

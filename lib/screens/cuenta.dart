@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 import 'ayuda.dart';
 import '../update.dart';
@@ -40,7 +41,7 @@ class CuentaScreen extends StatelessWidget {
                 children: [
                   Avatar(url: u['avatar'] as String?, name: '${u['name']}', size: 84),
                   const SizedBox(height: 10),
-                  Text('${u['name']}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  Nombre('${u['name']}', foto: u['avatar'], style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                   Text('${u['email']}', style: const TextStyle(color: C.muted)),
                   const SizedBox(height: 4),
                   Text('Cuenta nº ${u['id']}', style: const TextStyle(color: C.muted, fontSize: 13)),

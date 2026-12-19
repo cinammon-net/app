@@ -9,6 +9,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as win;
 
 import '../api.dart';
+import '../nombres.dart';
 import '../ui.dart';
 import '../web.dart' show webInside, isCinammon;
 
@@ -372,7 +373,7 @@ class _RankingState extends State<_Ranking> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r['name']}${mine ? ' (tú)' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Nombre('${r['name']}', foto: r['avatar'], sufijo: mine ? ' (tú)' : '', style: const TextStyle(fontWeight: FontWeight.w700)),
             Text('${r['games']} ${r['games'] == 1 ? 'partida' : 'partidas'}', style: const TextStyle(color: C.muted, fontSize: 12)),
           ]),
         ),
