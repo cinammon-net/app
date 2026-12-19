@@ -30,7 +30,7 @@
             android:name="net.cinammon.cinammon.Icono_autumn"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_autumn"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -42,7 +42,7 @@
             android:name="net.cinammon.cinammon.Icono_winter"
             android:enabled="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_winter"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -54,7 +54,7 @@
             android:name="net.cinammon.cinammon.Icono_spring"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_spring"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -66,7 +66,7 @@
             android:name="net.cinammon.cinammon.Icono_summer"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_summer"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -78,7 +78,7 @@
             android:name="net.cinammon.cinammon.Icono_christmas"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_christmas"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -90,7 +90,7 @@
             android:name="net.cinammon.cinammon.Icono_halloween"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_halloween"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -102,7 +102,7 @@
             android:name="net.cinammon.cinammon.Icono_black_friday"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_black_friday"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -114,7 +114,7 @@
             android:name="net.cinammon.cinammon.Icono_miami"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_miami"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -126,7 +126,7 @@
             android:name="net.cinammon.cinammon.Icono_new_years_eve"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_new_years_eve"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -138,7 +138,7 @@
             android:name="net.cinammon.cinammon.Icono_new_year"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_new_year"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -150,7 +150,7 @@
             android:name="net.cinammon.cinammon.Icono_reyes"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_reyes"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -162,7 +162,7 @@
             android:name="net.cinammon.cinammon.Icono_valentine"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_valentine"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -174,7 +174,7 @@
             android:name="net.cinammon.cinammon.Icono_carnival"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_carnival"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -186,7 +186,7 @@
             android:name="net.cinammon.cinammon.Icono_easter"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_l_easter"
             android:label="Cinammon"
             android:targetActivity=".MainActivity">
             <intent-filter>

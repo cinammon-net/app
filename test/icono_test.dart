@@ -1,4 +1,6 @@
 // Icono de temporada: en el ordenador descarga el PNG y lo pasa al sistema una sola vez; sin datos o con datos raros, nada.
+import 'dart:io';
+
 import 'package:cinammon/api.dart';
 import 'package:cinammon/icono.dart';
 import 'package:flutter/services.dart';
@@ -35,5 +37,23 @@ void main() {
     cuerpo = Uint8List.fromList('<html>error</html>'.codeUnits);
     await Icono.aplica(d('winter')); // no es una imagen
     expect(llamadas.length, 2);
+  });
+
+  // flutter_launcher_icons los deja todos iguales: tras usarlo, python3 tool/manifiesto.py
+  test('cada temporada tiene su icono en Android y iPhone', () {
+    final m = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    final alias = RegExp(r'<activity-alias(.*?)</activity-alias>', dotAll: true).allMatches(m).map((x) => x[1]!).toList();
+    expect(alias.length, 14);
+    expect(alias.where((a) => a.contains('android:enabled="true"')).length, 1);
+    final ios = File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+    for (final a in alias) {
+      final k = RegExp(r'Icono_([a-z_]+)"').firstMatch(a)![1]!;
+      expect(a, contains('"@mipmap/ic_l_$k"'));
+      expect(File('android/app/src/main/res/mipmap-anydpi-v26/ic_l_$k.xml').readAsStringSync(), contains('ic_c_$k"'));
+      expect(File('android/app/src/main/res/drawable-xxxhdpi/ic_c_$k.png').existsSync(), isTrue);
+      final deFabrica = a.contains('android:enabled="true"');
+      expect(File('ios/Runner/Assets.xcassets/Icono-$k.appiconset/icono.png').existsSync(), !deFabrica);
+      if (!deFabrica) expect(RegExp('Icono-$k[ "]').allMatches(ios).length, 3);
+    }
   });
 }
