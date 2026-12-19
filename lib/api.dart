@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +23,9 @@ class Api {
   static bool testing = false;
 
   bool get loggedIn => _token != null;
+
+  /// «Ver como» (1.8.7): rol con el que el Owner ve la app. Solo en memoria; el servidor lo ignora si no es Owner.
+  static final verComo = ValueNotifier<String?>(null);
 
   // En Linux el llavero (libsecret) cierra la app de golpe si no hay servicio de llavero, sin poder
   // capturar el error: allí la sesión va en las preferencias de la app (carpeta del usuario).
@@ -70,6 +74,7 @@ class Api {
 
   Future<void> _forget() async {
     _token = null;
+    verComo.value = null;
     if (!_sinLlavero)
       try {
         await _store.delete(key: 'token');
@@ -91,6 +96,7 @@ class Api {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
     if (_token != null) 'Authorization': 'Bearer $_token',
+    if (verComo.value != null) 'X-Ver-Como': Uri.encodeComponent(verComo.value!),
     // Para los roles «Android» e «iPhone» de Discord
     'X-Cinammon-Platform': Platform.isAndroid
         ? 'android'

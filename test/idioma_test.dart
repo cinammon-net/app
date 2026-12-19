@@ -46,9 +46,11 @@ void main() {
         lang = b['lang'] as String? ?? lang;
         x = j({'lang': lang});
       } else if (p.endsWith('/idioma')) {
-        x = j({'country': 'ES', 'lang': lang, 'countries': [{'code': 'ES', 'name': 'España', 'currency': 'EUR'}, {'code': 'MX', 'name': 'México', 'currency': 'MXN'}], 'langs': [{'code': 'es', 'name': 'Español', 'es': 'español'}, {'code': 'en', 'name': 'English', 'es': 'inglés'}], 'fijos': ['Comunidad', 'Sugerencias']});
+        x = j({'country': 'ES', 'lang': lang, 'countries': [{'code': 'ES', 'name': 'España', 'currency': 'EUR'}, {'code': 'MX', 'name': 'México', 'currency': 'MXN'}], 'langs': [{'code': 'es', 'name': 'Español', 'es': 'español'}, {'code': 'en', 'name': 'English', 'es': 'inglés'}], 'fijos': ['Comunidad', 'Sugerencias', 'Lo tuyo', 'Personas en Discord']});
       } else if (p.endsWith('/webs')) {
         x = j(webs as Object);
+      } else if (p.endsWith('/estadisticas')) {
+        x = j({'dias': 30, 'grupos': [{'titulo': 'Lo tuyo', 'datos': [{'icono': 'server', 'n': 4, 't': 'Servidores', 'sub': '3 encendidos', 'ir': 'servidores'}, {'icono': 'users', 'n': 1109, 't': 'Personas en Discord', 'sub': null, 'ir': null}], 'graficos': []}]});
       } else if (p.endsWith('/me')) {
         x = j({
           'user': {'name': 'Ana Soto'},
@@ -89,7 +91,7 @@ void main() {
     vista(t, const Size(400, 4000));
     await t.pumpWidget(MaterialApp(home: InicioScreen(go: (_) {})));
     await pasa(t);
-    expect(find.text('3 encendidos'), findsOneWidget);
+    expect(find.textContaining('3 encendidos'), findsOneWidget);
     expect(find.text('1.109'), findsOneWidget);
     expect(pedidos, isEmpty);
     await t.tap(find.text('Idioma'));
@@ -100,10 +102,9 @@ void main() {
     await t.tap(find.text('English'));
     await pasa(t, 15);
     expect(guardado, [{'lang': 'en'}]);
-    expect(find.text('EN TUS ESTADÍSTICAS'), findsOneWidget);
-    expect(find.text('EN cinetas · racha de 9 días'), findsOneWidget);
-    expect(find.text('EN Sugerencias'), findsOneWidget);
-    expect(find.text('Servidor secreto de Ana'), findsOneWidget);
+    expect(find.text('EN LO TUYO'), findsOneWidget);
+    expect(find.textContaining('EN racha 9'), findsOneWidget);
+    expect(find.text('EN Personas en Discord'), findsOneWidget);
     expect(pedidos.where((s) => s.contains('Ana') || s.contains('secreto')), isEmpty);
     expect(t.takeException(), isNull);
   });

@@ -11,7 +11,7 @@ import 'ui.dart';
 import 'i18n.dart';
 
 /// Versión de esta app. Al subirla en pubspec.yaml hay que cambiarla aquí también (la comprueba test/version_test.dart).
-const appVersion = '1.8.6';
+const appVersion = '1.8.7';
 
 /// En Linux, si va como AppImage se actualiza con el AppImage; si se instaló con el .deb, con el .deb.
 bool get _appImage => Platform.isLinux && (Platform.environment['APPIMAGE'] ?? '').isNotEmpty;

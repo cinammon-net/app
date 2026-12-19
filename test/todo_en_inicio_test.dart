@@ -1,4 +1,4 @@
-// Inicio enseña todas las secciones (1.8.4), también si la lista de webs falla, y cada cuadro abre su pantalla.
+// Inicio solo lleva estadísticas (1.8.7); todas las secciones están en «Todas las webs», y cada una abre su pantalla.
 import 'dart:convert';
 import 'dart:io';
 
@@ -31,14 +31,18 @@ void main() {
     }
   }
 
-  testWidgets('todas las secciones a la vista', (t) async {
+  testWidgets('todas las secciones, desde el botón de Inicio', (t) async {
     await pinta(t, falla: false);
+    expect(find.text('Sugerencias'), findsNothing);
+    await t.tap(find.byTooltip('Todas las webs'));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 300));
+    }
     for (final g in webs['groups'] as List) {
       for (final w in g['webs'] as List) {
         if (w['host'] != 'cinammon.net') expect(find.text('${w['name']}'), findsOneWidget, reason: '${w['name']}');
       }
     }
-    expect(t.getTopLeft(find.text('Sugerencias')).dy, lessThan(900)); // cerca de arriba, no al final
     expect(t.takeException(), isNull);
   });
 

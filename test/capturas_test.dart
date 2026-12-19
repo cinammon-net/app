@@ -146,6 +146,7 @@ Map<String, dynamic> datos(String path) {
       'vps': {'load': [1.2, 0.9, 0.8], 'cpus': 9, 'mem_total': 32 * 1073741824, 'mem_used': 14 * 1073741824, 'disk_total': 160 * 1073741824, 'disk_used': 71 * 1073741824, 'uptime': 1209600},
     };
   }
+  if (path.startsWith('/estadisticas')) return jsonDecode(File('test/estadisticas.json').readAsStringSync()) as Map<String, dynamic>;
   if (path.startsWith('/me')) {
     return {
       'locale': {'country': null, 'country_name': 'España', 'lang': null, 'lang_name': 'Español'},
@@ -540,6 +541,7 @@ void main() {
   Future<void> dentro(WidgetTester t) async {
     nativeFor = pantallaDe; // en la app lo pone main()
     addTearDown(() => nativeFor = null);
+    if (find.byType(NavigationBar).evaluate().isNotEmpty) await tab(t, 'Comunidad'); // en el móvil se abre desde ahí
     final f = find.text('Sugerencias');
     for (var i = 0; i < 10 && f.evaluate().isEmpty; i++) {
       await t.drag(find.byType(Scrollable).hitTestable().last, const Offset(0, -250));
@@ -554,6 +556,25 @@ void main() {
     }
   }
 
+  Future<void> carga(WidgetTester t) async {
+    for (var i = 0; i < 5; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  testWidgets('estadisticas', (t) async {
+    await shot(t, Shell(onLogout: () {}), '47-estadisticas', then: () async {
+      await carga(t);
+      await t.dragFrom(const Offset(180, 500), const Offset(0, -1750));
+      await t.pump(const Duration(milliseconds: 400));
+    });
+  });
+  testWidgets('pc-estadisticas', (t) => shot(t, Shell(onLogout: () {}), 'pc-7-estadisticas', pc: true, then: () async {
+    await carga(t);
+    await t.dragFrom(const Offset(800, 600), const Offset(0, -1500));
+    await t.pump(const Duration(milliseconds: 400));
+  }));
   testWidgets('menu-fijo', (t) => shot(t, Shell(onLogout: () {}), '46-menu-fijo', then: () => dentro(t)));
   testWidgets('pc-menu-fijo', (t) => shot(t, Shell(onLogout: () {}), 'pc-6-menu-fijo', pc: true, then: () => dentro(t)));
   testWidgets('pc-tienda', (t) => shot(t, Shell(onLogout: () {}), 'pc-2-tienda', pc: true, then: () => tab(t, 'Tienda')));

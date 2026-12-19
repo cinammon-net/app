@@ -13,6 +13,7 @@ import 'screens/bots_otros.dart';
 import 'screens/comandos_propios.dart';
 import 'screens/plantillas.dart';
 import 'screens/ayuda.dart';
+import 'screens/estadisticas.dart' show FranjaVerComo;
 import 'screens/juegos.dart';
 import 'screens/herramientas.dart';
 import 'screens/apidocs.dart';
@@ -331,13 +332,33 @@ class _CinammonAppState extends State<CinammonApp> {
           debugShowCheckedModeBanner: false,
           theme: cinTheme(),
           home: logged
-              ? Shell(onLogout: () => setState(() => logged = false))
+              ? ConVista(onLogout: () => setState(() => logged = false))
               : LoginScreen(onDone: () => setState(() => logged = true)),
         ),
       );
 }
 
 /// Menú del ordenador con sitio de sobra (1.8.5): las pestañas y, debajo, todas las secciones por temas.
+/// La app entera; con «Ver como» activo, se monta de nuevo con ese rol y una franja arriba para volver.
+class ConVista extends StatelessWidget {
+  const ConVista({super.key, required this.onLogout});
+  final VoidCallback onLogout;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
+    valueListenable: Api.verComo,
+    builder: (context, rol, _) => Column(children: [
+      if (rol != null) FranjaVerComo(rol: rol),
+      Expanded(
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: rol != null,
+          child: Shell(key: ValueKey('vista-$rol'), onLogout: onLogout),
+        ),
+      ),
+    ]),
+  );
+}
+
 class MenuLateral extends StatefulWidget {
   const MenuLateral({super.key, required this.items, required this.tab, required this.onTab, required this.onUrl});
   final void Function(String url, String title) onUrl;
@@ -571,7 +592,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    Avisos.i.stop();
+    // Al cambiar de vista, la nueva ya ha arrancado los avisos cuando esta se cierra
+    if (goTab == _go) Avisos.i.stop();
     _upTimer?.cancel();
     super.dispose();
   }
