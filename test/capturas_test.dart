@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:cinammon/adornos.dart';
 import 'package:cinammon/api.dart';
+import 'package:cinammon/screens/radio.dart';
 import 'package:cinammon/screens/calculadora.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
@@ -148,6 +149,7 @@ Map<String, dynamic> datos(String path) {
       'vps': {'load': [1.2, 0.9, 0.8], 'cpus': 9, 'mem_total': 32 * 1073741824, 'mem_used': 14 * 1073741824, 'disk_total': 160 * 1073741824, 'disk_used': 71 * 1073741824, 'uptime': 1209600},
     };
   }
+  if (path.contains('radios-mundo')) return jsonDecode(File('test/radios.json').readAsStringSync()) as Map<String, dynamic>;
   if (path.startsWith('/estadisticas')) return jsonDecode(File('test/estadisticas.json').readAsStringSync()) as Map<String, dynamic>;
   if (path.startsWith('/me')) {
     return {
@@ -587,6 +589,8 @@ void main() {
   }
   testWidgets('calculadora', (t) => shot(t, const CalculadoraScreen(), '49-calculadora'));
   testWidgets('pc-calculadora', (t) => shot(t, const CalculadoraScreen(), 'pc-9-calculadora', pc: true));
+  testWidgets('radio', (t) => shot(t, const RadioScreen(), '50-radio'));
+  testWidgets('pc-radio', (t) => shot(t, const RadioScreen(), 'pc-10-radio', pc: true));
   testWidgets('pc-estadisticas', (t) => shot(t, Shell(onLogout: () {}), 'pc-7-estadisticas', pc: true, then: () async {
     await carga(t);
     await t.dragFrom(const Offset(800, 600), const Offset(0, -1500));

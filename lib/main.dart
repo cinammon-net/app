@@ -15,6 +15,7 @@ import 'screens/comandos_propios.dart';
 import 'screens/plantillas.dart';
 import 'screens/ayuda.dart';
 import 'screens/calculadora.dart';
+import 'screens/radio.dart';
 import 'screens/estadisticas.dart' show FranjaVerComo;
 import 'screens/juegos.dart';
 import 'screens/herramientas.dart';
@@ -178,10 +179,12 @@ Widget? _native(Uri u) {
     'comandos.cinammon.net' => const ComandosPropiosScreen(),
     'plantillas.cinammon.net' when seg.isEmpty => const PlantillasScreen(),
     'musica.cinammon.net' when seg.isEmpty => const MusicaScreen(),
+    'radio.cinammon.net' when seg.isEmpty => const RadioScreen(),
     'live.cinammon.net' when seg.isEmpty => const LiveScreen(),
     'security.cinammon.net' when seg.isEmpty => const SecurityScreen(),
     'shards.cinammon.net' when seg.isEmpty => const ShardsScreen(),
     _ when web && seg.length == 1 && seg.first == 'musica' => const MusicaScreen(),
+    _ when web && seg.length == 1 && seg.first == 'radio-web' => const RadioScreen(),
     _ when web && seg.length == 1 && seg.first == 'bot' => const BotsScreen(),
     _ => null,
   };

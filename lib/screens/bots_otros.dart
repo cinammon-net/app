@@ -7,6 +7,7 @@ import '../api.dart';
 import '../ui.dart';
 import 'bots.dart';
 import 'discord_ui.dart';
+import 'radio.dart';
 import '../i18n.dart';
 
 /// Los otros bots en la app (1.3.0, 2026-12-17): Cinammon Music, Live y Security en cada servidor (como el dashboard
@@ -351,7 +352,7 @@ class _OtroBotScreenState extends State<OtroBotScreen> {
                 ],
               ),
               const SizedBox(height: 6),
-              _Volumen(value: ((s['volume'] as num?) ?? 80).toDouble(), onEnd: (v) => act({'accion': 'volumen', 'nivel': v.round()})),
+              Volumen(value: ((s['volume'] as num?) ?? 80).toDouble(), onEnd: (v) => act({'accion': 'volumen', 'nivel': v.round()})),
               if (rd == null && dl(s['queue']).isNotEmpty) ...[
                 Text('En cola · ${fmt(s['queueLen'])} canciones · ${mmss(s['total'] as num?)}', style: const TextStyle(color: C.muted, fontSize: 12)),
                 for (final (k, q) in dl(s['queue']).take(15).indexed)
@@ -829,15 +830,15 @@ class _OtroBotScreenState extends State<OtroBotScreen> {
   }
 }
 
-class _Volumen extends StatefulWidget {
-  const _Volumen({required this.value, required this.onEnd});
+class Volumen extends StatefulWidget {
+  const Volumen({super.key, required this.value, required this.onEnd});
   final double value;
   final ValueChanged<double> onEnd;
   @override
-  State<_Volumen> createState() => _VolumenState();
+  State<Volumen> createState() => _VolumenState();
 }
 
-class _VolumenState extends State<_Volumen> {
+class _VolumenState extends State<Volumen> {
   double? v;
   @override
   Widget build(BuildContext context) {
@@ -969,7 +970,6 @@ class _MusicaScreenState extends State<MusicaScreen> {
     final user = dm(d['user']);
     final sessions = dl(d['sessions']);
     final mine = sessions.where((s) => dm(s['guild'])['id'] == me['sessionGuild']).firstOrNull;
-    final stations = dl(d['stations']);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
       children: [
@@ -1078,30 +1078,26 @@ class _MusicaScreenState extends State<MusicaScreen> {
           ),
         if (mine != null) ...[const SectionTitle('Sonando en tu servidor'), _Sesion(s: mine, act: act)],
         for (final s in sessions.where((s) => s != mine)) ...[SectionTitle('${dm(s['guild'])['name']}'), _Sesion(s: s, act: act, readOnly: true)],
-        const SectionTitle('Radios'),
-        Text('Hay ${fmt((d['rdCount'] as num? ?? 0) + stations.length)} emisoras; las de cada país se buscan en Discord con /radio emisora.', style: const TextStyle(color: C.muted, fontSize: 12.5)),
-        const SizedBox(height: 8),
-        for (final s in stations)
-          Box(
-            padding: const EdgeInsets.all(12),
-            onTap: voice == null ? () => toast(context, 'Entra antes en un canal de voz en Discord.') : () => act({'accion': 'radio', 'emisora': '${s['key']}'}),
-            child: Row(
-              children: [
-                const IconTile(LucideIcons.radio, size: 36),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${s['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                      Text('${s['desc'] ?? ''}', style: const TextStyle(color: C.muted, fontSize: 12.5)),
-                    ],
-                  ),
+        const SectionTitle('Radio'),
+        Box(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RadioScreen())),
+          child: const Row(
+            children: [
+              IconTile(LucideIcons.radio, size: 36),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Radio 24/7', style: TextStyle(fontWeight: FontWeight.w800)),
+                    Text('Mira qué emisora suena y cámbiala por otra de cualquier país.', style: TextStyle(color: C.muted, fontSize: 12.5)),
+                  ],
                 ),
-                Icon(LucideIcons.play, color: C.pink, size: 18),
-              ],
-            ),
+              ),
+              Icon(LucideIcons.chevronRight, color: C.muted),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -1179,7 +1175,7 @@ class _Sesion extends StatelessWidget {
                 IconButton(tooltip: tr('Parar'), onPressed: () => act({'accion': 'parar'}), icon: const Icon(LucideIcons.circleStop)),
               ],
             ),
-            _Volumen(value: ((s['volume'] as num?) ?? 80).toDouble(), onEnd: (v) => act({'accion': 'volumen', 'nivel': v.round()}, quiet: true)),
+            Volumen(value: ((s['volume'] as num?) ?? 80).toDouble(), onEnd: (v) => act({'accion': 'volumen', 'nivel': v.round()}, quiet: true)),
           ],
           if (rd == null && queue.isNotEmpty) ...[
             Text('En cola · ${fmt(s['queueLen'])}', style: const TextStyle(color: C.muted, fontSize: 12)),
