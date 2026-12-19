@@ -1,10 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../codigo.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// Guía de la API (api.cinammon.net) dentro de la app (2026-12-17): índice con buscador, una pantalla por sección o
 /// endpoint (método con color, datos que envías, lo que devuelve, ejemplos en cURL / JavaScript / Python con botón
@@ -194,7 +195,7 @@ class _Index extends StatelessWidget {
           controller: query,
           onChanged: (_) => onQuery(),
           decoration: InputDecoration(
-            hintText: 'Buscar en la guía',
+            hintText: tr('Buscar en la guía'),
             prefixIcon: const Icon(LucideIcons.search, size: 18),
             isDense: true,
             suffixIcon: query.text.isEmpty
@@ -299,7 +300,7 @@ class ApiDocSection extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(child: SelectableText('${s['path']}', style: _mono.copyWith(fontSize: 13))),
             IconButton(
-              tooltip: 'Copiar',
+              tooltip: tr('Copiar'),
               visualDensity: VisualDensity.compact,
               icon: const Icon(LucideIcons.copy, size: 16, color: C.muted),
               onPressed: () => _copy(context, s['kind'] == 'open' ? 'https://${s['path']}' : '${Uri.tryParse(base)?.origin ?? ''}${s['path']}'),
@@ -771,7 +772,7 @@ class _ClaveRow extends StatelessWidget {
             Text(bits.join(' · '), style: const TextStyle(color: C.muted, fontSize: 12.5)),
           ]),
         ),
-        if (onDelete != null) IconButton(tooltip: 'Borrar', onPressed: onDelete, icon: const Icon(LucideIcons.trash2, size: 18, color: Color(0xFFF87171))),
+        if (onDelete != null) IconButton(tooltip: tr('Borrar'), onPressed: onDelete, icon: const Icon(LucideIcons.trash2, size: 18, color: Color(0xFFF87171))),
       ]),
     );
   }
@@ -798,7 +799,7 @@ class _SshRow extends StatelessWidget {
             Text('Añadida el ${_fecha(k['created_at'] as String?)} · ${used == null ? 'Sin usar' : 'Usada ${ago(used)}'}', style: const TextStyle(color: C.muted, fontSize: 12.5)),
           ]),
         ),
-        IconButton(tooltip: 'Borrar', onPressed: onDelete, icon: const Icon(LucideIcons.trash2, size: 18, color: Color(0xFFF87171))),
+        IconButton(tooltip: tr('Borrar'), onPressed: onDelete, icon: const Icon(LucideIcons.trash2, size: 18, color: Color(0xFFF87171))),
       ]),
     );
   }
@@ -849,14 +850,14 @@ class _NuevaSshState extends State<_NuevaSsh> {
         const SizedBox(height: 4),
         const Text('Si no tienes una, créala en tu ordenador con: ssh-keygen -t ed25519. Luego copia el contenido de ~/.ssh/id_ed25519.pub.', style: TextStyle(color: C.muted, fontSize: 13, height: 1.4)),
         const SizedBox(height: 14),
-        TextField(controller: _name, maxLength: 60, decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Ej.: Mi portátil')),
+        TextField(controller: _name, maxLength: 60, decoration: InputDecoration(labelText: tr('Nombre'), hintText: tr('Ej.: Mi portátil'))),
         const SizedBox(height: 6),
         TextField(
           controller: _key,
           minLines: 3,
           maxLines: 6,
           style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
-          decoration: const InputDecoration(labelText: 'Clave pública', hintText: 'ssh-ed25519 AAAA… tu@equipo', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: tr('Clave pública'), hintText: tr('ssh-ed25519 AAAA… tu@equipo'), alignLabelWithHint: true),
         ),
         if (_error != null) ...[const SizedBox(height: 8), Text(_error!, style: const TextStyle(color: Color(0xFFF87171)))],
         const SizedBox(height: 14),
@@ -909,7 +910,7 @@ class _NuevaClaveState extends State<_NuevaClave> {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Crear una clave', style: orbitron(size: 17, weight: 800)),
         const SizedBox(height: 14),
-        TextField(controller: _name, maxLength: 60, decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Ej. Mi bot de Discord')),
+        TextField(controller: _name, maxLength: 60, decoration: InputDecoration(labelText: tr('Nombre'), hintText: tr('Ej. Mi bot de Discord'))),
         const SizedBox(height: 6),
         const Text('Qué puede hacer', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
@@ -929,7 +930,7 @@ class _NuevaClaveState extends State<_NuevaClave> {
             ChoiceChip(label: Text(l), selected: _expires == v, showCheckmark: false, selectedColor: C.tintStrong, onSelected: (_) => setState(() => _expires = v)),
         ]),
         const SizedBox(height: 14),
-        TextField(controller: _pass, obscureText: true, decoration: const InputDecoration(labelText: 'Contraseña de tu cuenta', prefixIcon: Icon(LucideIcons.lock, size: 18))),
+        TextField(controller: _pass, obscureText: true, decoration: InputDecoration(labelText: tr('Contraseña de tu cuenta'), prefixIcon: Icon(LucideIcons.lock, size: 18))),
         if (_error != null) ...[
           const SizedBox(height: 10),
           Text(_error!, style: const TextStyle(color: Color(0xFFF87171))),

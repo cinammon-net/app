@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../nombres.dart';
@@ -14,6 +14,7 @@ import 'ticket_msg.dart';
 import 'ayuda.dart' as ayuda;
 import 'servidores.dart';
 import 'tickets.dart';
+import '../i18n.dart';
 
 /// Gestión: lo del equipo de Cinammon dentro de la app, según el rol (2026-12-15).
 /// Owner y Admin: pedidos y pagos, usuarios, tickets, reportes, estado, staff y equipo.
@@ -457,7 +458,7 @@ class _PedidosState extends State<_Pedidos> with AutomaticKeepAliveClientMixin {
                 }),
               );
             },
-            decoration: const InputDecoration(hintText: 'Buscar por cliente, servidor o #número', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+            decoration: InputDecoration(hintText: tr('Buscar por cliente, servidor o #número'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
           ),
         ),
         Padding(
@@ -637,7 +638,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
                 }),
               );
             },
-            decoration: const InputDecoration(hintText: 'Nombre, correo, nº de cuenta o ID de Discord', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+            decoration: InputDecoration(hintText: tr('Nombre, correo, nº de cuenta o ID de Discord'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
           ),
         ),
         Expanded(
@@ -888,7 +889,7 @@ class _TicketsStaffScreenState extends State<TicketsStaffScreen> {
               deb?.cancel();
               deb = Timer(const Duration(milliseconds: 450), () => setState(() => q = s.trim()));
             },
-            decoration: const InputDecoration(hintText: 'Asunto, cliente o #número', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+            decoration: InputDecoration(hintText: tr('Asunto, cliente o #número'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
           ),
         ),
         Padding(
@@ -1409,7 +1410,7 @@ class EstadoVpsScreen extends StatelessWidget {
       title: const Text('Estado del VPS', style: TextStyle(fontWeight: FontWeight.w800)),
       actions: [
         IconButton(
-          tooltip: 'Página de estado',
+          tooltip: tr('Página de estado'),
           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ayuda.EstadoScreen())),
           icon: const Icon(LucideIcons.globe),
         ),
@@ -1764,13 +1765,13 @@ class _EquipoScreenState extends State<EquipoScreen> {
               controller: title,
               autofocus: true,
               maxLength: 100,
-              decoration: const InputDecoration(labelText: 'Título'),
+              decoration: InputDecoration(labelText: tr('Título')),
             ),
             TextField(
               controller: what,
               minLines: 2,
               maxLines: 5,
-              decoration: const InputDecoration(labelText: 'Qué hay que hacer'),
+              decoration: InputDecoration(labelText: tr('Qué hay que hacer')),
             ),
           ],
         ),

@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../lucide_nombres.dart';
 import '../ui.dart';
 import 'bots.dart';
 import 'discord_ui.dart';
+import '../i18n.dart';
 
 /// Plantillas de servidor y jerarquías del staff (plantillas.cinammon.net) en la app (1.3.0, 2026-12-17).
 /// Se miran aquí y se aplican en Discord con el código: /plantilla aplicar codigo:xxxx.
@@ -69,7 +70,7 @@ class _PlantillasScreenState extends State<PlantillasScreen> {
               ),
               const SizedBox(height: 10),
               TextField(
-                decoration: const InputDecoration(hintText: 'Buscar: gaming, rol, tienda…', prefixIcon: Icon(LucideIcons.search, size: 18)),
+                decoration: InputDecoration(hintText: tr('Buscar: gaming, rol, tienda…'), prefixIcon: Icon(LucideIcons.search, size: 18)),
                 onChanged: (v) => setState(() {
                   q = v;
                   shown = 40;

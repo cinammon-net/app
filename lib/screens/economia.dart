@@ -3,11 +3,12 @@ import 'dart:math' show Random;
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 part 'economia_guia.dart';
 part 'economia_tienda.dart';
@@ -270,7 +271,7 @@ Future<int?> _pideNumero(BuildContext context, {required String titulo, required
             controller: c,
             autofocus: true,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(hintText: 'Cantidad'),
+            decoration: InputDecoration(hintText: tr('Cantidad')),
           ),
         ],
       ),

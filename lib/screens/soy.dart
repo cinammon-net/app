@@ -5,12 +5,13 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// Soy Cinammon en la app (2026-12-17): la página personal (soy.cinammon.net), su editor, las 1.486 plantillas y
 /// las páginas de otras personas (soy.cinammon.net/`nombre`) con pantallas propias. Datos: /api/app/v1/soy
@@ -1113,7 +1114,7 @@ class _ContenidoState extends State<_Contenido> {
         controller: alias,
         decoration: InputDecoration(
           prefixText: 'soy.cinammon.net/',
-          labelText: 'Nombre del enlace',
+          labelText: tr('Nombre del enlace'),
           helperText: aliasMsg ?? 'De 2 a 20 letras sin acentos, números, guiones o guiones bajos.',
           helperStyle: TextStyle(color: aliasMsg == null ? C.muted : (aliasOk ? C.green : const Color(0xFFF87171))),
         ),
@@ -1129,9 +1130,9 @@ class _ContenidoState extends State<_Contenido> {
         onChanged: (v) => s.changed(() => s.publica = v),
       ),
       const SectionTitle('Sobre ti'),
-      TextField(controller: name, maxLength: 32, decoration: const InputDecoration(labelText: 'Nombre que se ve'), onChanged: (v) => s.changed(() => cfg['name'] = v)),
-      TextField(controller: bio, maxLength: 240, minLines: 2, maxLines: 5, decoration: const InputDecoration(labelText: 'Descripción'), onChanged: (v) => s.changed(() => cfg['bio'] = v)),
-      TextField(controller: place, maxLength: 40, decoration: const InputDecoration(labelText: 'Lugar', prefixIcon: Icon(LucideIcons.mapPin, size: 18)), onChanged: (v) => s.changed(() => cfg['place'] = v)),
+      TextField(controller: name, maxLength: 32, decoration: InputDecoration(labelText: tr('Nombre que se ve')), onChanged: (v) => s.changed(() => cfg['name'] = v)),
+      TextField(controller: bio, maxLength: 240, minLines: 2, maxLines: 5, decoration: InputDecoration(labelText: tr('Descripción')), onChanged: (v) => s.changed(() => cfg['bio'] = v)),
+      TextField(controller: place, maxLength: 40, decoration: InputDecoration(labelText: tr('Lugar'), prefixIcon: Icon(LucideIcons.mapPin, size: 18)), onChanged: (v) => s.changed(() => cfg['place'] = v)),
       const SectionTitle('Foto'),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final o in const [('cuenta', 'La de mi cuenta'), ('discord', 'La de Discord'), ('propia', 'Una mía'), ('ninguna', 'Sin foto')])
@@ -1179,7 +1180,7 @@ class _ContenidoState extends State<_Contenido> {
                 onTap: () => _editLink(i),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(tooltip: off ? 'Mostrar' : 'Ocultar', icon: Icon(off ? LucideIcons.eyeOff : LucideIcons.eye, size: 18), onPressed: () => s.changed(() => (cfg['links'] as List)[i]['off'] = !off)),
-                  IconButton(tooltip: 'Quitar', icon: const Icon(LucideIcons.trash2, size: 18), onPressed: () => s.changed(() => (cfg['links'] as List).removeAt(i))),
+                  IconButton(tooltip: tr('Quitar'), icon: const Icon(LucideIcons.trash2, size: 18), onPressed: () => s.changed(() => (cfg['links'] as List).removeAt(i))),
                 ]),
               ),
             );
@@ -1197,7 +1198,7 @@ class _ContenidoState extends State<_Contenido> {
         onChanged: _b(_m(s.st!['cuenta'])['discord']) ? (v) => s.changed(() => cfg['presence'] = v) : null,
       ),
       SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Pantalla de entrada'), subtitle: const Text('Una frase que hay que tocar para entrar.'), value: _b(cfg['gate']), onChanged: (v) => s.changed(() => cfg['gate'] = v)),
-      if (_b(cfg['gate'])) TextField(controller: enter, maxLength: 80, decoration: const InputDecoration(labelText: 'Frase de entrada', hintText: 'Toca para entrar'), onChanged: (v) => s.changed(() => cfg['enter'] = v)),
+      if (_b(cfg['gate'])) TextField(controller: enter, maxLength: 80, decoration: InputDecoration(labelText: tr('Frase de entrada'), hintText: tr('Toca para entrar')), onChanged: (v) => s.changed(() => cfg['enter'] = v)),
       if (cfg['song'] is Map) ...[
         const SectionTitle('Canción'),
         ListTile(
@@ -1205,7 +1206,7 @@ class _ContenidoState extends State<_Contenido> {
           leading: const IconTile(LucideIcons.music),
           title: Text('${_m(cfg['song'])['t']}'),
           subtitle: Text('${_m(cfg['song'])['a']}'),
-          trailing: IconButton(tooltip: 'Quitar la canción', icon: const Icon(LucideIcons.x), onPressed: () => s.changed(() => cfg['song'] = null)),
+          trailing: IconButton(tooltip: tr('Quitar la canción'), icon: const Icon(LucideIcons.x), onPressed: () => s.changed(() => cfg['song'] = null)),
         ),
       ],
       if (_b(s.st!['exists'])) ...[
@@ -1299,7 +1300,7 @@ class _ContenidoState extends State<_Contenido> {
               decoration: InputDecoration(labelText: p == 'email' ? 'Correo' : (copy ? 'Dirección de la cartera' : 'Enlace'), hintText: copy ? null : 'https://…'),
             ),
             const SizedBox(height: 10),
-            TextField(controller: t, maxLength: 40, decoration: const InputDecoration(labelText: 'Texto del botón (opcional)', helperText: 'Sin texto se ve como icono o con su vista previa.')),
+            TextField(controller: t, maxLength: 40, decoration: InputDecoration(labelText: tr('Texto del botón (opcional)'), helperText: tr('Sin texto se ve como icono o con su vista previa.'))),
           ]),
         ),
         actions: [
@@ -1545,7 +1546,7 @@ class _ColorBtn extends StatelessWidget {
             const SizedBox(height: 14),
             TextField(
               controller: hex,
-              decoration: const InputDecoration(labelText: 'Código', hintText: '#ec4899'),
+              decoration: InputDecoration(labelText: tr('Código'), hintText: tr('#ec4899')),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[#0-9a-fA-F]')), LengthLimitingTextInputFormatter(7)],
               onSubmitted: (v) => Navigator.pop(ctx, _hex(v)),
             ),
@@ -1738,7 +1739,7 @@ class _PlantillasState extends State<_Plantillas> with AutomaticKeepAliveClientM
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Se comparte el diseño que tienes guardado (sin tus textos, enlaces ni foto) para que otras personas lo usen.', style: TextStyle(color: C.muted, fontSize: 13)),
           const SizedBox(height: 10),
-          TextField(controller: n, autofocus: true, maxLength: 32, decoration: const InputDecoration(labelText: 'Nombre del diseño')),
+          TextField(controller: n, autofocus: true, maxLength: 32, decoration: InputDecoration(labelText: tr('Nombre del diseño'))),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
@@ -1816,7 +1817,7 @@ class _PlantillasState extends State<_Plantillas> with AutomaticKeepAliveClientM
                   initialValue: cut,
                   isExpanded: true,
                   isDense: true,
-                  decoration: const InputDecoration(isDense: true, labelText: 'Colocación'),
+                  decoration: InputDecoration(isDense: true, labelText: tr('Colocación')),
                   items: [const DropdownMenuItem(value: '', child: Text('Cualquiera')), for (final c in colocaciones) DropdownMenuItem(value: '${c['k']}', child: Text('${c['n']}'))],
                   onChanged: (v) => setState(() {
                     cut = v ?? '';
@@ -1839,7 +1840,7 @@ class _PlantillasState extends State<_Plantillas> with AutomaticKeepAliveClientM
                     })),
                 ]),
               ),
-              IconButton(tooltip: 'Compartir mi diseño', onPressed: _b(s.st!['exists']) ? _colgar : null, icon: const Icon(LucideIcons.share2)),
+              IconButton(tooltip: tr('Compartir mi diseño'), onPressed: _b(s.st!['exists']) ? _colgar : null, icon: const Icon(LucideIcons.share2)),
             ],
           ]),
           Padding(

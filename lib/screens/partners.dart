@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'tickets.dart';
+import '../i18n.dart';
 
 /// Partners de Cinammon con pantallas propias (1.1.1): directorio, página de cada comunidad, unirse,
 /// pasaporte, Mi comunidad (anuncio, kit, servidor, pagos) y la solicitud para hacerse partner.
@@ -188,7 +189,7 @@ class _PartnersScreenState extends State<PartnersScreen> {
             ),
             TextField(
               onChanged: (s) => setState(() => q = s.trim()),
-              decoration: const InputDecoration(hintText: 'Buscar comunidad', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+              decoration: InputDecoration(hintText: tr('Buscar comunidad'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
             ),
             const SizedBox(height: 10),
             for (final p in list) _PartnerTile(p: p, onBack: reload),
@@ -566,7 +567,7 @@ class _MiComunidadScreenState extends State<MiComunidadScreen> {
               DropdownButtonFormField<String>(
                 initialValue: '${p['slug']}',
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Comunidad', isDense: true),
+                decoration: InputDecoration(labelText: tr('Comunidad'), isDense: true),
                 items: [
                   for (final c in choices)
                     DropdownMenuItem(
@@ -671,7 +672,7 @@ class _MiComunidadScreenState extends State<MiComunidadScreen> {
                               child: Text('${k['title']}', style: const TextStyle(fontWeight: FontWeight.w800)),
                             ),
                             IconButton(
-                              tooltip: 'Copiar',
+                              tooltip: tr('Copiar'),
                               onPressed: () {
                                 Clipboard.setData(ClipboardData(text: '${k['text']}'));
                                 toast(context, 'Copiado. Pégalo en tu comunidad.');
@@ -929,13 +930,13 @@ class _MiComunidadScreenState extends State<MiComunidadScreen> {
             children: [
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Nombre'),
+                decoration: InputDecoration(labelText: tr('Nombre')),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
                 initialValue: egg,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Juego'),
+                decoration: InputDecoration(labelText: tr('Juego')),
                 items: [
                   for (final e in eggs)
                     DropdownMenuItem(
@@ -993,7 +994,7 @@ class _AnuncioEditorState extends State<_AnuncioEditor> {
             minLines: 8,
             maxLines: 20,
             maxLength: max > 0 ? max : null,
-            decoration: const InputDecoration(hintText: 'Cuenta qué es tu comunidad y por qué merece la pena entrar.', alignLabelWithHint: true),
+            decoration: InputDecoration(hintText: tr('Cuenta qué es tu comunidad y por qué merece la pena entrar.'), alignLabelWithHint: true),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -1158,29 +1159,29 @@ class _SolicitarScreenState extends State<SolicitarScreen> {
             if (type == 'server') ...[
               TextField(
                 controller: link,
-                decoration: InputDecoration(labelText: 'Invitación de tu Discord', hintText: 'discord.gg/…', helperText: 'Mínimo ${req['server_min_members'] ?? 30} miembros. Que no caduque.'),
+                decoration: InputDecoration(labelText: tr('Invitación de tu Discord'), hintText: tr('discord.gg/…'), helperText: 'Mínimo ${req['server_min_members'] ?? 30} miembros. Que no caduque.'),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Nombre (opcional)', helperText: 'Si lo dejas vacío, el de tu servidor.'),
+                decoration: InputDecoration(labelText: tr('Nombre (opcional)'), helperText: tr('Si lo dejas vacío, el de tu servidor.')),
               ),
             ] else ...[
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Nombre de tu canal'),
+                decoration: InputDecoration(labelText: tr('Nombre de tu canal')),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: link,
                 keyboardType: TextInputType.url,
-                decoration: const InputDecoration(labelText: 'Enlace a tu canal', hintText: 'https://…'),
+                decoration: InputDecoration(labelText: tr('Enlace a tu canal'), hintText: tr('https://…')),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: followers,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Seguidores'),
+                decoration: InputDecoration(labelText: tr('Seguidores')),
               ),
             ],
             const SizedBox(height: 12),
@@ -1189,14 +1190,14 @@ class _SolicitarScreenState extends State<SolicitarScreen> {
               minLines: 3,
               maxLines: 6,
               maxLength: 600,
-              decoration: const InputDecoration(labelText: 'Cuéntanos de tu comunidad', alignLabelWithHint: true),
+              decoration: InputDecoration(labelText: tr('Cuéntanos de tu comunidad'), alignLabelWithHint: true),
             ),
             TextField(
               controller: ad,
               minLines: 3,
               maxLines: 8,
               maxLength: _i(d['max_ad']) > 0 ? _i(d['max_ad']) : null,
-              decoration: const InputDecoration(labelText: 'Tu anuncio para Discord (opcional)', alignLabelWithHint: true),
+              decoration: InputDecoration(labelText: tr('Tu anuncio para Discord (opcional)'), alignLabelWithHint: true),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(

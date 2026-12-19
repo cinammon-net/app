@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import 'api.dart';
+import 'i18n.dart';
 
 /// Letra, colores y efecto del nombre de cada persona en Discord (los que se ponen con Nitro), 1.8.2.
 /// El panel los da en /nombres; aquí se buscan por la foto, que lleva el id de Discord, o por la cuenta de la web.

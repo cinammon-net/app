@@ -51,7 +51,8 @@ class Season {
   Future<void> refresh() async {
     if (Api.testing) return;
     try {
-      final r = await Api.client.get(Uri.parse('${Api.base}/season')).timeout(const Duration(seconds: 10));
+      final pais = (await SharedPreferences.getInstance()).getString('pais'); // el elegido en Inicio (1.8.5)
+      final r = await Api.client.get(Uri.parse('${Api.base}/season${pais == null ? '' : '?pais=$pais'}')).timeout(const Duration(seconds: 10));
       if (r.statusCode != 200) return;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       _apply(j);

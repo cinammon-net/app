@@ -3,12 +3,13 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'discord_ui.dart';
 import 'ticket_msg.dart';
+import '../i18n.dart';
 
 /// Tickets: lista, chat de cada ticket y abrir uno nuevo.
 class TicketsScreen extends StatefulWidget {
@@ -192,7 +193,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         TextField(
           controller: subject,
           maxLength: 255,
-          decoration: const InputDecoration(labelText: 'Asunto'),
+          decoration: InputDecoration(labelText: tr('Asunto')),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -200,7 +201,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           minLines: 5,
           maxLines: 12,
           maxLength: 4000,
-          decoration: const InputDecoration(labelText: 'Cuéntanos qué pasa', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: tr('Cuéntanos qué pasa'), alignLabelWithHint: true),
         ),
         const SizedBox(height: 12),
         FilledButton(
@@ -390,7 +391,7 @@ class _TicketChatState extends State<TicketChat> {
         actions: [
           if (widget.staff && ticket != null)
             PopupMenuButton<String>(
-              tooltip: 'Estado del ticket',
+              tooltip: tr('Estado del ticket'),
               icon: const Icon(LucideIcons.ellipsisVertical),
               onSelected: _status,
               itemBuilder: (_) => [
@@ -497,7 +498,7 @@ class _TicketChatState extends State<TicketChat> {
                             controller: text,
                             minLines: 1,
                             maxLines: 5,
-                            decoration: const InputDecoration(hintText: 'Escribe un mensaje…', contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
+                            decoration: InputDecoration(hintText: tr('Escribe un mensaje…'), contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
                           ),
                         ),
                         const SizedBox(width: 6),

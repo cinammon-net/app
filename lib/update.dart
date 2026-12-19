@@ -3,14 +3,15 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:open_filex/open_filex.dart';
 
 import 'api.dart';
 import 'ui.dart';
+import 'i18n.dart';
 
 /// Versión de esta app. Al subirla en pubspec.yaml hay que cambiarla aquí también (la comprueba test/version_test.dart).
-const appVersion = '1.8.4';
+const appVersion = '1.8.5';
 
 /// En Linux, si va como AppImage se actualiza con el AppImage; si se instaló con el .deb, con el .deb.
 bool get _appImage => Platform.isLinux && (Platform.environment['APPIMAGE'] ?? '').isNotEmpty;

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../lucide_nombres.dart';
@@ -12,6 +12,7 @@ import 'bots_otros.dart';
 import 'comandos_propios.dart';
 import 'discord_ui.dart';
 import 'plantillas.dart';
+import '../i18n.dart';
 
 /// Los bots en la app (1.3.0, 2026-12-17): lo de bot.cinammon.net (portada, comandos y el dashboard de tus servidores)
 /// con pantallas propias. API: /api/app/v1/bot (AppBotController en el panel), que habla con el bot como la web.
@@ -146,7 +147,7 @@ class BotsScreen extends StatelessWidget {
                     ),
                     if (_inviteOf(inv, '${b['key']}') != null)
                       IconButton(
-                        tooltip: 'Añadir a un servidor',
+                        tooltip: tr('Añadir a un servidor'),
                         onPressed: () => openUrl(context, _inviteOf(inv, '${b['key']}')!, external: true),
                         icon: Icon(LucideIcons.plus, color: C.pink),
                       ),
@@ -300,7 +301,7 @@ class _ComandosBotScreenState extends State<ComandosBotScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TextField(
-                    decoration: const InputDecoration(hintText: 'Buscar un comando', prefixIcon: Icon(LucideIcons.search, size: 18)),
+                    decoration: InputDecoration(hintText: tr('Buscar un comando'), prefixIcon: Icon(LucideIcons.search, size: 18)),
                     onChanged: (v) => setState(() => q = v),
                   ),
                   const SizedBox(height: 10),
@@ -1064,7 +1065,7 @@ class _AjustesState extends State<_Ajustes> with AutomaticKeepAliveClientMixin {
                   maxLength: 800,
                   minLines: 2,
                   maxLines: 6,
-                  decoration: InputDecoration(labelText: 'Mensaje', hintText: '${w['placeholder'] ?? ''}', alignLabelWithHint: true),
+                  decoration: InputDecoration(labelText: tr('Mensaje'), hintText: '${w['placeholder'] ?? ''}', alignLabelWithHint: true),
                 ),
                 const Text('Puedes usar {usuario}, {servidor} y {miembros}.', style: TextStyle(color: C.muted, fontSize: 12)),
                 const SizedBox(height: 8),
@@ -1113,7 +1114,7 @@ class _AjustesState extends State<_Ajustes> with AutomaticKeepAliveClientMixin {
               TextField(
                 controller: prefix,
                 maxLength: 5,
-                decoration: const InputDecoration(labelText: 'Prefijo'),
+                decoration: InputDecoration(labelText: tr('Prefijo')),
                 onChanged: (_) => setState(() {}),
               ),
             ],

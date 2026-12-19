@@ -187,7 +187,7 @@ class Api {
     for (final f in files) {
       req.files.add(await http.MultipartFile.fromPath(fileField, f.path));
     }
-    final r = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 120)));
+    final r = await http.Response.fromStream(await client.send(req).timeout(const Duration(seconds: 120)));
     return _decode(r);
   }
 
@@ -212,7 +212,7 @@ class Api {
       req.files.add(await http.MultipartFile.fromPath('images[]', f.path));
     }
     final r = await http.Response.fromStream(
-      await req.send().timeout(const Duration(seconds: 60)),
+      await client.send(req).timeout(const Duration(seconds: 60)),
     );
     return _decode(r);
   }

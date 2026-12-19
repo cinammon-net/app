@@ -1,9 +1,10 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'pagar.dart';
+import '../i18n.dart';
 
 /// Soy Cinammon Premium y la tienda de Minecraft dentro de la app (1.6.0, 2026-12-17).
 /// Antes abrían store.cinammon.net/soy y /minecraft/tienda. Se paga con la pantalla de factura de la app (FacturaScreen).

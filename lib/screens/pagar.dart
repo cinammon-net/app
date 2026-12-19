@@ -3,10 +3,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// Pagar una factura y Mis compras con pantallas propias (1.1.3).
 /// Transferencia y Bizum se pagan aquí (datos para copiar, aviso y justificante). PayPal y cripto abren su
@@ -330,7 +331,7 @@ class _Dato extends StatelessWidget {
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: 'Copiar',
+          tooltip: tr('Copiar'),
           onPressed: () {
             Clipboard.setData(ClipboardData(text: v));
             toast(context, '$k copiado.');

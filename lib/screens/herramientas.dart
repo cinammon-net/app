@@ -3,12 +3,13 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'ayuda.dart';
 import 'tickets.dart';
+import '../i18n.dart';
 
 /// Herramientas de la cuenta (1.5.0, 2026-12-17): Mis correos, Contraseñas guardadas, Crear web con IA y el
 /// Laboratorio beta con pantallas propias en vez de la web. Datos: /api/app/v1/{correos,claves,crear-web,beta}
@@ -101,7 +102,7 @@ class _CorreosScreenState extends State<CorreosScreen> {
             const SizedBox(height: 12),
             TextField(
               onChanged: (v) => setState(() => q = v),
-              decoration: const InputDecoration(hintText: 'Buscar por asunto', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+              decoration: InputDecoration(hintText: tr('Buscar por asunto'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
             ),
             const SizedBox(height: 12),
             if (list.isEmpty)
@@ -353,7 +354,7 @@ class _ClavesScreenState extends State<ClavesScreen> {
                           maxLength: 6,
                           style: const TextStyle(fontSize: 24, letterSpacing: 8, fontWeight: FontWeight.w800),
                           onSubmitted: (_) => busy ? null : _confirmar(),
-                          decoration: const InputDecoration(hintText: '000000', counterText: ''),
+                          decoration: InputDecoration(hintText: tr('000000'), counterText: ''),
                         ),
                         const SizedBox(height: 12),
                         FilledButton(onPressed: busy ? null : _confirmar, child: const Text('Abrir mis contraseñas')),
@@ -429,8 +430,8 @@ class _ClaveVerState extends State<_ClaveVer> {
           ]),
         ),
         if (secreto) IconButton(tooltip: ver ? 'Ocultar' : 'Ver', onPressed: () => setState(() => ver = !ver), icon: Icon(ver ? LucideIcons.eyeOff : LucideIcons.eye, size: 18)),
-        if (enlace) IconButton(tooltip: 'Abrir', onPressed: () => openUrl(context, value, external: true), icon: const Icon(LucideIcons.externalLink, size: 18)),
-        IconButton(tooltip: 'Copiar', onPressed: () => _copiar(context, value, label), icon: const Icon(LucideIcons.copy, size: 18)),
+        if (enlace) IconButton(tooltip: tr('Abrir'), onPressed: () => openUrl(context, value, external: true), icon: const Icon(LucideIcons.externalLink, size: 18)),
+        IconButton(tooltip: tr('Copiar'), onPressed: () => _copiar(context, value, label), icon: const Icon(LucideIcons.copy, size: 18)),
       ]),
     ),
   );
@@ -548,26 +549,26 @@ class _ClaveFormState extends State<_ClaveForm> {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(widget.actual == null ? 'Guardar una contraseña' : 'Cambiar «${widget.actual!['nombre']}»', style: orbitron(size: 16, weight: 800)),
         const SizedBox(height: 14),
-        TextField(controller: nombre, maxLength: 80, decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Ej. Gmail, Netflix, mi servidor', counterText: '')),
+        TextField(controller: nombre, maxLength: 80, decoration: InputDecoration(labelText: tr('Nombre'), hintText: tr('Ej. Gmail, Netflix, mi servidor'), counterText: '')),
         const SizedBox(height: 10),
-        TextField(controller: usuario, decoration: const InputDecoration(labelText: 'Usuario o correo (si tiene)')),
+        TextField(controller: usuario, decoration: InputDecoration(labelText: tr('Usuario o correo (si tiene)'))),
         const SizedBox(height: 10),
         TextField(
           controller: pass,
           obscureText: hide,
           style: const TextStyle(fontFamily: 'monospace'),
           decoration: InputDecoration(
-            labelText: 'Contraseña',
+            labelText: tr('Contraseña'),
             suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(tooltip: 'Inventar una segura', onPressed: _generar, icon: const Icon(LucideIcons.wandSparkles, size: 18)),
+              IconButton(tooltip: tr('Inventar una segura'), onPressed: _generar, icon: const Icon(LucideIcons.wandSparkles, size: 18)),
               IconButton(onPressed: () => setState(() => hide = !hide), icon: Icon(hide ? LucideIcons.eye : LucideIcons.eyeOff, size: 18)),
             ]),
           ),
         ),
         const SizedBox(height: 10),
-        TextField(controller: web, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Web (si tiene)', hintText: 'https://…')),
+        TextField(controller: web, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: tr('Web (si tiene)'), hintText: tr('https://…'))),
         const SizedBox(height: 10),
-        TextField(controller: notas, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Notas (si quieres)')),
+        TextField(controller: notas, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: tr('Notas (si quieres)'))),
         if (error != null) ...[const SizedBox(height: 10), Text(error!, style: const TextStyle(color: Color(0xFFF87171)))],
         const SizedBox(height: 16),
         FilledButton.icon(
@@ -662,7 +663,7 @@ class _CrearWebScreenState extends State<CrearWebScreen> {
                     minLines: 3,
                     maxLines: 6,
                     maxLength: 2000,
-                    decoration: const InputDecoration(hintText: 'Ej. Una web para mi servidor de Minecraft con la IP, las normas y un botón a Discord'),
+                    decoration: InputDecoration(hintText: tr('Ej. Una web para mi servidor de Minecraft con la IP, las normas y un botón a Discord')),
                   ),
                   Wrap(spacing: 6, runSpacing: 6, children: [
                     for (final i in ideas)
@@ -1472,7 +1473,7 @@ class _BetaProScreenState extends State<BetaProScreen> {
                     onChanged: (v) => setState(() => read = v ?? false),
                     title: const Text('Lo he leído y lo acepto'),
                   ),
-                  TextField(controller: name, decoration: InputDecoration(labelText: 'Escribe tu nombre de cuenta para firmar', hintText: '${d['name']}')),
+                  TextField(controller: name, decoration: InputDecoration(labelText: tr('Escribe tu nombre de cuenta para firmar'), hintText: '${d['name']}')),
                   const SizedBox(height: 12),
                   FilledButton(onPressed: busy || !read ? null : () => _post('/beta/pro/acuerdo', {'name': name.text.trim(), 'read': read}), child: const Text('Firmar')),
                 ]),

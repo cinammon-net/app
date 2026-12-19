@@ -5,11 +5,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:open_filex/open_filex.dart';
 
 import '../api.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// recursos.cinammon.net dentro de la app (2026-12-17): colores, letras, logos, banners, vistas previas, insignias,
 /// emojis del bot y del Discord, dibujos de la economía, iconos de la web y la tienda de Minecraft, con pantallas

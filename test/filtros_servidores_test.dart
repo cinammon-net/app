@@ -6,7 +6,8 @@ import 'package:cinammon/screens/servidores.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:cinammon/i18n.dart' show Text;
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';

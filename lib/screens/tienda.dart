@@ -1,9 +1,10 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'pagar.dart';
+import '../i18n.dart';
 
 /// Tienda: planes por categoría, cinetas (premio diario, misiones, comprar e historial) y mis compras (1.1.3).
 class TiendaScreen extends StatelessWidget {
@@ -278,7 +279,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 TextField(
                   controller: name,
                   maxLength: 60,
-                  decoration: const InputDecoration(hintText: 'Mi servidor'),
+                  decoration: InputDecoration(hintText: tr('Mi servidor')),
                 ),
               ],
               if (eggs.isNotEmpty) ...[

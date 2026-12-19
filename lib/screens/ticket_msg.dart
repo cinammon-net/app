@@ -1,9 +1,10 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import '../nombres.dart';
 
 import '../ui.dart';
 import 'discord_ui.dart';
+import '../i18n.dart';
 
 /// Mensajes de ticket con lo mismo que la web de tickets (2026-12-17, «que se vean igual en la web y en la app,
 /// pero con el diseño de la app»): foto con marco de Discord, nombre con el color de su rol, insignia del servidor,

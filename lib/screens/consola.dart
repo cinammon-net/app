@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 import '../ui.dart';
 import 'servidores.dart' show serverCall;
+import '../i18n.dart';
 
 /// Consola de un servidor, igual que la de la web (panel.cinammon.net/servers/{id}/console):
 /// título con Iniciar · Reiniciar · Detener, datos del servidor, ventana de terminal con el logo
@@ -682,7 +683,7 @@ class _ConsolaState extends State<Consola> with AutomaticKeepAliveClientMixin {
                         if (!wide && history.isNotEmpty)
                           IconButton(
                             visualDensity: VisualDensity.compact,
-                            tooltip: 'Comando anterior',
+                            tooltip: tr('Comando anterior'),
                             onPressed: on ? () => _hist(-1) : null,
                             icon: const Icon(LucideIcons.history, size: 17, color: C.muted),
                           ),

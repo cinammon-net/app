@@ -6,7 +6,6 @@ import 'package:cinammon/api.dart';
 import 'package:cinammon/screens/secciones.dart';
 import 'package:cinammon/screens/secciones2.dart';
 import 'package:cinammon/screens/secciones3.dart';
-import 'package:cinammon/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

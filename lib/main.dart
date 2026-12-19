@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'avisos.dart';
@@ -36,7 +37,9 @@ import 'screens/tienda.dart';
 import 'screens/tiendas_extra.dart';
 import 'screens/bots_extra.dart';
 import 'ui.dart';
+import 'web.dart';
 import 'update.dart';
+import 'i18n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,6 +66,7 @@ Future<void> main() async {
   await step('sesión', Api.i.load);
   await step('avisos', Avisos.i.init);
   await step('temporada', Season.i.loadCached);
+  await step('idioma', I18n.i.loadCached);
   debugPrint('Arranque: dibujando la app');
   runApp(const CinammonApp());
 }
@@ -332,6 +336,97 @@ class _CinammonAppState extends State<CinammonApp> {
       );
 }
 
+/// Menú del ordenador con sitio de sobra (1.8.5): las pestañas y, debajo, todas las secciones por temas.
+class MenuLateral extends StatefulWidget {
+  const MenuLateral({super.key, required this.items, required this.tab, required this.onTab});
+  final List<(IconData, String)> items;
+  final int tab;
+  final void Function(int) onTab;
+  @override
+  State<MenuLateral> createState() => _MenuLateralState();
+}
+
+class _MenuLateralState extends State<MenuLateral> {
+  List<Map<String, dynamic>> groups = [];
+  final cerrados = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      cerrados.addAll(p.getStringList('menu-cerrados') ?? const []);
+      final j = await Api.i.get('/webs');
+      final g = (j['groups'] as List? ?? []).cast<Map<String, dynamic>>();
+      if (mounted) setState(() => groups = [...g.where((x) => x['title'] == 'Comunidad'), ...g.where((x) => x['title'] != 'Comunidad')]);
+    } catch (_) {}
+  }
+
+  Future<void> _pliega(String t) async {
+    setState(() => cerrados.contains(t) ? cerrados.remove(t) : cerrados.add(t));
+    await (await SharedPreferences.getInstance()).setStringList('menu-cerrados', cerrados.toList());
+  }
+
+  Widget _fila(IconData icon, String t, VoidCallback onTap, {bool on = false, bool sub = false}) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+    child: Material(
+      color: on ? C.pink.withValues(alpha: .18) : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: sub ? 7 : 10),
+          child: Row(children: [
+            Icon(icon, size: sub ? 16 : 19, color: on ? C.pink : C.muted),
+            const SizedBox(width: 12),
+            Expanded(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: sub ? 13 : 14, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? C.text : (sub ? C.muted : C.text)))),
+          ]),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 232,
+    color: C.bar,
+    child: SafeArea(
+      right: false,
+      child: ListView(padding: const EdgeInsets.only(bottom: 20), children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 12, 14),
+          child: Row(children: [
+            Season.i.appIcon == null ? Image.asset('assets/icon/app-icon.png', width: 36) : Image.network(Season.i.appIcon!, width: 36, height: 36, errorBuilder: (_, _, _) => Image.asset('assets/icon/app-icon.png', width: 36)),
+            const SizedBox(width: 10),
+            const Text('Cinammon', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          ]),
+        ),
+        for (var i = 0; i < widget.items.length; i++) _fila(widget.items[i].$1, widget.items[i].$2, () => widget.onTab(i), on: i == widget.tab),
+        for (final g in groups) ...[
+          InkWell(
+            onTap: () => _pliega('${g['title']}'),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 16, 18, 6),
+              child: Row(children: [
+                Expanded(child: Text(tr('${g['title']}').toUpperCase(), style: orbitron(size: 11, weight: 700, spacing: 1.1, color: C.muted))),
+                Icon(cerrados.contains('${g['title']}') ? LucideIcons.chevronRight : LucideIcons.chevronDown, size: 14, color: C.muted),
+              ]),
+            ),
+          ),
+          if (!cerrados.contains('${g['title']}'))
+            for (final w in (g['webs'] as List).cast<Map<String, dynamic>>())
+              if (w['host'] != 'cinammon.net') _fila(WebsScreen.icon('${w['icon']}'), '${w['name']}', () => openUrl(context, '${w['url']}', title: '${w['name']}'), sub: true),
+        ],
+      ]),
+    ),
+  );
+}
+
 /// Barra de abajo: Inicio · Tienda · Tickets · Comunidad · Cuenta.
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.onLogout});
@@ -455,7 +550,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       // Ordenador (Windows y Mac): menú a la izquierda
       return Scaffold(
         body: Row(children: [
-          NavigationRail(
+          if (MediaQuery.sizeOf(context).width >= 1180) MenuLateral(items: items, tab: tab, onTab: (i) => setState(() => tab = i)) else NavigationRail(
             backgroundColor: C.bar,
             selectedIndex: tab,
             onDestinationSelected: (i) => setState(() => tab = i),
@@ -476,7 +571,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         onDestinationSelected: (i) => setState(() => tab = i),
         // Con 7 secciones (equipo) solo se lee el nombre de la elegida, que si no no caben
         labelBehavior: items.length > 6 ? NavigationDestinationLabelBehavior.onlyShowSelected : null,
-        destinations: [for (final it in items) NavigationDestination(icon: Icon(it.$1), label: it.$2)],
+        destinations: [for (final it in items) NavigationDestination(icon: Icon(it.$1), label: tr(it.$2))],
       ),
     );
   }

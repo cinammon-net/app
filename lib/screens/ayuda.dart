@@ -4,12 +4,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
+import 'comentarios.dart';
 import 'dudas.dart';
 import 'participa.dart';
+import '../i18n.dart';
 
 /// Ayuda dentro de la app (1.2.0, 2026-12-17): reportar un fallo, guías, novedades, estado y legal con pantalla
 /// propia en vez de abrir la web. Los datos: /api/app/v1/ayuda (AppAyudaController en el panel).
@@ -262,7 +264,7 @@ class _FallosScreenState extends State<FallosScreen> {
             TextField(
               controller: title,
               maxLength: 110,
-              decoration: const InputDecoration(labelText: 'Resúmelo en una frase', hintText: 'Por ejemplo: no se guarda el archivo server.properties'),
+              decoration: InputDecoration(labelText: tr('Resúmelo en una frase'), hintText: tr('Por ejemplo: no se guarda el archivo server.properties')),
             ),
             const SizedBox(height: 6),
             TextField(
@@ -270,7 +272,7 @@ class _FallosScreenState extends State<FallosScreen> {
               maxLength: 3000,
               minLines: 4,
               maxLines: 8,
-              decoration: const InputDecoration(labelText: 'Cuéntalo con detalle', alignLabelWithHint: true),
+              decoration: InputDecoration(labelText: tr('Cuéntalo con detalle'), alignLabelWithHint: true),
             ),
             const SizedBox(height: 6),
             TextField(
@@ -278,7 +280,7 @@ class _FallosScreenState extends State<FallosScreen> {
               maxLength: 2000,
               minLines: 2,
               maxLines: 5,
-              decoration: const InputDecoration(labelText: 'Pasos para que pase (opcional)', alignLabelWithHint: true),
+              decoration: InputDecoration(labelText: tr('Pasos para que pase (opcional)'), alignLabelWithHint: true),
             ),
             const SizedBox(height: 6),
             TextField(
@@ -286,7 +288,7 @@ class _FallosScreenState extends State<FallosScreen> {
               maxLength: 1000,
               minLines: 1,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Qué esperabas que pasara (opcional)', alignLabelWithHint: true),
+              decoration: InputDecoration(labelText: tr('Qué esperabas que pasara (opcional)'), alignLabelWithHint: true),
             ),
             const SizedBox(height: 4),
             Wrap(
@@ -384,6 +386,17 @@ class _Fallo extends StatelessWidget {
                 child: Text('Respuesta del equipo: ${b['note']}', style: const TextStyle(fontSize: 13, height: 1.4)),
               ),
             ],
+            if (b['chat'] == true)
+              TextButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ComentariosScreen(ruta: '/ayuda/fallos/${b['id']}', kicker: 'Fallo #${b['id']}', titulo: '${b['title']}', texto: '${b['what'] ?? ''}', nota: b['note'] as String?),
+                  ),
+                ),
+                icon: const Icon(LucideIcons.messageCircle, size: 16),
+                label: const Text('Comentarios'),
+              ),
           ],
         ),
       ),
@@ -427,7 +440,7 @@ class _GuiasScreenState extends State<GuiasScreen> {
             const SizedBox(height: 12),
             TextField(
               onChanged: (v) => setState(() => q = v),
-              decoration: const InputDecoration(prefixIcon: Icon(LucideIcons.search, size: 18), hintText: 'Buscar una guía'),
+              decoration: InputDecoration(prefixIcon: Icon(LucideIcons.search, size: 18), hintText: tr('Buscar una guía')),
             ),
             if (list.isEmpty)
               const Padding(
@@ -1039,7 +1052,7 @@ class _BloquesState extends State<Bloques> {
                     right: 4,
                     top: 4,
                     child: IconButton(
-                      tooltip: 'Copiar',
+                      tooltip: tr('Copiar'),
                       iconSize: 16,
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: x));

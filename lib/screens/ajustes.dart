@@ -3,12 +3,13 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../api.dart';
 import '../ui.dart';
 import 'pagar.dart' show fechaCorta;
+import '../i18n.dart';
 
 /// Ajustes de la cuenta con pantallas propias (1.1.3): perfil, seguridad, Discord y carnet.
 /// Las mismas reglas que panel.cinammon.net/settings (nombre permitido, correo único, contraseña segura…).
@@ -112,12 +113,12 @@ class _PerfilState extends State<_Perfil> {
         TextField(
           controller: name,
           maxLength: 255,
-          decoration: const InputDecoration(labelText: 'Nombre'),
+          decoration: InputDecoration(labelText: tr('Nombre')),
         ),
         TextField(
           controller: email,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Correo'),
+          decoration: InputDecoration(labelText: tr('Correo')),
         ),
         if (d['email_verified'] != true)
           const Padding(
@@ -161,7 +162,7 @@ class _PerfilState extends State<_Perfil> {
                     width: 90,
                     child: DropdownButtonFormField<int>(
                       initialValue: day,
-                      decoration: const InputDecoration(labelText: 'Día', isDense: true),
+                      decoration: InputDecoration(labelText: tr('Día'), isDense: true),
                       items: [for (var i = 1; i <= 31; i++) DropdownMenuItem(value: i, child: Text('$i'))],
                       onChanged: (v) => setState(() => day = v),
                     ),
@@ -170,7 +171,7 @@ class _PerfilState extends State<_Perfil> {
                   Expanded(
                     child: DropdownButtonFormField<int>(
                       initialValue: month,
-                      decoration: const InputDecoration(labelText: 'Mes', isDense: true),
+                      decoration: InputDecoration(labelText: tr('Mes'), isDense: true),
                       items: [for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text(meses[i - 1]))],
                       onChanged: (v) => setState(() => month = v),
                     ),
@@ -252,19 +253,19 @@ class _SeguridadState extends State<_Seguridad> {
         TextField(
           controller: actual,
           obscureText: !ver,
-          decoration: const InputDecoration(labelText: 'Contraseña actual'),
+          decoration: InputDecoration(labelText: tr('Contraseña actual')),
         ),
         const SizedBox(height: 10),
         TextField(
           controller: nueva,
           obscureText: !ver,
-          decoration: const InputDecoration(labelText: 'Contraseña nueva', helperText: 'Al menos 8 letras.'),
+          decoration: InputDecoration(labelText: tr('Contraseña nueva'), helperText: tr('Al menos 8 letras.')),
         ),
         const SizedBox(height: 10),
         TextField(
           controller: repite,
           obscureText: !ver,
-          decoration: const InputDecoration(labelText: 'Repite la nueva'),
+          decoration: InputDecoration(labelText: tr('Repite la nueva')),
         ),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
@@ -354,7 +355,7 @@ class _SeguridadState extends State<_Seguridad> {
                                 controller: pass,
                                 obscureText: true,
                                 autofocus: true,
-                                decoration: const InputDecoration(labelText: 'Tu contraseña'),
+                                decoration: InputDecoration(labelText: tr('Tu contraseña')),
                               ),
                               actions: [
                                 TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
@@ -442,7 +443,7 @@ class _SeguridadState extends State<_Seguridad> {
                   controller: codigo,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  decoration: const InputDecoration(labelText: 'Código'),
+                  decoration: InputDecoration(labelText: tr('Código')),
                 ),
                 FilledButton(
                   onPressed: busy

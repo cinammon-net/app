@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
+import 'comentarios.dart';
+import '../i18n.dart';
 
 /// Participar con pantalla propia (1.1.4): sugerencias, reseñas, postulaciones al staff y el Rincón de Amigos.
 /// Las mismas reglas que sugerencias., testimonios., postulaciones. y amigos.cinammon.net.
@@ -97,7 +99,7 @@ class _SugerenciasScreenState extends State<SugerenciasScreen> {
             const SizedBox(height: 8),
             TextField(
               onChanged: (s) => setState(() => q = s.trim()),
-              decoration: const InputDecoration(hintText: 'Buscar una idea', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+              decoration: InputDecoration(hintText: tr('Buscar una idea'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
             ),
             const SizedBox(height: 8),
             SizedBox(
@@ -219,7 +221,7 @@ class _SugerenciaState extends State<_Sugerencia> {
                 controller: note,
                 maxLines: 4,
                 maxLength: 900,
-                decoration: const InputDecoration(labelText: 'Nota del equipo (opcional)'),
+                decoration: InputDecoration(labelText: tr('Nota del equipo (opcional)')),
               ),
             ],
           ),
@@ -328,13 +330,26 @@ class _SugerenciaState extends State<_Sugerencia> {
                       ),
                     ],
                   ),
-                  if (abierta && (x['thread'] ?? '') != '')
+                  // Siempre a la vista (1.8.5): se escribe aquí mismo
+                  if ((x['thread'] ?? '') != '')
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton.icon(
-                        onPressed: () => openUrl(context, 'https://discord.com/channels/1190032384096206909/${x['thread']}'),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ComentariosScreen(
+                              ruta: '/sugerencias/${x['id']}',
+                              kicker: 'Sugerencia',
+                              titulo: '${x['title']}',
+                              texto: [x['what'], x['why']].where((t) => t != null && t != '').join('\n\n'),
+                              nota: x['note'] as String?,
+                              thread: '${x['thread']}',
+                            ),
+                          ),
+                        ),
                         icon: const Icon(LucideIcons.messageCircle, size: 16),
-                        label: const Text('Comentar en Discord'),
+                        label: const Text('Comentarios'),
                       ),
                     ),
                   if (abierta && widget.staff)
@@ -411,7 +426,7 @@ class _NuevaSugerenciaScreenState extends State<NuevaSugerenciaScreen> {
           controller: title,
           maxLength: 90,
           onChanged: buscar,
-          decoration: const InputDecoration(labelText: 'Título', hintText: 'Modo oscuro en el panel'),
+          decoration: InputDecoration(labelText: tr('Título'), hintText: tr('Modo oscuro en el panel')),
         ),
         if (parecidas.isNotEmpty)
           Box(
@@ -428,7 +443,7 @@ class _NuevaSugerenciaScreenState extends State<NuevaSugerenciaScreen> {
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: cat,
-          decoration: const InputDecoration(labelText: 'Tema'),
+          decoration: InputDecoration(labelText: tr('Tema')),
           items: [for (final e in cats.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
           onChanged: (s) => setState(() => cat = s ?? 'general'),
         ),
@@ -438,7 +453,7 @@ class _NuevaSugerenciaScreenState extends State<NuevaSugerenciaScreen> {
           minLines: 4,
           maxLines: 10,
           maxLength: 1500,
-          decoration: const InputDecoration(labelText: 'Qué propones', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: tr('Qué propones'), alignLabelWithHint: true),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -446,7 +461,7 @@ class _NuevaSugerenciaScreenState extends State<NuevaSugerenciaScreen> {
           minLines: 2,
           maxLines: 6,
           maxLength: 800,
-          decoration: const InputDecoration(labelText: 'Por qué (opcional)', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: tr('Por qué (opcional)'), alignLabelWithHint: true),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: busy ? null : enviar, icon: const Icon(LucideIcons.send), label: const Text('Publicar idea')),
@@ -706,7 +721,7 @@ class _EscribirResenaScreenState extends State<EscribirResenaScreen> {
             minLines: 4,
             maxLines: 10,
             maxLength: 1000,
-            decoration: const InputDecoration(labelText: 'Cuéntanos (opcional)', alignLabelWithHint: true),
+            decoration: InputDecoration(labelText: tr('Cuéntanos (opcional)'), alignLabelWithHint: true),
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -1100,7 +1115,7 @@ class _InteresScreenState extends State<InteresScreen> {
           controller: note,
           maxLines: 4,
           maxLength: 500,
-          decoration: const InputDecoration(labelText: 'Algo que debamos saber (opcional)', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: tr('Algo que debamos saber (opcional)'), alignLabelWithHint: true),
         ),
         const SizedBox(height: 12),
         FilledButton(
@@ -1360,7 +1375,7 @@ class RinconScreen extends StatelessWidget {
                 maxLines: 4,
                 maxLength: 280,
                 autofocus: true,
-                decoration: const InputDecoration(hintText: 'Escribe algo bonito'),
+                decoration: InputDecoration(hintText: tr('Escribe algo bonito')),
               ),
               Row(
                 children: [
@@ -1407,7 +1422,7 @@ class RinconScreen extends StatelessWidget {
           maxLines: 4,
           maxLength: 280,
           autofocus: true,
-          decoration: const InputDecoration(hintText: '¿Qué te gustaría?'),
+          decoration: InputDecoration(hintText: tr('¿Qué te gustaría?')),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
@@ -1431,7 +1446,7 @@ class RinconScreen extends StatelessWidget {
           controller: reply,
           maxLines: 3,
           maxLength: 280,
-          decoration: const InputDecoration(labelText: 'Respuesta (opcional)'),
+          decoration: InputDecoration(labelText: tr('Respuesta (opcional)')),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
@@ -1452,7 +1467,7 @@ class RinconScreen extends StatelessWidget {
           controller: t,
           maxLines: 4,
           maxLength: 280,
-          decoration: const InputDecoration(hintText: 'Sale en el reverso de su carné'),
+          decoration: InputDecoration(hintText: tr('Sale en el reverso de su carné')),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
@@ -1517,13 +1532,13 @@ class _ServidorAmigoScreenState extends State<ServidorAmigoScreen> {
           TextField(
             controller: name,
             maxLength: 60,
-            decoration: const InputDecoration(labelText: 'Nombre del servidor'),
+            decoration: InputDecoration(labelText: tr('Nombre del servidor')),
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<int>(
             initialValue: egg,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Juego o programa'),
+            decoration: InputDecoration(labelText: tr('Juego o programa')),
             items: [
               for (final e in eggs)
                 DropdownMenuItem(

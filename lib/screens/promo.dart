@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'servidores.dart';
+import '../i18n.dart';
 
 /// Patrocinio y Publicidad con pantallas propias (1.1.2): servidor a cambio de promoción. Portada con los
 /// paquetes, la solicitud, y Mi patrocinio / Mi publicidad con el enlace, los textos, las capturas semanales y el nivel.
@@ -76,7 +77,7 @@ List<Widget> _textos(BuildContext context, List<Map<String, dynamic>> texts) => 
                   child: Text('${k['label']}', style: const TextStyle(fontWeight: FontWeight.w800)),
                 ),
                 IconButton(
-                  tooltip: 'Copiar',
+                  tooltip: tr('Copiar'),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: '${k['text']}'));
                     toast(context, 'Copiado.');
@@ -535,12 +536,12 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
         children: [
           TextField(
             controller: name,
-            decoration: const InputDecoration(labelText: 'Nombre del proyecto', hintText: 'Tu serie, canal o comunidad'),
+            decoration: InputDecoration(labelText: tr('Nombre del proyecto'), hintText: tr('Tu serie, canal o comunidad')),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: kind,
-            decoration: const InputDecoration(labelText: 'Tipo'),
+            decoration: InputDecoration(labelText: tr('Tipo')),
             items: [for (final e in _m(widget.data['kinds']).entries) DropdownMenuItem(value: e.key, child: Text('${e.value}'))],
             onChanged: (s) => setState(() => kind = s ?? kind),
           ),
@@ -550,14 +551,14 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
             minLines: 3,
             maxLines: 6,
             maxLength: 2000,
-            decoration: const InputDecoration(labelText: 'Cuéntanos tu proyecto', alignLabelWithHint: true),
+            decoration: InputDecoration(labelText: tr('Cuéntanos tu proyecto'), alignLabelWithHint: true),
           ),
           TextField(
             controller: offer,
             minLines: 2,
             maxLines: 5,
             maxLength: 1500,
-            decoration: const InputDecoration(labelText: 'Qué harías para anunciar Cinammon', alignLabelWithHint: true),
+            decoration: InputDecoration(labelText: tr('Qué harías para anunciar Cinammon'), alignLabelWithHint: true),
           ),
           const SectionTitle('Tus redes'),
           for (final r in redes)
@@ -573,7 +574,7 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
                           child: DropdownButtonFormField<String>(
                             initialValue: r.key,
                             isExpanded: true,
-                            decoration: const InputDecoration(labelText: 'Red', isDense: true),
+                            decoration: InputDecoration(labelText: tr('Red'), isDense: true),
                             items: [for (final n in nets) DropdownMenuItem(value: '${n['key']}', child: Text('${n['name']}'))],
                             onChanged: (s) => setState(() => r.key = s),
                           ),
@@ -584,7 +585,7 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
                           child: TextField(
                             controller: r.count,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Seguidores', isDense: true),
+                            decoration: InputDecoration(labelText: tr('Seguidores'), isDense: true),
                           ),
                         ),
                         if (redes.length > 1) IconButton(onPressed: () => setState(() => redes.remove(r)), icon: const Icon(LucideIcons.x, size: 18)),
@@ -595,7 +596,7 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
                       controller: r.url,
                       keyboardType: TextInputType.url,
                       decoration: InputDecoration(
-                        labelText: 'Enlace',
+                        labelText: tr('Enlace'),
                         isDense: true,
                         hintText: '${nets.firstWhere((n) => n['key'] == r.key, orElse: () => {})['link_hint'] ?? 'https://…'}',
                       ),
@@ -608,18 +609,18 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
           const SizedBox(height: 8),
           TextField(
             controller: discord,
-            decoration: const InputDecoration(labelText: 'Invitación de tu Discord (opcional)', hintText: 'https://discord.gg/…'),
+            decoration: InputDecoration(labelText: tr('Invitación de tu Discord (opcional)'), hintText: tr('https://discord.gg/…')),
           ),
           const SectionTitle('Tu servidor'),
           TextField(
             controller: server,
             maxLength: 40,
-            decoration: const InputDecoration(labelText: 'Nombre del servidor'),
+            decoration: InputDecoration(labelText: tr('Nombre del servidor')),
           ),
           DropdownButtonFormField<int>(
             initialValue: egg,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Qué instalamos'),
+            decoration: InputDecoration(labelText: tr('Qué instalamos')),
             items: [
               for (final e in eggs)
                 DropdownMenuItem(
@@ -636,7 +637,7 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
                 child: TextField(
                   controller: players,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Jugadores a la vez'),
+                  decoration: InputDecoration(labelText: tr('Jugadores a la vez')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -644,7 +645,7 @@ class _SolicitarPatrocinioScreenState extends State<SolicitarPatrocinioScreen> {
                 child: TextField(
                   controller: plugins,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Plugins o mods (aprox.)'),
+                  decoration: InputDecoration(labelText: tr('Plugins o mods (aprox.)')),
                 ),
               ),
             ],
@@ -1053,12 +1054,12 @@ class _SolicitarPublicidadScreenState extends State<SolicitarPublicidadScreen> {
             TextField(
               controller: server,
               maxLength: 40,
-              decoration: const InputDecoration(labelText: 'Nombre del servidor'),
+              decoration: InputDecoration(labelText: tr('Nombre del servidor')),
             ),
             DropdownButtonFormField<int>(
               initialValue: egg,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Qué instalamos'),
+              decoration: InputDecoration(labelText: tr('Qué instalamos')),
               items: [
                 for (final e in eggs)
                   DropdownMenuItem(

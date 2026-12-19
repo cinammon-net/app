@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'bots.dart';
+import '../i18n.dart';
 
 /// Sorteos y eventos del bot en la app (1.6.0, 2026-12-17). Antes abrían bot.cinammon.net/?sorteo=ID y ?eventos.
 /// Datos: /api/app/v1/bot/sorteo/{id} y /bot/eventos (AppBotController, que pregunta al bot como la web).
@@ -311,11 +312,11 @@ class _EventoEditarScreenState extends State<EventoEditarScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
         children: [
-          TextField(controller: _title, maxLength: 90, decoration: const InputDecoration(labelText: 'Título')),
+          TextField(controller: _title, maxLength: 90, decoration: InputDecoration(labelText: tr('Título'))),
           const SizedBox(height: 8),
-          TextField(controller: _body, maxLength: 3600, minLines: 6, maxLines: 16, decoration: const InputDecoration(labelText: 'Texto del evento', alignLabelWithHint: true)),
+          TextField(controller: _body, maxLength: 3600, minLines: 6, maxLines: 16, decoration: InputDecoration(labelText: tr('Texto del evento'), alignLabelWithHint: true)),
           const SizedBox(height: 8),
-          TextField(controller: _sum, maxLength: 900, minLines: 2, maxLines: 6, decoration: const InputDecoration(labelText: 'Resumen (opcional)', alignLabelWithHint: true)),
+          TextField(controller: _sum, maxLength: 900, minLines: 2, maxLines: 6, decoration: InputDecoration(labelText: tr('Resumen (opcional)'), alignLabelWithHint: true)),
           const Text('Puedes usar el formato de Discord (**negrita**, <t:…> para horas). Se ve tal cual en el mensaje.', style: TextStyle(color: C.muted, fontSize: 12.5)),
           const SizedBox(height: 14),
           FilledButton.icon(

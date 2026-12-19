@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as win;
@@ -12,6 +12,7 @@ import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
 import '../web.dart' show webInside, isCinammon;
+import '../i18n.dart';
 
 /// Juegos Cinammon en la app (2026-12-17): catálogo, salas y ranking con pantalla propia. Los juegos se juegan en
 /// tiempo real con el servidor de juegos, así que «Jugar» abre la sala de juegos.cinammon.net a pantalla completa
@@ -163,7 +164,7 @@ class JuegosScreen extends StatelessWidget {
           controller: ctrl,
           autofocus: true,
           textCapitalization: TextCapitalization.none,
-          decoration: const InputDecoration(hintText: 'Código o enlace de la sala', prefixIcon: Icon(LucideIcons.hash)),
+          decoration: InputDecoration(hintText: tr('Código o enlace de la sala'), prefixIcon: Icon(LucideIcons.hash)),
           onSubmitted: (v) => Navigator.pop(c, v),
         ),
         actions: [
@@ -626,8 +627,8 @@ class _JuegoScreenState extends State<JuegoScreen> {
               clipBehavior: Clip.antiAlias,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (showTools) ...[
-                  IconButton(tooltip: 'Copiar el enlace de la sala', visualDensity: VisualDensity.compact, onPressed: _copiar, icon: const Icon(LucideIcons.link, size: 18, color: Colors.white)),
-                  IconButton(tooltip: 'Salir de la sala', visualDensity: VisualDensity.compact, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(LucideIcons.x, size: 18, color: Colors.white)),
+                  IconButton(tooltip: tr('Copiar el enlace de la sala'), visualDensity: VisualDensity.compact, onPressed: _copiar, icon: const Icon(LucideIcons.link, size: 18, color: Colors.white)),
+                  IconButton(tooltip: tr('Salir de la sala'), visualDensity: VisualDensity.compact, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(LucideIcons.x, size: 18, color: Colors.white)),
                 ],
                 IconButton(
                   tooltip: showTools ? 'Esconder' : 'Opciones',

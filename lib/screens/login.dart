@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'alta.dart';
+import '../i18n.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.onDone});
@@ -194,7 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.email],
                           textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(labelText: 'Correo', prefixIcon: Icon(LucideIcons.mail)),
+                          decoration: InputDecoration(labelText: tr('Correo'), prefixIcon: Icon(LucideIcons.mail)),
                         ),
                         const SizedBox(height: 12),
                         TextField(
@@ -203,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           autofillHints: const [AutofillHints.password],
                           onSubmitted: (_) => busy ? null : submit(),
                           decoration: InputDecoration(
-                            labelText: 'Contraseña',
+                            labelText: tr('Contraseña'),
                             prefixIcon: const Icon(LucideIcons.lock),
                             suffixIcon: IconButton(icon: Icon(hide ? LucideIcons.eye : LucideIcons.eyeOff), onPressed: () => setState(() => hide = !hide)),
                           ),
@@ -216,7 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 22, letterSpacing: 6, fontWeight: FontWeight.w700),
                           onSubmitted: (_) => busy ? null : submit(),
-                          decoration: const InputDecoration(hintText: '000000'),
+                          decoration: InputDecoration(hintText: tr('000000')),
                         ),
                       if (error != null) ...[
                         const SizedBox(height: 14),

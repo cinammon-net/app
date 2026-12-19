@@ -1,5 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../nombres.dart';
@@ -10,6 +10,7 @@ import '../web.dart';
 import 'ajustes.dart';
 import 'herramientas.dart';
 import 'pagar.dart';
+import '../i18n.dart';
 
 /// Cuenta: perfil, insignias, carnet, ajustes y cerrar sesión.
 class CuentaScreen extends StatelessWidget {

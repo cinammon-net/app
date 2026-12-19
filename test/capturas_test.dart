@@ -21,6 +21,7 @@ import 'package:cinammon/screens/partners.dart';
 import 'package:cinammon/screens/promo.dart';
 import 'package:cinammon/screens/social.dart';
 import 'package:cinammon/screens/participa.dart';
+import 'package:cinammon/screens/comentarios.dart';
 import 'package:cinammon/screens/pagar.dart';
 import 'package:cinammon/screens/ajustes.dart';
 import 'package:cinammon/screens/login.dart';
@@ -69,6 +70,17 @@ Map<String, dynamic> datos(String path) {
   if (extraJ.containsKey(sp)) return extraJ[sp] as Map<String, dynamic>;
   const soc = {'/ranking': 'ranking', '/boosters': 'boosters', '/amigos-de-cinammon': 'amigos', '/etiqueta': 'etiqueta', '/invitaciones': 'invitaciones', '/sugerencias': 'sugerencias', '/resenas': 'resenas', '/postulaciones': 'postulaciones', '/rincon': 'rincon'};
   if (soc.containsKey(sp)) return social[soc[sp]] as Map<String, dynamic>;
+  if (sp.endsWith('/comentarios')) {
+    return {
+      'ok': true,
+      'messages': [
+        {'mine': false, 'team': false, 'author': 'Marcos', 'text': 'Me vendría genial, cada vez que subo archivos tengo que entrar otra vez.', 'images': <String>[], 'at': iso(const Duration(hours: 5))},
+        {'mine': false, 'team': true, 'author': 'Nini', 'text': 'Lo estamos mirando. ¿Con 24 horas os bastaría?', 'images': <String>[], 'at': iso(const Duration(hours: 1))},
+        {'mine': true, 'team': false, 'author': 'Lucía', 'text': 'Sí, con un día entero perfecto.', 'images': <String>[], 'at': iso(const Duration(minutes: 3))},
+      ],
+    };
+  }
+  if (sp == '/webs') return jsonDecode(File('test/webs.json').readAsStringSync()) as Map<String, dynamic>;
   if (sp == '/admin/reports/fallos/7/chat') {
     return {
       'where': 'discord',
@@ -136,6 +148,11 @@ Map<String, dynamic> datos(String path) {
   }
   if (path.startsWith('/me')) {
     return {
+      'locale': {'country': null, 'country_name': 'España', 'lang': null, 'lang_name': 'Español'},
+      'stats': {
+        'mine': [{'key': 'servidores', 'n': 2, 'on': 2}, {'key': 'tickets', 'n': 1}, {'key': 'ideas', 'n': 3}, {'key': 'dias', 'n': 47}],
+        'all': [{'key': 'miembros', 'n': 109}, {'key': 'conectados', 'n': 24}, {'key': 'ideas', 'n': 26}, {'key': 'hechas', 'n': 23}],
+      },
       'user': {
         'id': 12, 'name': 'Lucía', 'email': 'lucia@ejemplo.com', 'avatar': null, 'discord_linked': true,
         'roles': ['Cliente Cinammon', 'Partner Cinammon', 'Coleccionista'], 'staff': false, 'two_factor': true,
@@ -375,7 +392,7 @@ void main() {
   }
 
   Future<void> tab(WidgetTester t, String label) async {
-    final menu = find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail), matching: find.text(label));
+    final menu = find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail || w is MenuLateral), matching: find.text(label));
     await t.tap(menu.evaluate().isEmpty ? find.text(label).last : menu.first); // en Inicio hay cuadros con el mismo nombre
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await t.pump(const Duration(milliseconds: 400));
@@ -518,6 +535,7 @@ void main() {
       }));
   testWidgets('pc-servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'x'}), 'pc-6-consola', pc: true));
   testWidgets('pc-inicio', (t) => shot(t, Shell(onLogout: () {}), 'pc-1-inicio', pc: true));
+  testWidgets('comentarios', (t) => shot(t, const ComentariosScreen(ruta: '/sugerencias/19', kicker: 'Sugerencia', titulo: 'Conexión SFTP de 24 horas', texto: 'Que la conexión del SFTP esté activa 24 horas como mínimo, para no estar cambiándola cada 6.', thread: '1'), '44-comentarios'));
   testWidgets('pc-tienda', (t) => shot(t, Shell(onLogout: () {}), 'pc-2-tienda', pc: true, then: () => tab(t, 'Tienda')));
   testWidgets('pc-tickets', (t) => shot(t, Shell(onLogout: () {}), 'pc-3-tickets', pc: true, then: () => tab(t, 'Tickets')));
   testWidgets('pc-comunidad', (t) => shot(t, Shell(onLogout: () {}), 'pc-4-comunidad', pc: true, then: () => tab(t, 'Comunidad')));

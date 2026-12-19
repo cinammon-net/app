@@ -1,12 +1,13 @@
 import 'dart:io';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'api.dart';
 import 'ui.dart';
+import 'i18n.dart';
 
 /// Las webs de Cinammon se abren dentro de la app: en móvil y Mac con webview_flutter, en Windows con WebView2
 /// (web_windows.dart, desde la 1.0.7). En Linux, en el navegador.
@@ -76,9 +77,9 @@ class _WebPageState extends State<WebPage> {
           appBar: AppBar(
             title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
             actions: [
-              IconButton(tooltip: 'Recargar', onPressed: () => web.reload(), icon: const Icon(LucideIcons.refreshCw, size: 20)),
+              IconButton(tooltip: tr('Recargar'), onPressed: () => web.reload(), icon: const Icon(LucideIcons.refreshCw, size: 20)),
               IconButton(
-                tooltip: 'Abrir en el navegador',
+                tooltip: tr('Abrir en el navegador'),
                 onPressed: () async {
                   final u = await web.currentUrl();
                   launchUrl(Uri.parse(u ?? widget.url), mode: LaunchMode.externalApplication);

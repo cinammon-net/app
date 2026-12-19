@@ -1,13 +1,14 @@
 import 'dart:io';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'nombres.dart';
 import 'web.dart';
 import 'web_windows.dart';
+import 'i18n.dart';
 
 /// Colores de Cinammon, los mismos que la web (2026-12-17, «que se vea como la web pero con el diseño de la app»):
 /// negro cálido, tarjetas con borde fino, acento de la temporada y letras Inter (texto) y Orbitron (títulos).
@@ -123,7 +124,7 @@ class SectionTitle extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
         child: Row(children: [
           Container(width: 3, height: 14, margin: const EdgeInsets.only(right: 9), decoration: BoxDecoration(color: C.pink, borderRadius: BorderRadius.circular(2))),
-          Expanded(child: Text(text.toUpperCase(), style: orbitron(size: 13, weight: 700, spacing: 1.3))),
+          Expanded(child: Text(tr(text).toUpperCase(), style: orbitron(size: 13, weight: 700, spacing: 1.3))),
           if (trailing != null) trailing!,
         ]),
       );

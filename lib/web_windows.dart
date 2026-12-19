@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_windows/webview_windows.dart';
 
 import 'ui.dart';
+import 'i18n.dart';
 
 /// Las webs de Cinammon dentro de la app en Windows (1.0.7): webview_flutter no funciona en Windows, así que aquí
 /// se usa WebView2, el visor de Microsoft que viene con Windows 10 y 11. Si no lo tiene, se abre en el navegador.
@@ -78,10 +79,10 @@ class _WinWebPageState extends State<WinWebPage> {
           appBar: AppBar(
             title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
             actions: [
-              if (canBack) IconButton(tooltip: 'Atrás', onPressed: () => web.goBack(), icon: const Icon(LucideIcons.arrowLeft, size: 20)),
-              IconButton(tooltip: 'Recargar', onPressed: () => web.reload(), icon: const Icon(LucideIcons.refreshCw, size: 20)),
+              if (canBack) IconButton(tooltip: tr('Atrás'), onPressed: () => web.goBack(), icon: const Icon(LucideIcons.arrowLeft, size: 20)),
+              IconButton(tooltip: tr('Recargar'), onPressed: () => web.reload(), icon: const Icon(LucideIcons.refreshCw, size: 20)),
               IconButton(
-                tooltip: 'Abrir en el navegador',
+                tooltip: tr('Abrir en el navegador'),
                 onPressed: () => launchUrl(Uri.parse(current), mode: LaunchMode.externalApplication),
                 icon: const Icon(LucideIcons.externalLink, size: 20),
               ),

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:open_filex/open_filex.dart';
 
 import '../api.dart';
@@ -11,6 +11,7 @@ import 'ajustes.dart';
 import 'secciones2.dart';
 import 'secciones3.dart';
 import 'servidores.dart';
+import '../i18n.dart';
 
 /// Todas las secciones del servidor de la web, en la app y con su diseño (2026-12-17, «debe verse todo lo que se ve
 /// en la web, pero con el diseño de la app»). Menú con los mismos grupos que la web. Cada pantalla usa

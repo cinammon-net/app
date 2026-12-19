@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// Crear una cuenta y recuperar la contraseña sin salir de la app (1.5.0, 2026-12-17).
 /// En vez de la comprobación anti-robots de la web, llega un código de 6 cifras al correo
@@ -89,7 +90,7 @@ class _CodigoField extends StatelessWidget {
     maxLength: digits ? 7 : 32,
     style: const TextStyle(fontSize: 26, letterSpacing: 8, fontWeight: FontWeight.w800),
     onSubmitted: (_) => onSubmit(),
-    decoration: const InputDecoration(hintText: '000000', counterText: ''),
+    decoration: InputDecoration(hintText: tr('000000'), counterText: ''),
   );
 }
 
@@ -222,7 +223,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
           controller: name,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.username],
-          decoration: const InputDecoration(labelText: 'Nombre de usuario', prefixIcon: Icon(LucideIcons.user)),
+          decoration: InputDecoration(labelText: tr('Nombre de usuario'), prefixIcon: Icon(LucideIcons.user)),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -230,7 +231,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.email],
-          decoration: const InputDecoration(labelText: 'Correo', prefixIcon: Icon(LucideIcons.mail)),
+          decoration: InputDecoration(labelText: tr('Correo'), prefixIcon: Icon(LucideIcons.mail)),
         ),
         const SizedBox(height: 12),
         _Clave(controller: pass, label: 'Contraseña'),
@@ -377,7 +378,7 @@ class _RecuperarScreenState extends State<RecuperarScreen> {
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
           onSubmitted: (_) => busy ? null : pedir(),
-          decoration: const InputDecoration(labelText: 'Correo', prefixIcon: Icon(LucideIcons.mail)),
+          decoration: InputDecoration(labelText: tr('Correo'), prefixIcon: Icon(LucideIcons.mail)),
         ),
         _Error(error),
         const SizedBox(height: 18),

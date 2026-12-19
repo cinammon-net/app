@@ -1,9 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../lucide_nombres.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// Dibuja en la app los componentes de Discord (v2) que manda el bot para /configurar (1.3.0, 2026-12-17), igual que
 /// hace la web del dashboard: así cualquier opción nueva de /configurar sale sola aquí. Texto con formato de Discord,
@@ -498,7 +499,7 @@ Future<List<String>?> pickOptions(BuildContext context, {required String title, 
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
                     child: TextField(
-                      decoration: const InputDecoration(hintText: 'Buscar', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+                      decoration: InputDecoration(hintText: tr('Buscar'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
                       onChanged: (v) => set(() => q = v),
                     ),
                   ),

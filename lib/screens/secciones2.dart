@@ -1,11 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
 import 'secciones.dart';
+import '../i18n.dart';
 
 /// Segunda parte de las secciones del servidor (ver secciones.dart).
 
@@ -118,7 +119,7 @@ class _BotComandos extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (bot['invite'] != null) IconButton(tooltip: 'Invitar', onPressed: () => openUrl(c, '${bot['invite']}', external: true), icon: const Icon(LucideIcons.userPlus, size: 20)),
+                if (bot['invite'] != null) IconButton(tooltip: tr('Invitar'), onPressed: () => openUrl(c, '${bot['invite']}', external: true), icon: const Icon(LucideIcons.userPlus, size: 20)),
               ],
             ),
           ),
@@ -544,7 +545,7 @@ class DominiosSeccion extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButton<String>(isExpanded: true, value: zone, items: [for (final z in zones) DropdownMenuItem(value: '${z['id']}', child: Text('${z['name']}'))], onChanged: (v) => set(() => zone = v ?? zone)),
-                TextField(controller: name, decoration: const InputDecoration(labelText: 'Delante (opcional)', hintText: 'play, mc, www…')),
+                TextField(controller: name, decoration: InputDecoration(labelText: tr('Delante (opcional)'), hintText: tr('play, mc, www…'))),
               ],
             ),
             actions: [TextButton(onPressed: () => Navigator.pop(x, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(x, true), child: const Text('Añadir'))],
@@ -702,8 +703,8 @@ class WebhooksSeccion extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text('Nuevo webhook', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Avisos en Discord')),
-              TextField(controller: url, decoration: const InputDecoration(labelText: 'URL del webhook', hintText: 'https://discord.com/api/webhooks/…')),
+              TextField(controller: name, decoration: InputDecoration(labelText: tr('Nombre'), hintText: tr('Avisos en Discord'))),
+              TextField(controller: url, decoration: InputDecoration(labelText: tr('URL del webhook'), hintText: tr('https://discord.com/api/webhooks/…'))),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 6,
@@ -1067,7 +1068,7 @@ class ConfigSeccion extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Seccion(
     title: 'Configuración',
-    actions: [IconButton(tooltip: 'Editar en la web', onPressed: () => openUrl(context, 'https://panel.cinammon.net/servers/${server['id']}/edit'), icon: const Icon(LucideIcons.pencil, size: 20))],
+    actions: [IconButton(tooltip: tr('Editar en la web'), onPressed: () => openUrl(context, 'https://panel.cinammon.net/servers/${server['id']}/edit'), icon: const Icon(LucideIcons.pencil, size: 20))],
     load: (_) => Api.i.get('/servers/${server['id']}/edit'),
     builder: (c, d, r) {
       final p = props(d);

@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'bots.dart';
 import 'discord_ui.dart';
+import '../i18n.dart';
 
 /// Comandos propios sin programar (comandos.cinammon.net) en la app (1.3.0, 2026-12-17). La web tiene un lienzo;
 /// aquí es una lista de bloques, más cómoda en el móvil, con el mismo formato que guarda el bot (flows-engine.js):
@@ -389,7 +390,7 @@ class _ComandoEditorScreenState extends State<ComandoEditorScreen> {
         actions: [
           if (c['id'] != null)
             IconButton(
-              tooltip: 'Borrar',
+              tooltip: tr('Borrar'),
               icon: const Icon(LucideIcons.trash2),
               onPressed: () async {
                 final ok = await showDialog<bool>(
@@ -827,8 +828,8 @@ class _Bloque extends StatelessWidget {
                   Expanded(
                     child: Text('$n. ${info.$2}', style: const TextStyle(fontWeight: FontWeight.w800)),
                   ),
-                  if (onUp != null) IconButton(tooltip: 'Subir', visualDensity: VisualDensity.compact, icon: const Icon(LucideIcons.arrowUp, size: 17), onPressed: onUp),
-                  IconButton(tooltip: 'Quitar', visualDensity: VisualDensity.compact, icon: const Icon(LucideIcons.x, size: 17), onPressed: onRemove),
+                  if (onUp != null) IconButton(tooltip: tr('Subir'), visualDensity: VisualDensity.compact, icon: const Icon(LucideIcons.arrowUp, size: 17), onPressed: onUp),
+                  IconButton(tooltip: tr('Quitar'), visualDensity: VisualDensity.compact, icon: const Icon(LucideIcons.x, size: 17), onPressed: onRemove),
                 ],
               ),
               Padding(
@@ -1164,7 +1165,7 @@ class _Condicion extends StatelessWidget {
         if (plan['cond'] != true) const Text('Las condiciones son del plan Pro.', style: TextStyle(color: C.amber, fontSize: 12)),
         DropdownButtonFormField<String>(
           initialValue: kinds.containsKey(k) ? k : 'rol',
-          decoration: const InputDecoration(labelText: 'Si…'),
+          decoration: InputDecoration(labelText: tr('Si…')),
           items: [for (final e in kinds.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
           onChanged: (v) {
             a['check'] = {'kind': v};
@@ -1213,7 +1214,7 @@ class _Condicion extends StatelessWidget {
           ),
           DropdownButtonFormField<String>(
             initialValue: ['igual', 'contiene', 'existe'].contains(c['op']) ? '${c['op']}' : 'igual',
-            decoration: const InputDecoration(labelText: 'Cómo'),
+            decoration: InputDecoration(labelText: tr('Cómo')),
             items: const [
               DropdownMenuItem(value: 'igual', child: Text('Es igual a')),
               DropdownMenuItem(value: 'contiene', child: Text('Contiene')),
@@ -1230,7 +1231,7 @@ class _Condicion extends StatelessWidget {
         if (k == 'texto') ...[
           DropdownButtonFormField<String>(
             initialValue: ['igual', 'contiene', 'empieza'].contains(c['op']) ? '${c['op']}' : 'contiene',
-            decoration: const InputDecoration(labelText: 'Cómo'),
+            decoration: InputDecoration(labelText: tr('Cómo')),
             items: const [
               DropdownMenuItem(value: 'igual', child: Text('Es igual a')),
               DropdownMenuItem(value: 'contiene', child: Text('Contiene')),

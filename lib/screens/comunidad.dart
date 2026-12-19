@@ -1,5 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
@@ -10,6 +10,7 @@ import 'participa.dart';
 import 'partners.dart';
 import 'promo.dart';
 import 'social.dart';
+import '../i18n.dart';
 
 /// Comunidad: tus comunidades partner (nivel, puntos, puesto), alianzas que has subido y niveles.
 class ComunidadScreen extends StatelessWidget {
@@ -32,33 +33,46 @@ class ComunidadScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
-            GridView(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 260, mainAxisExtent: 74, mainAxisSpacing: 8, crossAxisSpacing: 8),
-              children: [
-                _Acceso(icon: LucideIcons.bot, title: 'Bots de Discord', sub: 'Configura, música, comandos', onTap: () => ir(const BotsScreen())),
-                _Acceso(icon: LucideIcons.handshake, title: 'Partners', sub: 'Comunidades', onTap: () => ir(const PartnersScreen())),
-                _Acceso(icon: LucideIcons.bookMarked, title: 'Mi pasaporte', sub: 'Sellos y premios', onTap: () => ir(const PasaporteScreen())),
-                _Acceso(icon: LucideIcons.messageCircleQuestion, title: 'Dudas', sub: 'Pregunta y ayuda', onTap: () => ir(const DudasScreen())),
-                _Acceso(icon: LucideIcons.sparkles, title: 'Patrocinio', sub: 'Para creadores', onTap: () => ir(const PatrocinioScreen())),
-                _Acceso(icon: LucideIcons.megaphone, title: 'Publicidad', sub: 'Servidor por anunciar', onTap: () => ir(const PublicidadScreen())),
-                if (mine.isEmpty) _Acceso(icon: LucideIcons.sprout, title: 'Hacerme partner', sub: 'Trae tu comunidad', onTap: () => ir(const SolicitarScreen())),
-                _Acceso(icon: LucideIcons.lifeBuoy, title: 'Ayuda', sub: 'Guías, fallos y estado', onTap: () => ir(const AyudaScreen())),
-                _Acceso(icon: LucideIcons.bug, title: 'Reportar un fallo', sub: 'Avísanos si algo falla', onTap: () => ir(const FallosScreen())),
-                _Acceso(icon: LucideIcons.bookOpen, title: 'Guías', sub: 'Paso a paso', onTap: () => ir(const GuiasScreen())),
-                _Acceso(icon: LucideIcons.sparkles, title: 'Novedades', sub: 'Lo nuevo de Cinammon', onTap: () => ir(const NovedadesScreen())),
-                _Acceso(icon: LucideIcons.trophy, title: 'Ranking', sub: 'Niveles del Discord', onTap: () => ir(const RankingScreen())),
+            // Por temas (1.8.5, «pq no ponerlas ahí bien organizadas»)
+            for (final (titulo, cuadros) in [
+              ('Participa', [
                 _Acceso(icon: LucideIcons.lightbulb, title: 'Sugerencias', sub: 'Propón y vota ideas', onTap: () => ir(const SugerenciasScreen())),
+                _Acceso(icon: LucideIcons.messageCircleQuestion, title: 'Dudas', sub: 'Pregunta y ayuda', onTap: () => ir(const DudasScreen())),
                 _Acceso(icon: LucideIcons.star, title: 'Reseñas', sub: 'Opina de Cinammon', onTap: () => ir(const ResenasScreen())),
+                _Acceso(icon: LucideIcons.bug, title: 'Reportar un fallo', sub: 'Avísanos si algo falla', onTap: () => ir(const FallosScreen())),
                 _Acceso(icon: LucideIcons.idCard, title: 'Únete al equipo', sub: 'Postulaciones', onTap: () => ir(const UneteEquipoScreen())),
-                _Acceso(icon: LucideIcons.tag, title: 'Etiqueta', sub: 'Ventajas por llevarla', onTap: () => ir(const EtiquetaScreen())),
+                if (d['friend'] == true) _Acceso(icon: LucideIcons.handHeart, title: 'Rincón de Amigos', sub: 'Notas y deseos', onTap: () => ir(const RinconScreen())),
+              ]),
+              ('Discord', [
+                _Acceso(icon: LucideIcons.bot, title: 'Bots de Discord', sub: 'Configura, música, comandos', onTap: () => ir(const BotsScreen())),
+                _Acceso(icon: LucideIcons.trophy, title: 'Ranking', sub: 'Niveles del Discord', onTap: () => ir(const RankingScreen())),
                 _Acceso(icon: LucideIcons.gem, title: 'Boosters', sub: 'Quién mejora el Discord', onTap: () => ir(const BoostersScreen())),
+                _Acceso(icon: LucideIcons.tag, title: 'Etiqueta', sub: 'Ventajas por llevarla', onTap: () => ir(const EtiquetaScreen())),
                 _Acceso(icon: LucideIcons.userPlus, title: 'Invitaciones', sub: 'Quién trae gente', onTap: () => ir(const InvitacionesScreen())),
                 _Acceso(icon: LucideIcons.heart, title: 'Amigos de Cinammon', sub: 'Con servidor de regalo', onTap: () => ir(const AmigosCinammonScreen())),
-                if (d['friend'] == true) _Acceso(icon: LucideIcons.handHeart, title: 'Rincón de Amigos', sub: 'Notas y deseos', onTap: () => ir(const RinconScreen())),
-              ],
-            ),
+              ]),
+              ('Colabora', [
+                _Acceso(icon: LucideIcons.handshake, title: 'Partners', sub: 'Comunidades', onTap: () => ir(const PartnersScreen())),
+                if (mine.isEmpty) _Acceso(icon: LucideIcons.sprout, title: 'Hacerme partner', sub: 'Trae tu comunidad', onTap: () => ir(const SolicitarScreen())),
+                _Acceso(icon: LucideIcons.sparkles, title: 'Patrocinio', sub: 'Para creadores', onTap: () => ir(const PatrocinioScreen())),
+                _Acceso(icon: LucideIcons.megaphone, title: 'Publicidad', sub: 'Servidor por anunciar', onTap: () => ir(const PublicidadScreen())),
+              ]),
+              ('Para ti', [
+                _Acceso(icon: LucideIcons.bookMarked, title: 'Mi pasaporte', sub: 'Sellos y premios', onTap: () => ir(const PasaporteScreen())),
+                _Acceso(icon: LucideIcons.sparkles, title: 'Novedades', sub: 'Lo nuevo de Cinammon', onTap: () => ir(const NovedadesScreen())),
+                _Acceso(icon: LucideIcons.lifeBuoy, title: 'Ayuda', sub: 'Guías, fallos y estado', onTap: () => ir(const AyudaScreen())),
+                _Acceso(icon: LucideIcons.bookOpen, title: 'Guías', sub: 'Paso a paso', onTap: () => ir(const GuiasScreen())),
+              ]),
+            ]) ...[
+              SectionTitle(titulo),
+              GridView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 260, mainAxisExtent: 80, mainAxisSpacing: 8, crossAxisSpacing: 8),
+                children: cuadros,
+              ),
+            ],
             const SizedBox(height: 12),
             if (al != null)
               Box(
@@ -261,9 +275,9 @@ class _Acceso extends StatelessWidget {
             children: [
               Text(
                 title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, height: 1.15),
               ),
               Text(
                 sub,

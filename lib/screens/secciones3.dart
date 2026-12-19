@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../api.dart';
 import '../ui.dart';
 import 'secciones.dart';
+import '../i18n.dart';
 
 /// Secciones que solo salen en algunos servidores, igual que en la web (2026-12-17): Jugadores y Ajustes del juego
 /// (Minecraft), Plugins y mods, Aplicaciones, lo de GTA (MTA / SA-MP / FiveM / RageMP), WhatsApp y Publicidad.
@@ -812,15 +813,15 @@ class _GtaAjustesState extends State<_GtaAjustes> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre del servidor')),
+          TextField(controller: name, decoration: InputDecoration(labelText: tr('Nombre del servidor'))),
           Row(
             children: [
-              Expanded(child: TextField(controller: max, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Máx. jugadores'))),
+              Expanded(child: TextField(controller: max, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Máx. jugadores')))),
               const SizedBox(width: 10),
-              Expanded(child: TextField(controller: fps, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Límite de FPS'))),
+              Expanded(child: TextField(controller: fps, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Límite de FPS')))),
             ],
           ),
-          TextField(controller: pass, decoration: const InputDecoration(labelText: 'Contraseña para entrar (vacía = sin contraseña)')),
+          TextField(controller: pass, decoration: InputDecoration(labelText: tr('Contraseña para entrar (vacía = sin contraseña)'))),
           SwitchListTile(contentPadding: EdgeInsets.zero, value: voice, onChanged: (v) => setState(() => voice = v), title: const Text('Chat de voz')),
           SwitchListTile(contentPadding: EdgeInsets.zero, value: hidden, onChanged: (v) => setState(() => hidden = v), title: const Text('Ocultar de la lista pública')),
           FilledButton(

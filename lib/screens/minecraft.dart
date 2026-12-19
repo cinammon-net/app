@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../ui.dart';
 import 'ajustes.dart';
 import 'tiendas_extra.dart';
+import '../i18n.dart';
 
 /// minecraft.cinammon.net en la app (2026-12-17): portada (estado, dirección, novedades, Crónicas, minijuegos,
 /// parejas, cómo entrar, rangos), Mi cuenta (código, portal del amanecer, panel del jugador) y La Obra.
@@ -198,7 +199,7 @@ class MinecraftScreen extends StatelessWidget {
     appBar: AppBar(
       title: const Text('Minecraft'),
       actions: [
-        IconButton(tooltip: 'Mi cuenta', onPressed: () => _ir(context, const MinecraftCuentaScreen()), icon: const Icon(LucideIcons.circleUser)),
+        IconButton(tooltip: tr('Mi cuenta'), onPressed: () => _ir(context, const MinecraftCuentaScreen()), icon: const Icon(LucideIcons.circleUser)),
       ],
     ),
     body: Loader<Map<String, dynamic>>(

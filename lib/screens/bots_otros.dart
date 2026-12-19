@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../ui.dart';
 import 'bots.dart';
 import 'discord_ui.dart';
+import '../i18n.dart';
 
 /// Los otros bots en la app (1.3.0, 2026-12-17): Cinammon Music, Live y Security en cada servidor (como el dashboard
 /// de bot.cinammon.net) y sus webs: musica., live., security. y shards.cinammon.net.
@@ -1027,7 +1028,7 @@ class _MusicaScreenState extends State<MusicaScreen> {
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => buscar(),
           decoration: InputDecoration(
-            hintText: 'Canción, artista o enlace',
+            hintText: tr('Canción, artista o enlace'),
             prefixIcon: const Icon(LucideIcons.search, size: 18),
             suffixIcon: searching
                 ? const Padding(
@@ -1068,7 +1069,7 @@ class _MusicaScreenState extends State<MusicaScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Poner',
+                  tooltip: tr('Poner'),
                   onPressed: voice == null ? () => toast(context, 'Entra antes en un canal de voz en Discord.') : () => act({'accion': 'poner', 'q': '${t['uri'] ?? t['id']}'}),
                   icon: Icon(LucideIcons.circlePlay, color: C.pink),
                 ),
@@ -1163,19 +1164,19 @@ class _Sesion extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(tooltip: 'Mezclar', onPressed: () => act({'accion': 'mezclar'}), icon: const Icon(LucideIcons.shuffle)),
+                IconButton(tooltip: tr('Mezclar'), onPressed: () => act({'accion': 'mezclar'}), icon: const Icon(LucideIcons.shuffle)),
                 IconButton.filled(
                   style: IconButton.styleFrom(backgroundColor: C.pink),
                   onPressed: () => act({'accion': s['paused'] == true ? 'seguir' : 'pausa'}),
                   icon: Icon(s['paused'] == true ? LucideIcons.play : LucideIcons.pause, color: Colors.white),
                 ),
-                IconButton(tooltip: 'Saltar', onPressed: () => act({'accion': 'saltar'}), icon: const Icon(LucideIcons.skipForward)),
+                IconButton(tooltip: tr('Saltar'), onPressed: () => act({'accion': 'saltar'}), icon: const Icon(LucideIcons.skipForward)),
                 IconButton(
-                  tooltip: 'Repetir',
+                  tooltip: tr('Repetir'),
                   onPressed: () => act({'accion': 'repetir'}),
                   icon: Icon(s['loop'] == 'cancion' ? LucideIcons.repeat1 : LucideIcons.repeat, color: s['loop'] != 'no' ? C.pink : null),
                 ),
-                IconButton(tooltip: 'Parar', onPressed: () => act({'accion': 'parar'}), icon: const Icon(LucideIcons.circleStop)),
+                IconButton(tooltip: tr('Parar'), onPressed: () => act({'accion': 'parar'}), icon: const Icon(LucideIcons.circleStop)),
               ],
             ),
             _Volumen(value: ((s['volume'] as num?) ?? 80).toDouble(), onEnd: (v) => act({'accion': 'volumen', 'nivel': v.round()}, quiet: true)),

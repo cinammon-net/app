@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// Dudas de la comunidad (1.1.1): las mismas preguntas que cinammon.net/dudas y #soporte de Discord.
 /// Cualquiera pregunta y responde; quien pregunta marca la respuesta que le sirvió y el resto vota.
@@ -53,7 +54,7 @@ class _DudasScreenState extends State<DudasScreen> {
               deb?.cancel();
               deb = Timer(const Duration(milliseconds: 450), () => setState(() => q = s.trim()));
             },
-            decoration: const InputDecoration(hintText: 'Busca antes de preguntar', prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
+            decoration: InputDecoration(hintText: tr('Busca antes de preguntar'), prefixIcon: Icon(LucideIcons.search, size: 18), isDense: true),
           ),
         ),
         SizedBox(
@@ -302,7 +303,7 @@ class _DudaScreenState extends State<DudaScreen> {
                                   ),
                                 if (a['can_delete'] == true)
                                   IconButton(
-                                    tooltip: 'Borrar',
+                                    tooltip: tr('Borrar'),
                                     onPressed: () => _do(() => Api.i.delete('/dudas/respuestas/${a['id']}')),
                                     icon: const Icon(LucideIcons.trash2, color: C.muted, size: 18),
                                   ),
@@ -336,7 +337,7 @@ class _DudaScreenState extends State<DudaScreen> {
                         controller: c,
                         minLines: 1,
                         maxLines: 5,
-                        decoration: const InputDecoration(hintText: 'Escribe tu respuesta', isDense: true),
+                        decoration: InputDecoration(hintText: tr('Escribe tu respuesta'), isDense: true),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -387,12 +388,12 @@ class _NuevaDudaScreenState extends State<NuevaDudaScreen> {
         TextField(
           controller: title,
           maxLength: 140,
-          decoration: const InputDecoration(labelText: 'Tu pregunta', hintText: '¿Cómo instalo plugins en mi servidor?'),
+          decoration: InputDecoration(labelText: tr('Tu pregunta'), hintText: tr('¿Cómo instalo plugins en mi servidor?')),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: cat,
-          decoration: const InputDecoration(labelText: 'Tema'),
+          decoration: InputDecoration(labelText: tr('Tema')),
           items: [for (final e in cats.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
           onChanged: (s) => setState(() => cat = s ?? 'general'),
         ),
@@ -402,7 +403,7 @@ class _NuevaDudaScreenState extends State<NuevaDudaScreen> {
           minLines: 5,
           maxLines: 12,
           maxLength: 4000,
-          decoration: const InputDecoration(labelText: 'Detalles (opcional)', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: tr('Detalles (opcional)'), alignLabelWithHint: true),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(

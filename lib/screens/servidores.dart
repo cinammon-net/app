@@ -4,13 +4,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../codigo.dart';
 import '../ui.dart';
 import 'secciones.dart';
 import 'consola.dart';
+import '../i18n.dart';
 
 /// Panel de servidores dentro de la app (1.0.9, fase 1 de «toda la web como una app»): lista, consola con
 /// encendido y comandos, archivos con editor y gráficas de uso. Todo por /api/app/v1/servers.
@@ -49,7 +50,7 @@ Future<bool> askCode(BuildContext context) async {
               autofocus: true,
               obscureText: true,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: 'Código', errorText: error),
+              decoration: InputDecoration(labelText: tr('Código'), errorText: error),
               onSubmitted: (_) => Navigator.of(ctx).pop(null),
             ),
           ],
@@ -234,10 +235,10 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
             onChanged: (_) => setState(() {}),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Buscar un servidor',
+              hintText: tr('Buscar un servidor'),
               isDense: true,
               prefixIcon: const Icon(LucideIcons.search, size: 18),
-              suffixIcon: _busca.text.isEmpty ? null : IconButton(tooltip: 'Borrar', onPressed: () => setState(_busca.clear), icon: const Icon(LucideIcons.x, size: 18)),
+              suffixIcon: _busca.text.isEmpty ? null : IconButton(tooltip: tr('Borrar'), onPressed: () => setState(_busca.clear), icon: const Icon(LucideIcons.x, size: 18)),
             ),
           ),
           fila([
@@ -578,7 +579,7 @@ class ServidorScreen extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
-        actions: [IconButton(tooltip: 'Abrir en la web', onPressed: () => openUrl(context, '${server['web']}'), icon: const Icon(LucideIcons.globe, size: 20))],
+        actions: [IconButton(tooltip: tr('Abrir en la web'), onPressed: () => openUrl(context, '${server['web']}'), icon: const Icon(LucideIcons.globe, size: 20))],
         bottom: TabBar(
           indicatorColor: C.pink,
           labelColor: C.pink,

@@ -1,0 +1,6 @@
+name: textos
+publish_to: none
+environment:
+  sdk: ^3.10.0
+dependencies:
+  analyzer: any

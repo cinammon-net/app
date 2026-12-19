@@ -1,12 +1,19 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 import '../avisos.dart';
+import '../season.dart';
 import '../ui.dart';
 import '../update.dart';
 import '../web.dart';
 import 'economia.dart';
+import 'pais_idioma.dart';
+import '../i18n.dart';
 
 /// Inicio: saludo, cinetas, lo que vence, avisos y novedades.
 class InicioScreen extends StatelessWidget {
@@ -16,6 +23,21 @@ class InicioScreen extends StatelessWidget {
   Future<Map<String, dynamic>> _load() async {
     final up = checkUpdate();
     final me = await Api.i.get('/me');
+    // El idioma y el país elegidos en la web o en otro aparato también valen aquí
+    final loc = me['locale'];
+    if (loc is Map) {
+      final p = await SharedPreferences.getInstance();
+      if (loc['lang'] != null && loc['lang'] != I18n.i.lang) {
+        try {
+          await I18n.i.fijos(((await Api.i.get('/idioma'))['fijos'] as List? ?? []).cast<String>());
+        } catch (_) {}
+        await I18n.i.cambia('${loc['lang']}');
+      }
+      if (loc['country'] != null && loc['auto'] != true && loc['country'] != p.getString('pais')) {
+        await p.setString('pais', '${loc['country']}');
+        unawaited(Season.i.refresh());
+      }
+    }
     List<Map<String, dynamic>> avisos = [];
     try {
       avisos = await Avisos.i.list();
@@ -70,13 +92,17 @@ class InicioScreen extends StatelessWidget {
               Portada(
                 user: user,
                 action: IconButton.filledTonal(
-                  tooltip: 'Todas las webs',
+                  tooltip: tr('Todas las webs'),
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WebsScreen())),
                   style: IconButton.styleFrom(backgroundColor: const Color(0xCC0C0814)),
                   icon: Icon(LucideIcons.layoutGrid, color: C.pink),
                 ),
               ),
               const SizedBox(height: 18),
+              if (d['locale'] is Map) ...[
+                PaisIdioma(locale: (d['locale'] as Map).cast<String, dynamic>(), reload: reload),
+                const SizedBox(height: 10),
+              ],
               // Cinetas
               Box(
                 onTap: () => go('tienda'),
@@ -125,6 +151,7 @@ class InicioScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              if (d['stats'] is Map) Estadisticas(stats: (d['stats'] as Map).cast<String, dynamic>(), go: go, parte: 'mine'),
               if (avisos.isNotEmpty) ...[
                 const SectionTitle('Avisos'),
                 for (final a in avisos.take(1))
@@ -153,6 +180,7 @@ class InicioScreen extends StatelessWidget {
                     ),
                   ),
               ],
+              if (d['stats'] is Map) Estadisticas(stats: (d['stats'] as Map).cast<String, dynamic>(), go: go, parte: 'all'),
               // Todo a la vista (1.8.4, «todo debería ser visible»): sin la propia página de inicio, que ya es esta
               ...WebsScreen.grupos([
                 // Comunidad, la primera: es donde están las sugerencias

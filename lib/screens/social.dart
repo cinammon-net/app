@@ -1,9 +1,10 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
+import '../i18n.dart';
 
 /// Webs de la comunidad con pantalla propia (1.1.4): ranking de niveles, boosters, amigos de Cinammon,
 /// etiqueta del servidor e invitaciones. Los mismos datos que ranking., boosters., amigos., etiqueta. e invites.cinammon.net.
