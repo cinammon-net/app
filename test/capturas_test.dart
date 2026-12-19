@@ -58,6 +58,7 @@ final botsJ = jsonDecode(File('test/datos/bots.json').readAsStringSync()) as Map
 final ayudaJ = jsonDecode(File('test/datos/ayuda.json').readAsStringSync()) as Map<String, dynamic>;
 
 final herrJ = jsonDecode(File('test/datos/herramientas.json').readAsStringSync()) as Map<String, dynamic>;
+final eco180 = jsonDecode(File('test/datos/eco180.json').readAsStringSync()) as Map<String, dynamic>;
 final extraJ = jsonDecode(File('test/datos/extra160.json').readAsStringSync()) as Map<String, dynamic>;
 
 Map<String, dynamic> datos(String path) {
@@ -90,6 +91,7 @@ Map<String, dynamic> datos(String path) {
   if (path == '/partners') return partners['partners'] as Map<String, dynamic>;
   if (path.startsWith('/partners/mia')) return partners['mia'] as Map<String, dynamic>;
   if (path.startsWith('/dudas')) return partners['dudas'] as Map<String, dynamic>;
+  if (eco180.containsKey(Uri.decodeComponent(path))) return eco180[Uri.decodeComponent(path)] as Map<String, dynamic>;
   if (path == '/eco') return eco['eco'] as Map<String, dynamic>;
   if (path == '/eco/torre') return eco['torre'] as Map<String, dynamic>;
   if (path == '/eco/tienda') return eco['tienda'] as Map<String, dynamic>;
@@ -339,12 +341,31 @@ void main() {
   Future<void> shot(WidgetTester t, Widget home, String name, {Future<void> Function()? then, bool pc = false, bool play = false}) async {
     t.view.physicalSize = pc ? const Size(2560, 1600) : (play ? const Size(1080, 1920) : const Size(1080, 2340));
     t.view.devicePixelRatio = pc ? 2 : 3;
+    // RED=1: con los dibujos de verdad (tarda más)
+    final red = Platform.environment['RED'] == '1';
+    if (red) HttpOverrides.global = null;
     await t.runAsync(() async {
       await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: tema(), home: home));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await t.pump(const Duration(milliseconds: 300));
     if (then != null) await then();
+    if (red) {
+      // Las descargas que empiezan en el reloj simulado no acaban nunca: se anotan los dibujos, se cargan aparte y se pinta de nuevo
+      final l = {for (final e in find.byType(Image).evaluate()) (e.widget as Image).image}.whereType<NetworkImage>().toList();
+      await t.pumpWidget(const SizedBox());
+      imageCache.clear();
+      imageCache.clearLiveImages();
+      await t.runAsync(() async {
+        await t.pumpWidget(const MaterialApp(home: SizedBox()));
+        final c = t.element(find.byType(SizedBox).first);
+        await Future.wait([for (final i in l) precacheImage(i, c, onError: (x, _) => debugPrint('DIBUJO $x')).timeout(const Duration(seconds: 4), onTimeout: () => debugPrint('TARDA $i'))]);
+        await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: tema(), home: KeyedSubtree(key: UniqueKey(), child: home)));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await t.pump(const Duration(milliseconds: 300));
+      if (then != null) await then();
+    }
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await t.pump(const Duration(milliseconds: 500));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('capturas/$name.png'));
@@ -431,10 +452,25 @@ void main() {
   testWidgets('tickets-staff', (t) => shot(t, const TicketsStaffScreen(), '17-tickets-staff'));
   testWidgets('estado', (t) => shot(t, const EstadoVpsScreen(), '18-estado'));
   testWidgets('eco-cartera', (t) => shot(t, const EconomiaScreen(), '19-eco-cartera'));
-  testWidgets('eco-torre', (t) => shot(t, const EconomiaScreen(tab: 1), '20-eco-torre'));
-  testWidgets('eco-recolectar', (t) => shot(t, const EconomiaScreen(tab: 2), '21-eco-recolectar'));
-  testWidgets('eco-tienda', (t) => shot(t, const EconomiaScreen(tab: 3), '22-eco-tienda'));
-  testWidgets('eco-ranking', (t) => shot(t, const EconomiaScreen(tab: 4), '23-eco-ranking'));
+  testWidgets('eco-torre', (t) => shot(t, const EconomiaScreen(tab: 2), '20-eco-torre'));
+  testWidgets('eco-recolectar', (t) => shot(t, const EconomiaScreen(tab: 3), '21-eco-recolectar'));
+  testWidgets('eco-tienda', (t) => shot(t, const EconomiaScreen(tab: 4), '22-eco-tienda'));
+  testWidgets('eco-ranking', (t) => shot(t, const EconomiaScreen(tab: 5), '23-eco-ranking'));
+  // Economía completa (1.8.0)
+  testWidgets('eco-explorar', (t) => shot(t, const EconomiaScreen(tab: 1), '110-eco-explorar'));
+  for (final k in (eco180.keys.where((k) => RegExp(r'^/eco/guia/[a-z]+$').hasMatch(k)))) {
+    final n = k.split('/').last;
+    testWidgets('eco-s-$n', (t) => shot(t, EcoSeccionScreen(k: n, nombre: n), '111-eco-$n'));
+  }
+  for (final (i, n) in ['Misiones', 'Mis cosas', 'Negocios', 'Mascotas', 'Tradeos', 'Movimientos'].indexed) {
+    testWidgets('eco-c-$n', (t) => shot(t, const EconomiaScreen(), '112-eco-cartera-$i', pc: true, then: () => tab(t, n)));
+  }
+  for (final i in [0, 1, 2, 3, 4]) {
+    testWidgets('eco-b-$i', (t) => shot(t, BabelMasScreen(tab: i), '113-babel-$i'));
+  }
+  testWidgets('eco-tradeo', (t) => shot(t, const TradeoScreen(code: 'T-7K2Q-9MXA'), '114-tradeo'));
+  testWidgets('eco-pliegue', (t) => shot(t, const EcoSeccionScreen(k: 'pelajes'), '115-eco-pliegue', then: () => tab(t, 'Gato negro')));
+  testWidgets('pc-eco-explorar', (t) => shot(t, const EconomiaScreen(tab: 1), 'pc-8-explorar', pc: true));
   testWidgets('pc-eco', (t) => shot(t, const EconomiaScreen(), 'pc-7-economia', pc: true));
   testWidgets('partners', (t) => shot(t, const PartnersScreen(), '24-partners'));
   testWidgets('mi-comunidad', (t) => shot(t, const MiComunidadScreen(), '25-mi-comunidad'));

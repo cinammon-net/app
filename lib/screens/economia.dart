@@ -1,21 +1,26 @@
 import 'dart:async';
+import 'dart:math' show Random;
 
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../ui.dart';
 
+part 'economia_guia.dart';
+
 /// Economía de Cinammon y Torre de Babel con pantallas propias (1.1.0): lo de babel.cinammon.net/yo,
 /// la diaria, la torre con sus acertijos, recolectar, la tienda de objetos y el ranking.
 /// Usa el mismo motor que el bot de Discord, así que todo cuenta igual en los dos sitios.
+/// Pestañas: 0 Cartera, 1 Explorar (economia.cinammon.net), 2 Torre, 3 Recolectar, 4 Tienda, 5 Ranking.
 class EconomiaScreen extends StatelessWidget {
   const EconomiaScreen({super.key, this.tab = 0});
   final int tab;
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-    length: 5,
+    length: 6,
     initialIndex: tab,
     child: Scaffold(
       appBar: AppBar(
@@ -28,6 +33,7 @@ class EconomiaScreen extends StatelessWidget {
           unselectedLabelColor: C.muted,
           tabs: const [
             Tab(icon: Icon(LucideIcons.wallet, size: 18), text: 'Cartera'),
+            Tab(icon: Icon(LucideIcons.compass, size: 18), text: 'Explorar'),
             Tab(icon: Icon(LucideIcons.castle, size: 18), text: 'Torre de Babel'),
             Tab(icon: Icon(LucideIcons.pickaxe, size: 18), text: 'Recolectar'),
             Tab(icon: Icon(LucideIcons.store, size: 18), text: 'Tienda'),
@@ -37,7 +43,7 @@ class EconomiaScreen extends StatelessWidget {
       ),
       body: TabBarView(
         children: [
-          for (final w in const [_Cartera(), _Torre(), _Recolectar(), _Tienda(), _Ranking()])
+          for (final w in const [_Cartera(), _Explorar(), _Torre(), _Recolectar(), _Tienda(), _Ranking()])
             Center(
               child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: w),
             ),
@@ -288,6 +294,15 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
+  /// Los mismos apartados que babel.cinammon.net/yo (1.8.0).
+  static const _apartados = ['Resumen', 'Misiones', 'Mis cosas', 'Negocios', 'Mascotas', 'Tradeos', 'Movimientos'];
+  int _ap = 0;
+  int _filtro = 0; // movimientos: todo, ganado, gastado
+
+  static Widget _nada(String s) => Box(
+    child: Text(s, style: const TextStyle(color: C.muted)),
+  );
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -304,23 +319,50 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
               'depositar' => 'Guardados ${fmtN(_i(r['movido']))} en la cámara${_i(r['comision']) > 0 ? ' (comisión ${fmtN(_i(r['comision']))})' : ''}.',
               'retirar' => 'Sacados ${fmtN(_i(r['movido']))} de la cámara${_i(r['comision']) > 0 ? ' (comisión ${fmtN(_i(r['comision']))})' : ''}.',
               'oficio' => 'Ahora trabajas de ${r['oficio'] ?? r['nombre'] ?? valor}.',
+              'misiones' => _cobrado(r) ?? 'No había nada que cobrar.',
               _ => _ganado(r, que),
             });
           }
           await reload();
         }
 
+        final vacia = p == null;
+        final g = _m(d['global']);
+        final cobrado = d['misiones'] == null ? null : _cobrado(_m(d['misiones']));
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
             if (d['discord'] != true) ...[_sinDiscord(context), const SizedBox(height: 12)],
-            if (p == null)
+            if (vacia) ...[
               const Box(
                 child: Text('Aún no tienes cartera. Cobra la recompensa diaria o escribe en el Discord de Cinammon para empezar.', style: TextStyle(color: C.muted)),
-              )
-            else
+              ),
+              _diaria(context, diaria, () => hacer('diaria', 'Recompensa diaria')),
+            ] else ...[
               _cabecera(p, d),
-            if (p != null) ...[
+              if (cobrado != null) ...[const SizedBox(height: 10), Box(color: const Color(0xFF1C3324), child: Text(cobrado, style: const TextStyle(color: Color(0xFFD4F5DF))))],
+              const SizedBox(height: 12),
+              _Chips(nombres: _apartados, sel: _ap, onSel: (i) => setState(() => _ap = i)),
+              const SizedBox(height: 4),
+              ...switch (_ap) {
+                1 => _verMisiones(d, hacer),
+                2 => _cosas(p),
+                3 => _negocios(context, d),
+                4 => [const SizedBox(height: 10), ..._mascotas(_m(d['mascotas']))],
+                5 => [const SizedBox(height: 10), ..._tradeos(context, _l(d['tradeos']))],
+                6 => _movimientos(_l(d['movimientos'])),
+                _ => _resumen(context, p, d, g, diaria, hacer),
+              },
+            ],
+            const SizedBox(height: 22),
+            const _BuscaPersona(),
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget> _resumen(BuildContext context, Map<String, dynamic> p, Map<String, dynamic> d, Map<String, dynamic> g, Map<String, dynamic> diaria, Future<void> Function(String, String, {int? n, String? valor}) hacer) => [
               if (p['carcel'] != null) ...[
                 const SizedBox(height: 10),
                 Box(
@@ -403,96 +445,168 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
                   ],
                 ),
               ),
-            ],
-            _diaria(context, diaria, () => hacer('diaria', 'Recompensa diaria')),
-            if (d['misiones'] != null) _misiones(_m(d['misiones'])),
-            if (p != null) ...[
+              _diaria(context, diaria, () => hacer('diaria', 'Recompensa diaria')),
               const SectionTitle('Últimos 14 días'),
               Box(child: _Grafico(_l(d['grafico']))),
               if (_m(d['fuentes']).isNotEmpty) ...[
                 const SectionTitle('De dónde sale lo que ganas'),
                 Box(child: Column(children: [for (final e in _m(d['fuentes']).entries) _fuente(e.key, _i(e.value), _m(d['fuentes']).values.map(_i).fold<int>(1, (a, b) => a > b ? a : b))])),
               ],
-              if (_l(p['items']).isNotEmpty) ...[
-                const SectionTitle('Inventario'),
-                Box(
-                  child: Column(
-                    children: [for (final x in _l(p['items'])) _Fila(icon: EcoIcon('i-${x['k']}'), title: '${x['nombre']}${_i(x['qty']) > 1 ? '  ×${x['qty']}' : ''}', sub: limpio('${x['desc']}'))],
-                  ),
+              const SectionTitle('Tu progreso'),
+              _progreso(p, g),
+  ];
+
+  /// Lo que se acaba de cobrar: los logros se cobran solos al abrir; las misiones, con su botón.
+  static String? _cobrado(Map<String, dynamic> m) {
+    final c = [for (final x in _l(m['cobrado'])) ('${x['texto']}', _i(x['n'])), for (final x in _l(m['logros_nuevos'])) ('${x['nombre']}', _i(x['premio']))];
+    if (c.isEmpty) return null;
+    return 'Acabas de cobrar ${fmtN(c.fold<int>(0, (a, x) => a + x.$2))} cinabrios por ${c.take(3).map((x) => limpio(x.$1)).join(', ')}${c.length > 3 ? ' y más' : ''}.';
+  }
+
+  List<Widget> _verMisiones(Map<String, dynamic> d, Future<void> Function(String, String, {int? n, String? valor}) hacer) {
+    if (d['misiones'] == null) return [const SizedBox(height: 10), _nada('Vincula tu Discord para tener misiones.')];
+    final m = _m(d['misiones']), ms = _m(m['misiones']);
+    final listas = [..._l(ms['dia']), ..._l(ms['semana'])].fold<int>(0, (a, x) => a + (x['cobrada'] != true && _i(x['prog']) >= _i(x['meta']) ? _i(x['premio']) : 0));
+    return [
+      if (listas > 0) ...[const SizedBox(height: 10), EsperaBoton(label: 'Cobrar ${fmtN(listas)} cinabrios', icon: LucideIcons.gift, onPressed: () => hacer('misiones', 'Misiones'))],
+      _misiones(m),
+      if (m['pase'] != null) _pase(_m(m['pase'])),
+    ];
+  }
+
+  List<Widget> _cosas(Map<String, dynamic> p) {
+    final items = _l(p['items']), mats = _l(p['materiales']);
+    final vale = mats.fold<int>(0, (a, x) => a + _i(x['qty']) * _i(x['precio']));
+    return [
+      const SectionTitle('Inventario'),
+      if (items.isEmpty)
+        _nada('No tienes ningún objeto. Los compras en la pestaña Tienda.')
+      else
+        Box(
+          child: Column(
+            children: [for (final x in items) _Fila(icon: EcoIcon('i-${x['k']}'), title: '${x['nombre']}${_i(x['qty']) > 1 ? '  ×${x['qty']}' : ''}', sub: limpio('${x['desc']}'))],
+          ),
+        ),
+      SectionTitle(
+        'Mochila',
+        trailing: Text('${mats.length} materiales', style: const TextStyle(color: C.muted, fontSize: 13)),
+      ),
+      if (mats.isEmpty)
+        _nada('Tu mochila está vacía. Pesca, mina o tala en la pestaña Recolectar.')
+      else ...[
+        Text('Se vende o sirve para fabricar. Ahora vale ${fmtN(vale)} cinabrios.', style: const TextStyle(color: C.muted, fontSize: 13)),
+        const SizedBox(height: 8),
+        Box(
+          child: Column(
+            children: [
+              for (final x in mats)
+                _Fila(
+                  icon: EcoIcon('mat-${x['k']}', size: 30),
+                  title: '${x['nombre']}  ×${fmtN(_i(x['qty']))}',
+                  sub: '${fmtN(_i(x['precio']))} cada uno${_i(x['qty']) > 1 ? ', ${fmtN(_i(x['qty']) * _i(x['precio']))} en total' : ''}',
                 ),
-              ],
-              if (_l(p['materiales']).isNotEmpty) ...[
-                SectionTitle(
-                  'Mochila',
-                  trailing: Text('${_l(p['materiales']).length} materiales', style: const TextStyle(color: C.muted, fontSize: 13)),
-                ),
-                Box(
-                  child: Column(
-                    children: [
-                      for (final x in _l(p['materiales']).take(15))
-                        _Fila(icon: EcoIcon('mat-${x['k']}', size: 30), title: '${x['nombre']}  ×${fmtN(_i(x['qty']))}', sub: '${fmtN(_i(x['precio']))} cada uno'),
-                    ],
-                  ),
-                ),
-              ],
-              if (_l(d['acciones']).isNotEmpty) ...[
-                const SectionTitle('Acciones en bolsa'),
-                Box(
-                  child: Column(
-                    children: [
-                      for (final a in _l(d['acciones']))
-                        _Fila(
-                          icon: const EcoIcon('o-grafica', size: 30),
-                          title: '${a['nombre']}  ×${a['qty']}',
-                          sub: 'Valen ${fmtN(_i(a['valor']))} · te costaron ${fmtN(_i(a['coste']))}',
-                          trailing: Text(
-                            '${_i(a['valor']) - _i(a['coste']) >= 0 ? '+' : ''}${fmtN(_i(a['valor']) - _i(a['coste']))}',
-                            style: TextStyle(fontWeight: FontWeight.w800, color: _i(a['valor']) >= _i(a['coste']) ? C.green : C.pink),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-              if (_l(d['propiedades']).isNotEmpty) ...[
-                const SectionTitle('Negocios'),
-                Box(
-                  child: Column(
-                    children: [
-                      for (final n in _l(d['propiedades']))
-                        _Fila(
-                          icon: EcoIcon('e-neg-${n['k']}', size: 30),
-                          title: '${n['nombre']} · nivel ${n['nivel']}',
-                          sub: n['cerrada'] != null ? 'Cerrado ${falta(_i(n['cerrada']))} más' : 'Renta ${fmtN(_i(n['renta']))} · invertido ${fmtN(_i(n['invertido']))}',
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-              if (_l(d['movimientos']).isNotEmpty) ...[
-                const SectionTitle('Movimientos'),
-                Box(
-                  child: Column(
-                    children: [
-                      for (final m in _l(d['movimientos']).take(30))
-                        _Fila(
-                          icon: Icon(_i(m['n']) >= 0 ? LucideIcons.arrowDownLeft : LucideIcons.arrowUpRight, color: _i(m['n']) >= 0 ? C.green : C.pink, size: 20),
-                          title: limpio('${m['detalle'] ?? m['tipo']}'),
-                          sub: _fecha(_i(m['at'])),
-                          trailing: Text(
-                            '${_i(m['n']) >= 0 ? '+' : ''}${fmtN(_i(m['n']))}',
-                            style: TextStyle(fontWeight: FontWeight.w800, color: _i(m['n']) >= 0 ? C.green : C.text),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
             ],
-          ],
-        );
-      },
+          ),
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _negocios(BuildContext context, Map<String, dynamic> d) {
+    final props = _l(d['propiedades']), acc = _l(d['acciones']);
+    Widget ver(String t, String k) => Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EcoSeccionScreen(k: k, nombre: t))),
+        icon: const Icon(LucideIcons.arrowRight, size: 16),
+        label: Text(t),
+      ),
     );
+    return [
+      const SectionTitle('Propiedades'),
+      if (props.isEmpty)
+        _nada('Aún no tienes propiedades. Dan dinero cada hora aunque no estés. Se compran en Discord con /propiedad.')
+      else
+        _Columnas(
+          min: 250,
+          gap: 10,
+          children: [
+            for (final n in props)
+              Box(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Escena('e-neg-${n['k']}.png'),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${n['nombre']} · nivel ${n['nivel']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                          Text(
+                            n['cerrada'] != null ? 'Cerrada hasta las ${_hora(_i(n['cerrada']))}' : 'Renta base ${fmtN(_i(n['renta']))} · ${fmtN(_i(n['invertido']))} invertidos',
+                            style: const TextStyle(color: C.muted, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ver('Oficios y negocios', 'oficios'),
+      const SectionTitle('Acciones'),
+      if (acc.isEmpty)
+        _nada('No tienes acciones de ninguna empresa. Se compran en Discord con /bolsa.')
+      else
+        Box(
+          child: Column(
+            children: [
+              for (final a in acc)
+                _Fila(
+                  icon: const EcoIcon('o-grafica', size: 30),
+                  title: '${a['nombre']}  ×${a['qty']}',
+                  sub: 'A ${_dec(_d(a['precio']), 2)}. Valen ${fmtN(_i(a['valor']))} y te costaron ${fmtN(_i(a['coste']))}',
+                  trailing: Text(
+                    '${_i(a['valor']) - _i(a['coste']) >= 0 ? '+' : ''}${fmtN(_i(a['valor']) - _i(a['coste']))}',
+                    style: TextStyle(fontWeight: FontWeight.w800, color: _i(a['valor']) >= _i(a['coste']) ? C.green : C.pink),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ver('La bolsa', 'bolsa'),
+    ];
+  }
+
+  List<Widget> _movimientos(List<Map<String, dynamic>> todos) {
+    final l = todos.where((m) => _filtro == 0 || (_filtro == 1 ? _i(m['n']) > 0 : _i(m['n']) < 0)).toList();
+    return [
+      const SizedBox(height: 8),
+      _Chips(nombres: const ['Todo', 'Ganado', 'Gastado'], sel: _filtro, onSel: (i) => setState(() => _filtro = i)),
+      const SizedBox(height: 10),
+      if (l.isEmpty)
+        _nada('No hay movimientos.')
+      else
+        Box(
+          child: Column(
+            children: [
+              for (final m in l)
+                _Fila(
+                  icon: Icon(_i(m['n']) >= 0 ? LucideIcons.arrowDownLeft : LucideIcons.arrowUpRight, color: _i(m['n']) >= 0 ? C.green : C.pink, size: 20),
+                  title: limpio('${m['detalle'] ?? _tipos[m['tipo']] ?? m['tipo']}'),
+                  sub: _fecha(_i(m['at'])),
+                  trailing: Text(
+                    '${_i(m['n']) >= 0 ? '+' : ''}${fmtN(_i(m['n']))}',
+                    style: TextStyle(fontWeight: FontWeight.w800, color: _i(m['n']) >= 0 ? C.green : C.text),
+                  ),
+                ),
+            ],
+          ),
+        ),
+    ];
   }
 
   Widget _cabecera(Map<String, dynamic> p, Map<String, dynamic> d) {
@@ -502,6 +616,7 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if ('${p['titulo'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${p['titulo']}', style: TextStyle(color: C.pink, fontWeight: FontWeight.w800))),
           Row(
             children: [
               const Cinabrio(size: 56),
@@ -558,6 +673,9 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
           ),
           const SizedBox(height: 6),
           _Barra(_i(p['ganado_hoy']) / (_i(p['tope_diario']) == 0 ? 1 : _i(p['tope_diario'])), color: C.green),
+          const SizedBox(height: 4),
+          const Text('El tope de hoy cuenta crimen, robos y mascotas. Trabajar, los cofres y la diaria no tienen tope.', style: TextStyle(color: C.muted, fontSize: 11.5)),
+          if (_estados(p, _m(d['global'])).isNotEmpty) ...[const SizedBox(height: 12), _etiquetas(_estados(p, _m(d['global'])))],
         ],
       ),
     );
@@ -711,7 +829,10 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
               if (_l(ms['dia']).isNotEmpty) lista('De hoy', _l(ms['dia'])),
               if (_l(ms['semana']).isNotEmpty) ...[const SizedBox(height: 10), lista('De la semana', _l(ms['semana']))],
               const SizedBox(height: 6),
-              const Text('Se cobran solas al completarlas.', style: TextStyle(color: C.muted, fontSize: 12)),
+              Text(
+                'Las del día cambian en ${falta(_i(ms['reinicio_dia']))} y las de la semana, el lunes.${_m(ms['bonus']).isEmpty ? '' : (_m(ms['bonus'])['cobrado'] == true ? ' Ya has cobrado el extra por hacer las tres.' : ' Si haces las tres de hoy, +${fmtN(_i(_m(ms['bonus'])['premio']))} y una caja sorpresa.')}',
+                style: const TextStyle(color: C.muted, fontSize: 12.5),
+              ),
             ],
           ),
         ),
@@ -738,6 +859,25 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
     'torre': 'Torre de Babel',
     'renta': 'Negocios',
     'bolsa': 'Bolsa',
+    'banda': 'Banda',
+    'subasta': 'Subastas',
+    'mercado': 'Mercado',
+    'sala_privada': 'Rincones',
+    'material': 'Materiales',
+    'jefe': 'Jefe',
+    'interes': 'Intereses',
+    'grupo': 'Partidas',
+    'reto': 'Retos',
+    'crimen': 'Crimen',
+    'robo': 'Robos',
+    'pago': 'Pagos',
+    'ascenso': 'Ascenso',
+    'dados': 'Dados',
+    'carta': 'Carta baja',
+    'lluvia': 'Lluvia',
+    'sorteo': 'Sorteo',
+    'torneo': 'Torneo',
+    'atraco': 'Atracos',
   };
 
   Widget _fuente(String k, int n, int max) => Padding(
@@ -1005,6 +1145,25 @@ class _TorreState extends State<_Torre> with AutomaticKeepAliveClientMixin {
                 ),
               ],
             ],
+            const SectionTitle('Más de la torre'),
+            Box(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: Column(
+                children: [
+                  for (final (i, ico, n, s) in const [
+                    (0, 'g-1', 'Zonas y guardianes', 'Las diez zonas y quién las defiende.'),
+                    (1, 'o-casa', 'Quién vive en cada planta', 'La torre de rangos, de 300 pisos.'),
+                    (2, 'o-ladrillo', 'Prueba el ascenso', 'Con 100 cinabrios de mentira.'),
+                    (3, 'o-grafica', 'Cómo va la economía', 'Índice de precios, cambio y gráficas.'),
+                    (4, 'i-pergamino', 'Las reglas', 'De la torre, del dinero y contra las trampas.'),
+                  ])
+                    InkWell(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BabelMasScreen(tab: i))),
+                      child: _Fila(icon: EcoIcon(ico, size: 38), title: n, sub: s, trailing: const Icon(LucideIcons.chevronRight, size: 18, color: C.muted)),
+                    ),
+                ],
+              ),
+            ),
             if (_l(t['salas']).isNotEmpty) ...[
               const SectionTitle('Salas de la torre'),
               Box(
@@ -1583,6 +1742,8 @@ class _RankingState extends State<_Ranking> with AutomaticKeepAliveClientMixin {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          const _BuscaPersona(),
           const SectionTitle('Los que más alto han subido'),
           for (final r in _l(d['rangos']))
             Padding(

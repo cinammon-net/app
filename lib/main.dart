@@ -87,11 +87,20 @@ Widget? _native(Uri u) {
       final n = Uri.decodeComponent(u.path.substring(4)).replaceAll('/', '').trim();
       return n.isEmpty ? const EconomiaScreen() : PersonaEcoScreen(nombre: n);
     }
-    final tab = p.contains('ranking') || p.contains('rangos') ? 4 : (p.contains('tienda') ? 3 : (p.contains('recolect') ? 2 : (h == 'babel.cinammon.net' && (p == '' || p == '/') ? 1 : 0)));
+    // economia.cinammon.net y cada apartado suyo (1.8.0): /mercado, /mascotas…
+    if (h == 'economia.cinammon.net' || p.startsWith('/economia-web')) {
+      final sec = p.replaceFirst('/economia-web', '').replaceAll('/', '');
+      return RegExp(r'^[a-z]{3,20}$').hasMatch(sec) && sec != 'inicio' ? EcoSeccionScreen(k: sec) : const EconomiaScreen(tab: 1);
+    }
+    // babel.cinammon.net/#plantas y los demás apartados de la torre
+    final mas = h == 'babel.cinammon.net' ? const {'zonas': 0, 'plantas': 1, 'ascenso': 2, 'economia': 3, 'reglas': 4}[u.fragment] : null;
+    if (mas != null) return BabelMasScreen(tab: mas);
+    final tab = p.contains('ranking') || p.contains('rangos') ? 5 : (p.contains('tienda') ? 4 : (p.contains('recolect') ? 3 : ((h == 'babel.cinammon.net' && (p == '' || p == '/')) || p == '/babel' ? 2 : 0)));
     return EconomiaScreen(tab: tab);
   }
   // Partners y pasaporte (1.1.1)
   final seg = u.pathSegments.where((x) => x.isNotEmpty).toList();
+  if (web && seg.length == 2 && seg.first == 'tradeo') return TradeoScreen(code: seg[1]); // recibo de un tradeo (1.8.0)
   // Ayuda (1.2.0): estado, legal, novedades, guías y reportar un fallo
   if (h == 'status.cinammon.net') return const EstadoScreen();
   if (h == 'changelog.cinammon.net') return const NovedadesScreen();
