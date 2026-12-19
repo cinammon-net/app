@@ -56,7 +56,9 @@ jobs:
           S
           swift /tmp/icono.swift capturas/icono-antes.png
           open /Applications/Cinammon.app; sleep 40
-          osascript -e 'quit app "Cinammon"' || pkill -x Cinammon; sleep 4
+          osascript -e 'quit app "Cinammon"' || true; sleep 3
+          pkill -f /Applications/Cinammon.app || true; sleep 3
+          pgrep -fl /Applications/Cinammon.app || echo "cerrada"
           swift /tmp/icono.swift capturas/icono-cerrada.png
           { ls -la /Applications/Cinammon.app; codesign --verify --verbose=2 /Applications/Cinammon.app 2>&1; } > capturas/icono.txt || true
           open /Applications/Cinammon.app; sleep 20
