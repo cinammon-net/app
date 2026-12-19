@@ -101,4 +101,55 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 20));
   });
+
+  testWidgets('míos, de otros y compartidos conmigo', (t) async {
+    t.view.physicalSize = const Size(400, 2400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    Api.testing = true;
+    final pedidos = <String?>[];
+    Api.client = MockClient((r) async {
+      final p = r.url.path;
+      if (p.endsWith('/servers')) pedidos.add(r.url.queryParameters['scope']);
+      final b = p.endsWith('/usage')
+          ? {'state': 'running'}
+          : {
+              'staff': true,
+              'folders': [],
+              'servers': r.url.queryParameters['scope'] == 'others'
+                  ? [
+                      {...srv(9, 'Ajeno', 'online', 'games', look: []), 'mine': false, 'owner': 'Ana'},
+                    ]
+                  : [
+                      srv(1, 'Propio', 'online', 'games', look: []),
+                      {...srv(2, 'Prestado', 'online', 'games', look: []), 'mine': false, 'owner': 'Ana'},
+                    ],
+            };
+      return http.Response(jsonEncode(b), 200, headers: {'content-type': 'application/json'});
+    });
+    Future<void> toca(Finder f) async {
+      if (f.evaluate().isNotEmpty) await t.tap(f);
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    Finder chip(String x) => find.byWidgetPredicate((w) => w is ChoiceChip && (w.label as Text).textSpan!.toPlainText().startsWith(x));
+    await t.pumpWidget(const MaterialApp(home: ServidoresScreen()));
+    await toca(find.text('nada'));
+    await toca(chip('Solo míos'));
+    expect(find.text('Propio'), findsOneWidget);
+    expect(find.text('Prestado'), findsNothing);
+    await toca(chip('Compartidos conmigo'));
+    expect(find.text('Propio'), findsNothing);
+    expect(find.text('Prestado'), findsOneWidget);
+    await toca(find.text('De otros'));
+    expect(pedidos, ['mine', 'others']);
+    expect(find.text('Ajeno'), findsOneWidget);
+    expect(chip('Solo míos'), findsNothing);
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 20));
+  });
 }

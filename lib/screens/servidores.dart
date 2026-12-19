@@ -156,7 +156,7 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
   bool _ok = false, _busy = false;
   // Filtros (1.8.1, «en la app no salen filtros»): los de la web, sobre la lista ya cargada
   final _busca = TextEditingController();
-  String _estado = 'todos', _tipo = 'todos';
+  String _estado = 'todos', _tipo = 'todos', _de = 'todos'; // _de: mio o compartido
   int _carpeta = 0; // 0 todas, -1 sin carpeta
 
   static const _tipos = {
@@ -170,9 +170,10 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
   };
   static String _tipoDe(Map<String, dynamic> s) => s['category'] == 'generic' ? 'bots' : '${s['category']}';
 
-  bool _pasa(Map<String, dynamic> s, {bool estado = true, bool tipo = true, bool carpeta = true}) {
+  bool _pasa(Map<String, dynamic> s, {bool estado = true, bool tipo = true, bool carpeta = true, bool de = true}) {
     final q = _busca.text.trim().toLowerCase();
     if (q.isNotEmpty && !'${s['name']} ${s['game']} ${s['owner']} ${s['address'] ?? ''} ${s['look'] is Map ? s['look']['bot'] ?? '' : ''}'.toLowerCase().contains(q)) return false;
+    if (de && _de != 'todos' && (s['mine'] == true) != (_de == 'mio')) return false;
     if (estado && _estado != 'todos' && (s['status'] == 'online') != (_estado == 'online')) return false;
     if (tipo && _tipo != 'todos' && _tipoDe(s) != _tipo) return false;
     if (carpeta && _carpeta != 0 && (_carpeta == -1 ? s['folder'] != null : s['folder'] != _carpeta)) return false;
@@ -181,7 +182,7 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
 
   void _quitaFiltros() => setState(() {
     _busca.clear();
-    _estado = _tipo = 'todos';
+    _estado = _tipo = _de = 'todos';
     _carpeta = 0;
   });
 
@@ -214,7 +215,10 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
   /// Buscador, estado, tipo y carpetas. Solo salen los tipos y carpetas que hay, con cuántos servidores tiene cada uno.
   Widget _filtros(List<Map<String, dynamic>> l, List<Map<String, dynamic>> carpetas) {
     int n(Iterable<Map<String, dynamic>> x) => x.length;
-    final porEstado = l.where((s) => _pasa(s, estado: false)), porTipo = l.where((s) => _pasa(s, tipo: false)), porCarpeta = l.where((s) => _pasa(s, carpeta: false));
+    final porEstado = l.where((s) => _pasa(s, estado: false)),
+        porTipo = l.where((s) => _pasa(s, tipo: false)),
+        porCarpeta = l.where((s) => _pasa(s, carpeta: false)),
+        porDe = l.where((s) => _pasa(s, de: false));
     final tipos = {for (final s in l) _tipoDe(s)};
     Widget fila(List<Widget> c) => Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -241,6 +245,11 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
             _chip('Encendidos', n(porEstado.where((s) => s['status'] == 'online')), _estado == 'online', () => _estado = 'online', icon: LucideIcons.power, color: C.green),
             _chip('Apagados', n(porEstado.where((s) => s['status'] != 'online')), _estado == 'offline', () => _estado = 'offline', icon: LucideIcons.powerOff),
           ]),
+          if (scope == 'mine' && l.any((s) => s['mine'] == true) && l.any((s) => s['mine'] != true))
+            fila([
+              _chip('Solo míos', n(porDe.where((s) => s['mine'] == true)), _de == 'mio', () => _de = _de == 'mio' ? 'todos' : 'mio', icon: LucideIcons.user),
+              _chip('Compartidos conmigo', n(porDe.where((s) => s['mine'] != true)), _de == 'otro', () => _de = _de == 'otro' ? 'todos' : 'otro', icon: LucideIcons.users),
+            ]),
           if (tipos.length > 1)
             fila([
               for (final MapEntry(:key, value: (ico, t)) in _tipos.entries)
@@ -319,19 +328,24 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
                 child: SegmentedButton<String>(
                   segments: const [
                     ButtonSegment(value: 'mine', label: Text('Míos'), icon: Icon(LucideIcons.user)),
+                    ButtonSegment(value: 'others', label: Text('De otros'), icon: Icon(LucideIcons.users)),
                     ButtonSegment(value: 'all', label: Text('Todos'), icon: Icon(LucideIcons.server)),
                   ],
                   selected: {scope},
                   onSelectionChanged: (s) => setState(() {
                     scope = s.first;
-                    _estado = _tipo = 'todos';
+                    _estado = _tipo = _de = 'todos';
                     _carpeta = 0;
                     _reload = null;
                     key = UniqueKey();
                   }),
                 ),
               ),
-            if (list.isEmpty)
+            if (list.isEmpty && scope != 'mine')
+              const Box(
+                child: Text('No hay servidores de otras personas.', style: TextStyle(color: C.muted)),
+              )
+            else if (list.isEmpty)
               Box(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
