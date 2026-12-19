@@ -20,6 +20,9 @@ class Season {
   String name = 'Cinammon';
   String? icon;
 
+  /// La C de la app con los colores de ahora, para el menú del ordenador (1.8.4).
+  String? appIcon;
+
   static Color? _hex(Object? v) {
     final s = '$v'.replaceFirst('#', '');
     final n = int.tryParse(s, radix: 16);
@@ -34,6 +37,7 @@ class Season {
     C.purple = s ?? p;
     name = '${j['name'] ?? 'Cinammon'}';
     icon = j['icon'] as String?;
+    appIcon = j['app_icon'] is Map ? j['app_icon']['url'] as String? : null;
     key.value = '${j['key']}:${j['primary']}:${j['secondary']}';
   }
 

@@ -375,7 +375,8 @@ void main() {
   }
 
   Future<void> tab(WidgetTester t, String label) async {
-    await t.tap(find.text(label).last);
+    final menu = find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail), matching: find.text(label));
+    await t.tap(menu.evaluate().isEmpty ? find.text(label).last : menu.first); // en Inicio hay cuadros con el mismo nombre
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await t.pump(const Duration(milliseconds: 400));
   }

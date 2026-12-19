@@ -78,6 +78,10 @@ String? _tab(Uri u) {
   return null;
 }
 
+
+@visibleForTesting
+Widget? pantallaDe(Uri u) => _native(u);
+
 /// Enlaces de Cinammon que ya tienen pantalla propia: se abren en la app en vez de la web.
 Widget? _native(Uri u) {
   final h = u.host.toLowerCase(), p = u.path.toLowerCase();
@@ -457,7 +461,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             onDestinationSelected: (i) => setState(() => tab = i),
             labelType: NavigationRailLabelType.all,
             indicatorColor: C.pink.withValues(alpha: .22),
-            leading: Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Image.asset('assets/icon/app-icon.png', width: 44)),
+            leading: Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Season.i.appIcon == null ? Image.asset('assets/icon/app-icon.png', width: 44) : Image.network(Season.i.appIcon!, width: 44, height: 44, errorBuilder: (_, _, _) => Image.asset('assets/icon/app-icon.png', width: 44))),
             destinations: [for (final it in items) NavigationRailDestination(icon: Icon(it.$1), label: Text(it.$2))],
           ),
           const VerticalDivider(width: 1, color: C.line),

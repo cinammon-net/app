@@ -101,6 +101,13 @@ class WebsScreen extends StatelessWidget {
 
   static IconData icon(String n) => switch (n) {
         'house' => LucideIcons.house,
+        'lightbulb' => LucideIcons.lightbulb,
+        'id-card' => LucideIcons.idCard,
+        'message-circle-question' => LucideIcons.messageCircleQuestion,
+        'book-marked' => LucideIcons.bookMarked,
+        'life-buoy' => LucideIcons.lifeBuoy,
+        'bug' => LucideIcons.bug,
+        'calculator' => LucideIcons.calculator,
         'shopping-cart' => LucideIcons.shoppingCart,
         'award' => LucideIcons.award,
         'megaphone' => LucideIcons.megaphone,
@@ -132,6 +139,24 @@ class WebsScreen extends StatelessWidget {
         _ => LucideIcons.globe,
       };
 
+  /// Todas las secciones por temas, en cuadros. También en Inicio (1.8.4): nada escondido detrás de un botón.
+  static List<Widget> grupos(List<Map<String, dynamic>> groups, [Map<String, dynamic>? bots]) => [
+        for (final g in groups) ...[
+          SectionTitle('${g['title']}'),
+          GridView(
+            // Botones de la misma altura en el móvil y en el ordenador
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisExtent: bots != null && g['title'] == 'Bots' ? 64 : 52, mainAxisSpacing: 8, crossAxisSpacing: 8),
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final w in (g['webs'] as List).cast<Map<String, dynamic>>())
+                _Tile(name: '${w['name']}', icon: icon('${w['icon']}'), url: '${w['url']}', grid: true, bot: _botDe('${w['host']}'), bots: bots),
+            ],
+          ),
+        ],
+      ];
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Webs de Cinammon', style: TextStyle(fontWeight: FontWeight.w800))),
@@ -150,19 +175,7 @@ class WebsScreen extends StatelessWidget {
             return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
               SectionTitle('Panel'),
               _Tile(name: 'Panel de servidores', icon: LucideIcons.server, url: 'https://panel.cinammon.net'),
-              for (final g in groups) ...[
-                SectionTitle('${g['title']}'),
-                GridView(
-                  // Botones de la misma altura en el móvil y en el ordenador
-                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisExtent: bots != null && g['title'] == 'Bots' ? 64 : 52, mainAxisSpacing: 8, crossAxisSpacing: 8),
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    for (final w in (g['webs'] as List).cast<Map<String, dynamic>>())
-                      _Tile(name: '${w['name']}', icon: icon('${w['icon']}'), url: '${w['url']}', grid: true, bot: _botDe('${w['host']}'), bots: bots),
-                  ],
-                ),
-              ],
+              ...grupos(groups, bots),
             ]);
           },
         ),

@@ -20,7 +20,12 @@ class InicioScreen extends StatelessWidget {
     try {
       avisos = await Avisos.i.list();
     } catch (_) {}
-    return {...me, 'avisos': avisos, 'update': await up};
+    // Todas las secciones de la app (1.8.4): si fallan, Inicio sale igual
+    Map<String, dynamic> webs = {};
+    try {
+      webs = await Api.i.get('/webs');
+    } catch (_) {}
+    return {...me, 'avisos': avisos, 'update': await up, 'webs': webs['groups']};
   }
 
   @override
@@ -120,6 +125,71 @@ class InicioScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              if (avisos.isNotEmpty) ...[
+                const SectionTitle('Avisos'),
+                for (final a in avisos.take(1))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Box(
+                      onTap: a['kind'] == 'ticket' ? () => go('tickets') : (a['kind'] == 'renewal' ? () => openStore(context, 'renewals') : null),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(_icon('${a['kind']}'), color: _color('${a['kind']}')),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${a['title']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 2),
+                                Text('${a['body']}', style: const TextStyle(color: C.muted, fontSize: 13)),
+                              ],
+                            ),
+                          ),
+                          Text(ago(a['at'] as String?), style: const TextStyle(color: C.muted, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+              // Todo a la vista (1.8.4, «todo debería ser visible»): sin la propia página de inicio, que ya es esta
+              ...WebsScreen.grupos([
+                // Comunidad, la primera: es donde están las sugerencias
+                for (final g in [...(d['webs'] as List? ?? []).cast<Map<String, dynamic>>()]..sort((a, b) => (a['title'] == 'Comunidad' ? 0 : 1) - (b['title'] == 'Comunidad' ? 0 : 1)))
+                  {
+                    ...g,
+                    'webs': [for (final w in (g['webs'] as List).cast<Map<String, dynamic>>()) if (w['host'] != 'cinammon.net') w],
+                  },
+              ]),
+              if (avisos.length > 1) ...[
+                const SectionTitle('Más avisos'),
+                for (final a in avisos.skip(1).take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Box(
+                      onTap: a['kind'] == 'ticket' ? () => go('tickets') : (a['kind'] == 'renewal' ? () => openStore(context, 'renewals') : null),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(_icon('${a['kind']}'), color: _color('${a['kind']}')),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${a['title']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 2),
+                                Text('${a['body']}', style: const TextStyle(color: C.muted, fontSize: 13)),
+                              ],
+                            ),
+                          ),
+                          Text(ago(a['at'] as String?), style: const TextStyle(color: C.muted, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
               if (orders.isNotEmpty) ...[
                 const SectionTitle('Tus servicios'),
                 for (final o in orders.take(4))
@@ -146,37 +216,6 @@ class InicioScreen extends StatelessWidget {
                   ),
                 TextButton.icon(onPressed: () => openStore(context, 'renewals'), icon: const Icon(LucideIcons.repeat), label: const Text('Ver renovaciones')),
               ],
-              const SectionTitle('Avisos'),
-              if (avisos.isEmpty)
-                const Box(
-                  child: Text('No tienes avisos nuevos. Aquí saldrán las respuestas de tus tickets, las renovaciones y los mantenimientos.', style: TextStyle(color: C.muted)),
-                )
-              else
-                for (final a in avisos.take(6))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Box(
-                      onTap: a['kind'] == 'ticket' ? () => go('tickets') : (a['kind'] == 'renewal' ? () => openStore(context, 'renewals') : null),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(_icon('${a['kind']}'), color: _color('${a['kind']}')),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('${a['title']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                                const SizedBox(height: 2),
-                                Text('${a['body']}', style: const TextStyle(color: C.muted, fontSize: 13)),
-                              ],
-                            ),
-                          ),
-                          Text(ago(a['at'] as String?), style: const TextStyle(color: C.muted, fontSize: 12)),
-                        ],
-                      ),
-                    ),
-                  ),
               if (cl != null) ...[
                 SectionTitle('Novedades · ${cl['version']}'),
                 Box(
