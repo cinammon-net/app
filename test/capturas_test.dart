@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cinammon/adornos.dart';
 import 'package:cinammon/api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
@@ -570,6 +571,19 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
     });
   });
+  for (final pc in [false, true]) {
+    testWidgets('adornos-$pc', (t) async {
+      Season.i.key.value = 'autumn:#f59e0b:#ea580c';
+      addTearDown(() => Season.i.key.value = 'cinammon');
+      await shot(t, CapaAdornos(child: Shell(onLogout: () {})), pc ? 'pc-8-adornos' : '48-adornos', pc: pc, then: () async {
+        await carga(t);
+        for (var i = 0; i < 8; i++) {
+          await t.dragFrom(Offset(pc ? 800 : 180, 500), const Offset(0, -3000));
+          await t.pump(const Duration(milliseconds: 100));
+        }
+      });
+    });
+  }
   testWidgets('pc-estadisticas', (t) => shot(t, Shell(onLogout: () {}), 'pc-7-estadisticas', pc: true, then: () async {
     await carga(t);
     await t.dragFrom(const Offset(800, 600), const Offset(0, -1500));

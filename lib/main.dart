@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'adornos.dart';
 import 'api.dart';
 import 'avisos.dart';
 import 'season.dart';
@@ -68,6 +69,7 @@ Future<void> main() async {
   await step('sesión', Api.i.load);
   await step('avisos', Avisos.i.init);
   await step('temporada', Season.i.loadCached);
+  await step('adornos', Adornos.carga);
   await step('idioma', I18n.i.loadCached);
   debugPrint('Arranque: dibujando la app');
   runApp(const CinammonApp());
@@ -331,6 +333,7 @@ class _CinammonAppState extends State<CinammonApp> {
           title: 'Cinammon',
           debugShowCheckedModeBanner: false,
           theme: cinTheme(),
+          builder: (_, child) => CapaAdornos(child: child ?? const SizedBox()),
           home: logged
               ? ConVista(onLogout: () => setState(() => logged = false))
               : LoginScreen(onDone: () => setState(() => logged = true)),
@@ -633,7 +636,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           key: ValueKey(id),
           child: Navigator(
             key: _nav(id),
-            pages: [MaterialPage<void>(key: ValueKey(id), child: wide ? Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: all[id]!.$3)) : all[id]!.$3)],
+            pages: [MaterialPage<void>(key: ValueKey(id), child: wide ? Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: id == 'inicio' ? 1900 : 900), child: all[id]!.$3)) : all[id]!.$3)],
             onDidRemovePage: (_) {},
           ),
         ),

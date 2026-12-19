@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../adornos.dart';
 import '../api.dart';
 import '../avisos.dart';
 import '../season.dart';
@@ -106,12 +107,10 @@ class InicioScreen extends StatelessWidget {
                 ]),
               ),
               const SizedBox(height: 18),
-              if (d['locale'] is Map) ...[
-                PaisIdioma(locale: (d['locale'] as Map).cast<String, dynamic>(), reload: reload),
-                const SizedBox(height: 10),
-              ],
-              const SizedBox(height: 6),
-              PanelEstadisticas(go: go, mios: [
+              PanelEstadisticas(
+                go: go,
+                cabecera: d['locale'] is Map ? PaisIdioma(locale: (d['locale'] as Map).cast<String, dynamic>(), reload: reload) : null,
+                mios: [
                 Dato(dibujo: const Cineta(size: 30), n: store == null ? '—' : cifra(store['coins'] as num? ?? 0), t: 'Cinetas', sub: (store?['streak'] as num? ?? 0) > 0 ? 'racha ${store!['streak']}' : null, onTap: () => go('tienda')),
                 if (eco != null)
                   Dato(
@@ -123,6 +122,7 @@ class InicioScreen extends StatelessWidget {
                   ),
                 if (prox != null) Dato(icon: LucideIcons.calendarSync, n: _dias(prox), t: 'Próxima renovación', onTap: () => openStore(context, 'renewals')),
               ]),
+              const PieAdornos(),
             ],
           );
         },

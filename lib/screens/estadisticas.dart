@@ -11,7 +11,10 @@ import '../ui.dart';
 
 /// Estadísticas de Inicio (1.8.7): el servidor manda los grupos que le tocan al rol y aquí se dibujan.
 class PanelEstadisticas extends StatefulWidget {
-  const PanelEstadisticas({super.key, required this.go, this.mios = const []});
+  const PanelEstadisticas({super.key, required this.go, this.mios = const [], this.cabecera});
+
+  /// País e idioma: al lado de los botones en el ordenador, encima en el móvil.
+  final Widget? cabecera;
   final void Function(String tab) go;
 
   /// Cuadros que ya trae /me (cinetas, cinabrios, renovación): van en el primer grupo.
@@ -73,7 +76,11 @@ class _PanelEstadisticasState extends State<PanelEstadisticas> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
+        LayoutBuilder(
+          builder: (context, k) {
+            final ancho = k.maxWidth >= 860;
+            final botones = Wrap(
+          alignment: ancho && widget.cabecera != null ? WrapAlignment.end : WrapAlignment.start,
           spacing: 8,
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -96,6 +103,12 @@ class _PanelEstadisticasState extends State<PanelEstadisticas> {
               ),
             if (cargando && d != null) SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: C.pink)),
           ],
+        );
+            if (widget.cabecera == null) return botones;
+            return ancho
+                ? Row(children: [SizedBox(width: 400, child: widget.cabecera), const SizedBox(width: 16), Expanded(child: botones)])
+                : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [widget.cabecera!, const SizedBox(height: 10), botones]);
+          },
         ),
         if (error != null) ...[
           const SizedBox(height: 12),
@@ -118,21 +131,16 @@ class _PanelEstadisticasState extends State<PanelEstadisticas> {
               Dato(icon: _iconos['${x['icono']}'] ?? LucideIcons.chartColumn, n: x['n'] is num ? cifra(x['n'] as num) : '${x['n']}', t: '${x['t']}', sub: x['sub'] as String?, onTap: _ir(x['ir'] as String?)),
           ]),
           const SizedBox(height: 10),
-          _Graficos([for (final x in (g['graficos'] as List).cast<Map<String, dynamic>>()) if ((x['x'] as List? ?? []).isNotEmpty) Grafico(key: ValueKey('${g['titulo']}-${x['t']}-${d!['dias']}'), g: x)]),
+          _Graficos([for (final x in (g['graficos'] as List).cast<Map<String, dynamic>>()) if (_hay(x)) Grafico(key: ValueKey('${g['titulo']}-${x['t']}-${d!['dias']}'), g: x)]),
         ],
       ],
     );
   }
 
-  static Widget _rejilla(List<Widget> c) => c.isEmpty
-      ? const SizedBox()
-      : GridView(
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 235, mainAxisExtent: 76, mainAxisSpacing: 8, crossAxisSpacing: 8),
-          children: c,
-        );
+  /// Un gráfico sin nada en el periodo solo sería un hueco vacío.
+  static bool _hay(Map<String, dynamic> x) => (x['x'] as List? ?? []).isNotEmpty && ((x['s'] as List).first['v'] as List).any((n) => (n as num) != 0);
+
+  static Widget _rejilla(List<Widget> c) => _Filas(hijos: c, minimo: 185, hueco: 8, alto: 76, minCols: 2);
 
   static const _iconos = {
     'server': LucideIcons.server,
@@ -154,30 +162,49 @@ class _PanelEstadisticasState extends State<PanelEstadisticas> {
 
 String cifra(num n, [String? u]) => '${NumberFormat.decimalPatternDigits(locale: 'es', decimalDigits: n == n.roundToDouble() ? 0 : (n.abs() < 10 ? 2 : 1)).format(n)}${u == null ? '' : ' $u'}';
 
-/// Gráficos en una columna en el móvil y en dos cuando caben.
+/// Los gráficos: uno por fila en el móvil y los que quepan en el ordenador.
 class _Graficos extends StatelessWidget {
   const _Graficos(this.hijos);
-  final List<Widget> hijos;
+  final List<Grafico> hijos;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, k) {
-      if (k.maxWidth < 680) {
-        return Column(children: [for (final h in hijos) Padding(padding: const EdgeInsets.only(bottom: 10), child: h)]);
-      }
-      return Column(children: [
-        for (var i = 0; i < hijos.length; i += 2)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(child: hijos[i]),
-                if (i + 1 < hijos.length) ...[const SizedBox(width: 10), Expanded(child: hijos[i + 1])],
-              ]),
-            ),
-          ),
-      ]);
-    },
-  );
+  Widget build(BuildContext context) => _Filas(hijos: hijos, minimo: 330, hueco: 10);
+}
+
+/// Reparte los cuadros en filas que siempre llenan el ancho: nada de huecos al final.
+class _Filas extends StatelessWidget {
+  const _Filas({required this.hijos, required this.minimo, required this.hueco, this.alto, this.minCols = 1});
+  final List<Widget> hijos;
+  final double minimo, hueco;
+  final double? alto;
+  final int minCols;
+
+  @override
+  Widget build(BuildContext context) => hijos.isEmpty
+      ? const SizedBox()
+      : LayoutBuilder(
+          builder: (context, k) {
+            final cols = math.max(minCols, ((k.maxWidth + hueco) / (minimo + hueco)).floor());
+            final filas = (hijos.length / cols).ceil();
+            final cada = hijos.length ~/ filas, sobran = hijos.length % filas;
+            final out = <Widget>[];
+            var i = 0;
+            for (var f = 0; f < filas; f++) {
+              final n = cada + (f < sobran ? 1 : 0);
+              final fila = hijos.sublist(i, i + n);
+              i += n;
+              if (f > 0) out.add(SizedBox(height: hueco));
+              if (alto == null && cols == 1) {
+                out.add(fila.first);
+                continue;
+              }
+              final row = Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final (c, h) in fila.indexed) ...[if (c > 0) SizedBox(width: hueco), Expanded(child: h is Grafico ? Grafico(key: h.key, g: h.g, llena: true) : h)],
+              ]);
+              out.add(alto != null ? SizedBox(height: alto, child: row) : IntrinsicHeight(child: row));
+            }
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: out);
+          },
+        );
 }
 
 class Dato extends StatelessWidget {
@@ -222,7 +249,10 @@ class Dato extends StatelessWidget {
 
 /// Un gráfico: línea, barras, rosca o filas. En línea y barras, al tocar (o pasar el ratón) sale el valor de ese punto.
 class Grafico extends StatefulWidget {
-  const Grafico({super.key, required this.g});
+  const Grafico({super.key, required this.g, this.llena = false});
+
+  /// En una fila con otros, el dibujo crece hasta llenar la altura del cuadro.
+  final bool llena;
   final Map<String, dynamic> g;
   @override
   State<Grafico> createState() => _GraficoState();
@@ -255,11 +285,13 @@ class _GraficoState extends State<Grafico> {
         Text('${g['t']}', maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
         if (resumen != null) Text(resumen, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: sel == null ? C.muted : C.pink, fontSize: 12.5, fontWeight: sel == null ? FontWeight.w500 : FontWeight.w800)),
         const SizedBox(height: 12),
-        if (serie) _serie(x, v, maxV, tipo == 'barras', '${g['t']}. $resumen') else if (tipo == 'rosca') _rosca(x, v, total) else _filas(x, v, (g['max'] as num?)?.toDouble() ?? maxV, u),
+        _crece(serie ? _serie(x, v, maxV, tipo == 'barras', '${g['t']}. $resumen') : tipo == 'rosca' ? _rosca(x, v, total) : _filas(x, v, (g['max'] as num?)?.toDouble() ?? maxV, u)),
         if (g['nota'] != null) ...[const SizedBox(height: 8), Text('${g['nota']}', style: const TextStyle(color: C.muted, fontSize: 11.5))],
       ]),
     );
   }
+
+  Widget _crece(Widget w) => widget.llena ? Expanded(child: w) : w;
 
   Widget _serie(List<String> x, List<double> v, double maxV, bool barras, String lee) {
     void toca(double dx, double w) {
@@ -269,7 +301,7 @@ class _GraficoState extends State<Grafico> {
     }
 
     return Column(children: [
-      Builder(
+      _crece(Builder(
         builder: (context) => Semantics(
           label: lee,
           child: MouseRegion(
@@ -283,7 +315,7 @@ class _GraficoState extends State<Grafico> {
             ),
           ),
         ),
-      ),
+      )),
       const SizedBox(height: 6),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         for (final i in {0, x.length ~/ 2, x.length - 1}) Flexible(child: Text(x[i], maxLines: 1, style: const TextStyle(color: C.muted, fontSize: 11))),
@@ -310,7 +342,7 @@ class _GraficoState extends State<Grafico> {
     ),
   ]);
 
-  Widget _filas(List<String> x, List<double> v, double top, String? u) => Column(children: [
+  Widget _filas(List<String> x, List<double> v, double top, String? u) => Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
     for (var i = 0; i < x.length; i++)
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
