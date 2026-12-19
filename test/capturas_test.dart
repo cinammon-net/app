@@ -211,9 +211,10 @@ Map<String, dynamic> datos(String path) {
   if (path.startsWith('/servers?')) {
     return {
       'scope': 'mine', 'staff': false, 'lock': {'active': false, 'unlocked': false},
+      'folders': [{'id': 1, 'name': 'Amigos', 'color': '#e0559a', 'parent_id': null}],
       'servers': [
-        {'id': 7, 'name': 'Survival con amigos', 'status': 'online', 'installed': true, 'game': 'Paper', 'category': 'minecraft', 'icon': null, 'plan': 'De pago', 'address': 'survival-7a2c.cinammon.net', 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'node': 'Nodo Cinammon 1', 'web': 'https://panel.cinammon.net/servers/7/console'},
-        {'id': 9, 'name': 'Bot de mi Discord', 'status': 'offline', 'installed': true, 'game': 'node.js generic', 'category': 'bots', 'icon': null, 'plan': 'Gratis', 'address': null, 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 50, 'memory': 512, 'disk': 2048}, 'web': 'https://panel.cinammon.net/servers/9/console'},
+        {'id': 7, 'name': 'Survival con amigos', 'folder': 1, 'look': {}, 'banner': 'https://panel.cinammon.net/storage/server-defaults/minecraft.webp?v=1', 'status': 'online', 'installed': true, 'game': 'Paper', 'category': 'minecraft', 'icon': 'https://panel.cinammon.net/api/egg-icons/bea22443-441c-41c1-a837-7a8895c23792', 'plan': 'De pago', 'address': 'survival-7a2c.cinammon.net', 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'node': 'Nodo Cinammon 1', 'web': 'https://panel.cinammon.net/servers/7/console'},
+        {'id': 9, 'name': 'Bot de mi Discord', 'folder': null, 'look': {'bot': 'Canelita', 'icon': 'https://panel.cinammon.net/api/egg-icons/1da1a5da-12b7-4c31-ad8a-d15f48757a5a', 'banner': 'https://panel.cinammon.net/storage/server-defaults/bot.webp?v=1'}, 'banner': null, 'status': 'offline', 'installed': true, 'game': 'node.js generic', 'category': 'bots', 'icon': null, 'plan': 'Gratis', 'address': null, 'mine': true, 'owner': 'Lucía', 'limits': {'cpu': 50, 'memory': 512, 'disk': 2048}, 'web': 'https://panel.cinammon.net/servers/9/console'},
       ],
     };
   }

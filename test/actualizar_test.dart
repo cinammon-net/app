@@ -16,6 +16,7 @@ void main() {
     var lista = 0, uso = 0, falla = false;
     Api.client = MockClient((r) async {
       if (falla) throw http.ClientException('sin red');
+      if (r.url.path.endsWith('/look')) return http.Response('{"look":{}}', 200, headers: {'content-type': 'application/json'});
       final u = r.url.path.endsWith('/usage');
       u ? uso++ : lista++;
       return http.Response(jsonEncode(u ? {'state': 'running'} : {'servers': [{'id': 1, 'name': 'Prueba $lista', 'status': 'offline', 'game': 'Minecraft', 'plan': 'Gratis', 'category': 'minecraft', 'mine': true}]}), 200, headers: {'content-type': 'application/json'});

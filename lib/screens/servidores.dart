@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -153,6 +154,121 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
   Key key = UniqueKey();
   Future<void> Function()? _reload;
   bool _ok = false, _busy = false;
+  // Filtros (1.8.1, «en la app no salen filtros»): los de la web, sobre la lista ya cargada
+  final _busca = TextEditingController();
+  String _estado = 'todos', _tipo = 'todos';
+  int _carpeta = 0; // 0 todas, -1 sin carpeta
+
+  static const _tipos = {
+    'minecraft': (LucideIcons.box, 'Minecraft'),
+    'games': (LucideIcons.gamepad2, 'Juegos'),
+    'bots': (LucideIcons.bot, 'Bots'),
+    'voice': (LucideIcons.mic, 'Voz y música'),
+    'database': (LucideIcons.database, 'Bases de datos'),
+    'web': (LucideIcons.globe, 'Webs'),
+    'software': (LucideIcons.code, 'Programas'),
+  };
+  static String _tipoDe(Map<String, dynamic> s) => s['category'] == 'generic' ? 'bots' : '${s['category']}';
+
+  bool _pasa(Map<String, dynamic> s, {bool estado = true, bool tipo = true, bool carpeta = true}) {
+    final q = _busca.text.trim().toLowerCase();
+    if (q.isNotEmpty && !'${s['name']} ${s['game']} ${s['owner']} ${s['address'] ?? ''} ${s['look'] is Map ? s['look']['bot'] ?? '' : ''}'.toLowerCase().contains(q)) return false;
+    if (estado && _estado != 'todos' && (s['status'] == 'online') != (_estado == 'online')) return false;
+    if (tipo && _tipo != 'todos' && _tipoDe(s) != _tipo) return false;
+    if (carpeta && _carpeta != 0 && (_carpeta == -1 ? s['folder'] != null : s['folder'] != _carpeta)) return false;
+    return true;
+  }
+
+  void _quitaFiltros() => setState(() {
+    _busca.clear();
+    _estado = _tipo = 'todos';
+    _carpeta = 0;
+  });
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    super.dispose();
+  }
+
+  Widget _chip(String t, int n, bool on, VoidCallback f, {IconData? icon, Color? color}) => ChoiceChip(
+    avatar: icon == null ? null : Icon(icon, size: 15, color: color ?? (on ? C.pink : C.muted)),
+    label: Text.rich(
+      TextSpan(
+        text: t,
+        children: [
+          TextSpan(
+            text: '  $n',
+            style: const TextStyle(color: C.muted, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    ),
+    selected: on,
+    showCheckmark: false,
+    visualDensity: VisualDensity.compact,
+    selectedColor: C.tintStrong,
+    onSelected: (_) => setState(f),
+  );
+
+  /// Buscador, estado, tipo y carpetas. Solo salen los tipos y carpetas que hay, con cuántos servidores tiene cada uno.
+  Widget _filtros(List<Map<String, dynamic>> l, List<Map<String, dynamic>> carpetas) {
+    int n(Iterable<Map<String, dynamic>> x) => x.length;
+    final porEstado = l.where((s) => _pasa(s, estado: false)), porTipo = l.where((s) => _pasa(s, tipo: false)), porCarpeta = l.where((s) => _pasa(s, carpeta: false));
+    final tipos = {for (final s in l) _tipoDe(s)};
+    Widget fila(List<Widget> c) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(spacing: 6, runSpacing: 6, children: c),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _busca,
+            onChanged: (_) => setState(() {}),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'Buscar un servidor',
+              isDense: true,
+              prefixIcon: const Icon(LucideIcons.search, size: 18),
+              suffixIcon: _busca.text.isEmpty ? null : IconButton(tooltip: 'Borrar', onPressed: () => setState(_busca.clear), icon: const Icon(LucideIcons.x, size: 18)),
+            ),
+          ),
+          fila([
+            _chip('Todos', n(porEstado), _estado == 'todos', () => _estado = 'todos'),
+            _chip('Encendidos', n(porEstado.where((s) => s['status'] == 'online')), _estado == 'online', () => _estado = 'online', icon: LucideIcons.power, color: C.green),
+            _chip('Apagados', n(porEstado.where((s) => s['status'] != 'online')), _estado == 'offline', () => _estado = 'offline', icon: LucideIcons.powerOff),
+          ]),
+          if (tipos.length > 1)
+            fila([
+              for (final MapEntry(:key, value: (ico, t)) in _tipos.entries)
+                if (tipos.contains(key)) _chip(t, n(porTipo.where((s) => _tipoDe(s) == key)), _tipo == key, () => _tipo = _tipo == key ? 'todos' : key, icon: ico),
+            ]),
+          if (carpetas.isNotEmpty)
+            fila([
+              for (final c in carpetas)
+                _chip(
+                  '${c['name']}',
+                  n(porCarpeta.where((s) => s['folder'] == c['id'])),
+                  _carpeta == c['id'],
+                  () => _carpeta = _carpeta == c['id'] ? 0 : c['id'] as int,
+                  icon: LucideIcons.folder,
+                  color: _hex(c['color']),
+                ),
+              _chip('Sin carpeta', n(porCarpeta.where((s) => s['folder'] == null)), _carpeta == -1, () => _carpeta = _carpeta == -1 ? 0 : -1, icon: LucideIcons.inbox),
+            ]),
+        ],
+      ),
+    );
+  }
+
+  static Color? _hex(dynamic h) {
+    final v = int.tryParse('${h ?? ''}'.replaceAll('#', ''), radix: 16);
+    return v == null ? null : Color(0xFF000000 | v);
+  }
+
   int _vez = 0; // cada «Actualizar»: las tarjetas vuelven a pedir su uso
 
   /// Botón «Actualizar» (1.8.0): la lista y el uso de cada servidor, sin esperar ni salir de la pantalla.
@@ -193,6 +309,7 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
       builder: (context, d, reload) {
         _reload = reload;
         final list = (d['servers'] as List? ?? []).cast<Map<String, dynamic>>();
+        final ven = list.where(_pasa).toList();
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
           children: [
@@ -207,6 +324,8 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
                   selected: {scope},
                   onSelectionChanged: (s) => setState(() {
                     scope = s.first;
+                    _estado = _tipo = 'todos';
+                    _carpeta = 0;
                     _reload = null;
                     key = UniqueKey();
                   }),
@@ -225,7 +344,18 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
                   ],
                 ),
               ),
-            for (final s in list) _ServerCard(key: ValueKey(s['id']), s: s, vez: _vez, onBack: reload),
+            if (list.length > 1) _filtros(list, (d['folders'] as List? ?? []).cast<Map<String, dynamic>>()),
+            if (list.isNotEmpty && ven.isEmpty)
+              Box(
+                child: Column(
+                  children: [
+                    const Text('Ningún servidor con esos filtros.', style: TextStyle(color: C.muted)),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(onPressed: _quitaFiltros, icon: const Icon(LucideIcons.x, size: 18), label: const Text('Quitar filtros')),
+                  ],
+                ),
+              ),
+            for (final s in ven) _ServerCard(key: ValueKey(s['id']), s: s, vez: _vez, onBack: reload),
           ],
         );
       },
@@ -244,12 +374,37 @@ class _ServerCard extends StatefulWidget {
 
 class _ServerCardState extends State<_ServerCard> {
   Map<String, dynamic>? usage;
+  Map<String, dynamic>? look; // icono de Minecraft, o foto, banner y nombre del bot
   Timer? t;
 
   @override
   void initState() {
     super.initState();
     _empieza();
+    _look();
+  }
+
+  Future<void> _look() async {
+    final l = widget.s['look'];
+    if (l != null) {
+      look = l is Map ? l.cast<String, dynamic>() : null;
+      return;
+    }
+    try {
+      final j = await Api.i.get('/servers/${widget.s['id']}/look');
+      if (mounted && j['look'] is Map) setState(() => widget.s['look'] = look = (j['look'] as Map).cast<String, dynamic>());
+    } catch (_) {} // se queda con el icono de su tipo
+  }
+
+  /// Icono propio (Minecraft lo manda dentro de la respuesta), foto del bot o, si no hay, el de su tipo.
+  Widget _icono(Map<String, dynamic> s) {
+    final ico = '${look?['icon'] ?? s['icon'] ?? ''}';
+    Widget def() => Icon(_catIcon('${s['category']}'), color: C.pink);
+    Widget egg() => s['icon'] == null ? def() : Image.network('${s['icon']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => def());
+    if (ico.startsWith('data:')) {
+      return Image.memory(base64Decode(ico.split(',').last), fit: BoxFit.cover, gaplessPlayback: true, filterQuality: FilterQuality.none, errorBuilder: (_, _, _) => egg());
+    }
+    return look?['icon'] == null ? egg() : Image.network(ico, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => egg());
   }
 
   void _empieza() {
@@ -261,7 +416,10 @@ class _ServerCardState extends State<_ServerCard> {
   @override
   void didUpdateWidget(_ServerCard o) {
     super.didUpdateWidget(o);
-    if (o.vez != widget.vez) _empieza();
+    if (o.vez != widget.vez) {
+      _empieza();
+      _look();
+    }
   }
 
   @override
@@ -286,89 +444,90 @@ class _ServerCardState extends State<_ServerCard> {
     final u = usage?['utilization'] as Map<String, dynamic>?;
     final players = usage?['players'] as Map<String, dynamic>?;
     final limits = s['limits'] as Map<String, dynamic>? ?? {};
+    final esBot = look?['bot'] != null;
+    final fondo = look?['banner'] ?? s['banner'];
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Box(
+        padding: EdgeInsets.zero,
         onTap: () async {
           await Navigator.push(context, MaterialPageRoute(builder: (_) => ServidorScreen(server: s)));
           widget.onBack();
         },
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    width: 46,
-                    height: 46,
-                    color: C.tint,
-                    child: s['icon'] != null
-                        ? Image.network(
-                            '${s['icon']}',
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Icon(_catIcon('${s['category']}'), color: C.pink),
-                          )
-                        : Icon(_catIcon('${s['category']}'), color: C.pink),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            if (fondo != null) Image.network('$fondo', height: 92, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        '${s['name']}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(esBot ? 23 : 12),
+                        child: Container(width: 46, height: 46, color: C.tint, child: _icono(s)),
                       ),
-                      Text(
-                        '${s['game']} · ${s['plan']}${s['mine'] == true ? '' : ' · de ${s['owner']}'}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: C.muted, fontSize: 13),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${s['name']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                            ),
+                            Text(
+                              '${esBot && look!['bot'] != '' && look!['bot'] != s['name'] ? '${look!['bot']} · ' : ''}${s['game']} · ${s['plan']}${s['mine'] == true ? '' : ' · de ${s['owner']}'}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: C.muted, fontSize: 13),
+                            ),
+                          ],
+                        ),
                       ),
+                      _statePill(state),
                     ],
                   ),
-                ),
-                _statePill(state),
-              ],
-            ),
-            if (u != null && state == 'running') ...[
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _mini(LucideIcons.cpu, '${(u['cpu_absolute'] as num).toStringAsFixed(0)} %'),
-                  _mini(LucideIcons.memoryStick, '${_bytes(u['memory_bytes'] as num)}${(limits['memory'] ?? 0) > 0 ? ' / ${_mb(limits['memory'] as num)}' : ''}'),
-                  if (players != null) _mini(LucideIcons.users, '${players['online']} / ${players['max']}'),
-                ],
-              ),
-            ],
-            if (s['address'] != null) ...[
-              const SizedBox(height: 10),
-              InkWell(
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: '${s['address']}'));
-                  toast(context, 'Dirección copiada');
-                },
-                child: Row(
-                  children: [
-                    const Icon(LucideIcons.copy, size: 14, color: C.muted),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        '${s['address']}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: C.muted, fontSize: 13, fontFamily: 'monospace'),
+                  if (u != null && state == 'running') ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        _mini(LucideIcons.cpu, '${(u['cpu_absolute'] as num).toStringAsFixed(0)} %'),
+                        _mini(LucideIcons.memoryStick, '${_bytes(u['memory_bytes'] as num)}${(limits['memory'] ?? 0) > 0 ? ' / ${_mb(limits['memory'] as num)}' : ''}'),
+                        if (players != null) _mini(LucideIcons.users, '${players['online']} / ${players['max']}'),
+                      ],
+                    ),
+                  ],
+                  if (s['address'] != null) ...[
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: '${s['address']}'));
+                        toast(context, 'Dirección copiada');
+                      },
+                      child: Row(
+                        children: [
+                          const Icon(LucideIcons.copy, size: 14, color: C.muted),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              '${s['address']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: C.muted, fontSize: 13, fontFamily: 'monospace'),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
-            ],
+            ),
           ],
         ),
       ),
