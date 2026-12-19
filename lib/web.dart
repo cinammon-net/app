@@ -197,7 +197,8 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final puesto = _puesto;
-    final estado = bot != null && bots != null;
+    final estado = bot != null && bots != null && bots!['link'] != true;
+    final total = estado ? (bots!['totales'] is Map ? bots!['totales'][bot!.$1] as num? : null) : null;
     return Padding(
       padding: EdgeInsets.only(bottom: grid ? 0 : 8),
       child: Box(
@@ -216,7 +217,9 @@ class _Tile extends StatelessWidget {
                   if (puesto.isNotEmpty) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(LucideIcons.circleCheck, size: 12, color: C.green)),
                   Flexible(
                     child: Text(
-                      puesto.isEmpty ? 'Sin poner' : (puesto.length == 1 ? 'Puesto en ${puesto.first['name']}' : 'En ${puesto.length} de tus servidores'),
+                      total != null
+                          ? 'En $total · ${puesto.isEmpty ? 'ninguno tuyo' : '${puesto.length} ${puesto.length == 1 ? 'tuyo' : 'tuyos'}'}'
+                          : (puesto.isEmpty ? 'Sin poner' : 'En ${puesto.length} de tus servidores'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11.5, color: puesto.isEmpty ? C.muted : C.green),

@@ -396,11 +396,23 @@ class ServidoresBotScreen extends StatelessWidget {
         if (d['link'] == true) return const _VincularDiscord();
         final servers = dl(d['servers']);
         final pres = dm(d['presence']);
+        final total = dm(d['totales'])['bot'] as num?;
+        final otros = dl(d['otros']); // solo le llegan al Owner
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
             const Text('Los servidores donde está el bot de Cinammon y puedes gestionarlo (dueño, administrador o «Gestionar servidor»).', style: TextStyle(color: C.muted, fontSize: 13)),
             const SizedBox(height: 12),
+            if (total != null) ...[
+              Row(
+                children: [
+                  Expanded(child: _Dato(LucideIcons.server, fmt(total), 'servidores en total')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _Dato(LucideIcons.lockOpen, fmt(servers.length), 'puedes entrar')),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
             if (servers.isEmpty)
               Box(
                 child: Column(
@@ -425,6 +437,31 @@ class ServidoresBotScreen extends StatelessWidget {
                 icon: const Icon(LucideIcons.plus, size: 18),
                 label: const Text('Añadir el bot a otro servidor'),
               ),
+            if (otros.isNotEmpty) ...[
+              const SectionTitle('Sin acceso'),
+              const Text('El bot está aquí, pero no gestionas el servidor en Discord.', style: TextStyle(color: C.muted, fontSize: 13)),
+              const SizedBox(height: 10),
+              for (final s in otros)
+                Box(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Opacity(opacity: .55, child: _GuildIcon(url: s['icon'] as String?, name: '${s['name']}', size: 40)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: C.muted)),
+                            Text('${fmt(s['members'])} miembros', style: const TextStyle(color: C.muted, fontSize: 12.5)),
+                          ],
+                        ),
+                      ),
+                      const Icon(LucideIcons.lock, size: 18, color: C.muted),
+                    ],
+                  ),
+                ),
+            ],
           ],
         );
       },

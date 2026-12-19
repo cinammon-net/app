@@ -27,6 +27,8 @@ void main() {
           : p.endsWith('/bot/servidores')
           ? {
               'servers': [for (var i = 0; i < 9; i++) {'id': '$i', 'name': 'Servidor $i', 'members': 5}],
+              'totales': {'bot': 14, 'musica': 4},
+              'otros': [{'id': '99', 'name': 'Servidor ajeno', 'members': 8}],
               'presence': {for (var i = 0; i < 9; i++) '$i': {'bot': true, 'musica': i < 1}},
             }
           : {'stats': {'total': 1200, 'guilds': 14, 'members': 4551}, 'bots': [], 'invites': {}, 'mods': []};
@@ -36,13 +38,23 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
-    await t.tap(find.text('En 9 de tus servidores'));
+    await t.tap(find.text('En 14 · 9 tuyos'));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
     expect(find.byType(BotsScreen), findsOneWidget);
     expect(find.text('Bots de Cinammon'), findsOneWidget);
     expect(find.text('Servidor 0'), findsNothing);
+    await t.tap(find.text('Tus servidores'));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('servidores en total'), findsOneWidget);
+    expect(find.text('puedes entrar'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Servidor ajeno'), 200, scrollable: find.byType(Scrollable).last);
+    await t.tap(find.text('Servidor ajeno'));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ServidorBotScreen), findsNothing); // con candado: no se abre
     expect(t.takeException(), isNull);
   });
 }
