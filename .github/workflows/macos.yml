@@ -39,6 +39,29 @@ jobs:
           sleep 60
           screencapture -x capturas/mac.png
           pgrep -fl Cinammon > capturas/mac.txt || echo "no está abierta" > capturas/mac.txt
+      - name: Icono con la app cerrada (instalada, abrir, cerrar, mirar y volver a abrir)
+        continue-on-error: true
+        run: |
+          pkill -x Cinammon || true
+          hdiutil attach -nobrowse -mountpoint /tmp/disco build/instalador/*.dmg
+          cp -R /tmp/disco/Cinammon.app /Applications/
+          hdiutil detach /tmp/disco
+          cat > /tmp/icono.swift <<'S'
+          import Cocoa
+          let i = NSWorkspace.shared.icon(forFile: "/Applications/Cinammon.app")
+          let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 256, pixelsHigh: 256, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+          NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: r)
+          i.draw(in: NSRect(x: 0, y: 0, width: 256, height: 256))
+          try! r.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+          S
+          swift /tmp/icono.swift capturas/icono-antes.png
+          open /Applications/Cinammon.app; sleep 40
+          osascript -e 'quit app "Cinammon"' || pkill -x Cinammon; sleep 4
+          swift /tmp/icono.swift capturas/icono-cerrada.png
+          { ls -la /Applications/Cinammon.app; codesign --verify --verbose=2 /Applications/Cinammon.app 2>&1; } > capturas/icono.txt || true
+          open /Applications/Cinammon.app; sleep 20
+          echo "Segunda vez: $(pgrep -fl /Applications/Cinammon.app || echo 'NO ABRE')" >> capturas/icono.txt
+          screencapture -x capturas/mac-segunda.png
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:

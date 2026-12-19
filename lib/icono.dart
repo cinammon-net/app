@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'api.dart';
 
 /// Icono de la app con los colores de la temporada (1.8.2). Lo elige el panel (/season → app_icon).
-/// - Ordenador: se descarga y se pone mientras la app está abierta (cerrada, se ve el que trae instalado).
+/// - Ordenador: se descarga y se pone mientras la app está abierta. En Mac se queda también al cerrarla (1.8.3); en
+///   Windows y Linux, cerrada, se ve el que trae instalado.
 /// - Android: uno de los que van dentro; se cambia al salir de la app, porque cambiarlo abierta puede cerrarla.
 /// - iPhone: uno de los que van dentro; el sistema enseña su propio aviso.
 class Icono {
