@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -5,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'icono.dart';
 import 'ui.dart';
 
 /// Colores de la temporada o fiesta (los mismos que la web). Se guardan para arrancar ya pintada
@@ -49,6 +51,7 @@ class Season {
       if (r.statusCode != 200) return;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       _apply(j);
+      unawaited(Icono.aplica(j['app_icon']));
       await (await SharedPreferences.getInstance()).setString('temporada', jsonEncode(j));
     } on http.ClientException catch (_) {
     } catch (_) {}

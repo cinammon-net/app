@@ -2,6 +2,10 @@
 
 #include <optional>
 
+#include <flutter/standard_method_codec.h>
+
+#include <vector>
+
 #include "flutter/generated_plugin_registrant.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -27,6 +31,41 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
+  // Icono de temporada en la ventana y la barra de tareas mientras la app esta abierta (1.8.2).
+  // Windows acepta el PNG tal cual dentro de un icono de 256 px.
+  icon_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "cinammon/icono",
+      &flutter::StandardMethodCodec::GetInstance());
+  icon_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+        const auto* png = std::get_if<std::vector<uint8_t>>(call.arguments());
+        if (call.method_name() != "png" || !png) {
+          result->NotImplemented();
+          return;
+        }
+        auto make = [png](int size) {
+          return CreateIconFromResourceEx(const_cast<PBYTE>(png->data()),
+                                          static_cast<DWORD>(png->size()), TRUE,
+                                          0x00030000, size, size, LR_DEFAULTCOLOR);
+        };
+        HICON big = make(GetSystemMetrics(SM_CXICON));
+        HICON small_icon = make(GetSystemMetrics(SM_CXSMICON));
+        if (!big || !small_icon) {
+          if (big) DestroyIcon(big);
+          if (small_icon) DestroyIcon(small_icon);
+          result->Error("icono", "No se pudo crear el icono");
+          return;
+        }
+        SendMessage(GetHandle(), WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(big));
+        SendMessage(GetHandle(), WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(small_icon));
+        if (icon_big_) DestroyIcon(icon_big_);
+        if (icon_small_) DestroyIcon(icon_small_);
+        icon_big_ = big;
+        icon_small_ = small_icon;
+        result->Success();
+      });
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
   });
@@ -40,6 +79,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  icon_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

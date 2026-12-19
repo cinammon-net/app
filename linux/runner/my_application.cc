@@ -7,9 +7,32 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  FlMethodChannel* icon_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+// Icono de temporada en la ventana mientras la app está abierta (1.8.2). En Wayland manda el del .desktop.
+static void icon_method_cb(FlMethodChannel* channel, FlMethodCall* call,
+                           gpointer user_data) {
+  FlValue* args = fl_method_call_get_args(call);
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (g_strcmp0(fl_method_call_get_name(call), "png") == 0 && args != nullptr &&
+      fl_value_get_type(args) == FL_VALUE_TYPE_UINT8_LIST) {
+    g_autoptr(GdkPixbufLoader) loader = gdk_pixbuf_loader_new();
+    gboolean ok = gdk_pixbuf_loader_write(loader, fl_value_get_uint8_list(args),
+                                          fl_value_get_length(args), nullptr);
+    ok = gdk_pixbuf_loader_close(loader, nullptr) && ok;
+    GdkPixbuf* pixbuf = ok ? gdk_pixbuf_loader_get_pixbuf(loader) : nullptr;
+    if (pixbuf != nullptr) {
+      gtk_window_set_icon(GTK_WINDOW(user_data), pixbuf);
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+  fl_method_call_respond(call, response, nullptr);
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -55,6 +78,14 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_clear_object(&self->icon_channel);
+  self->icon_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "cinammon/icono", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(self->icon_channel, icon_method_cb,
+                                            window, nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -102,6 +133,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->icon_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

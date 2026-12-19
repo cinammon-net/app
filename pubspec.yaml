@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.8.1+27
+version: 1.8.2+28
 
 environment:
   sdk: ^3.14.3
@@ -141,7 +141,7 @@ flutter_launcher_icons:
     icon_size: 256
   macos:
     generate: true
-    image_path: assets/icon/app-icon.png
+    image_path: assets/icon/app-icon-mac.png
 
 # Paquete de la Microsoft Store (MSIX). identity_name y publisher salen de Partner Center
 # (Gestión de productos → Identidad del producto) cuando se reserve el nombre «Cinammon».

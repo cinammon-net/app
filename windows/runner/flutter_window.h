@@ -3,6 +3,8 @@
 
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
+#include <flutter/encodable_value.h>
+#include <flutter/method_channel.h>
 
 #include <memory>
 
@@ -28,6 +30,11 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  // Icono de temporada.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> icon_channel_;
+  HICON icon_big_ = nullptr;
+  HICON icon_small_ = nullptr;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
