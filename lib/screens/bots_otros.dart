@@ -1440,7 +1440,7 @@ class ShardsScreen extends StatelessWidget {
                                 'https://cdn.discordapp.com/icons/${s['id']}/${s['icon']}.png?size=64',
                                 width: 36,
                                 height: 36,
-                                errorBuilder: (_, _, _) => const SizedBox(width: 36, height: 36),
+                                errorBuilder: (_, _, _) => Container(width: 36, height: 36, color: C.tintStrong, alignment: Alignment.center, child: Text('${s['name']}'.characters.first)),
                               )
                             : Container(width: 36, height: 36, color: C.tintStrong, alignment: Alignment.center, child: Text('${s['name']}'.characters.first)),
                       ),

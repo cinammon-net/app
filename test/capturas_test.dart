@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:cinammon/adornos.dart';
 import 'package:cinammon/api.dart';
+import 'package:cinammon/screens/calculadora.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cinammon/avisos.dart';
 import 'package:cinammon/main.dart';
@@ -584,6 +585,8 @@ void main() {
       });
     });
   }
+  testWidgets('calculadora', (t) => shot(t, const CalculadoraScreen(), '49-calculadora'));
+  testWidgets('pc-calculadora', (t) => shot(t, const CalculadoraScreen(), 'pc-9-calculadora', pc: true));
   testWidgets('pc-estadisticas', (t) => shot(t, Shell(onLogout: () {}), 'pc-7-estadisticas', pc: true, then: () async {
     await carga(t);
     await t.dragFrom(const Offset(800, 600), const Offset(0, -1500));

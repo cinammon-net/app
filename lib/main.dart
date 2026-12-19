@@ -14,6 +14,7 @@ import 'screens/bots_otros.dart';
 import 'screens/comandos_propios.dart';
 import 'screens/plantillas.dart';
 import 'screens/ayuda.dart';
+import 'screens/calculadora.dart';
 import 'screens/estadisticas.dart' show FranjaVerComo;
 import 'screens/juegos.dart';
 import 'screens/herramientas.dart';
@@ -79,7 +80,7 @@ Future<void> main() async {
 String? _tab(Uri u) {
   final h = u.host.toLowerCase();
   final seg = u.pathSegments.where((x) => x.isNotEmpty).toList();
-  if ((h == 'cinammon.net' || h == 'www.cinammon.net') && (seg.isEmpty || (seg.length == 1 && seg.first == 'dashboard'))) return 'inicio';
+  if ((h == 'cinammon.net' || h == 'www.cinammon.net') && ((seg.isEmpty && u.fragment != 'calculadora') || (seg.length == 1 && seg.first == 'dashboard'))) return 'inicio';
   if (h == 'panel.cinammon.net' && (seg.isEmpty || seg.first == 'servers' || (seg.length == 1 && seg.first == 'dashboard'))) return 'servidores';
   if ((h == 'cinammon.net' || h == 'www.cinammon.net') && seg.isNotEmpty && seg.first == 'servers') return 'servidores';
   if ((h == 'panel.cinammon.net' || h == 'cinammon.net') && seg.length == 1 && seg.first == 'tickets') return 'tickets';
@@ -114,6 +115,7 @@ Widget? _native(Uri u) {
   final seg = u.pathSegments.where((x) => x.isNotEmpty).toList();
   if (web && seg.length == 2 && seg.first == 'tradeo') return TradeoScreen(code: seg[1]); // recibo de un tradeo (1.8.0)
   // Ayuda (1.2.0): estado, legal, novedades, guías y reportar un fallo
+  if (h == 'calculadora.cinammon.net' || ((h == 'cinammon.net' || h == 'www.cinammon.net') && ((seg.length == 1 && seg.first == 'calculadora') || (seg.isEmpty && u.fragment == 'calculadora')))) return const CalculadoraScreen();
   if (h == 'status.cinammon.net') return const EstadoScreen();
   if (h == 'changelog.cinammon.net') return const NovedadesScreen();
   if (h == 'legal.cinammon.net') return seg.length == 1 && RegExp(r'^[a-z-]+$').hasMatch(seg.first) && seg.first != 'legal' ? LegalDocScreen(slug: seg.first) : const LegalScreen();

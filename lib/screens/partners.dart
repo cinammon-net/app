@@ -47,22 +47,13 @@ class CommunityAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = int.tryParse((color ?? '').replaceAll('#', ''), radix: 16);
     final fondo = c == null ? C.pink : Color(0xFF000000 | c);
+    // Mientras carga, si no tiene icono o si falla: un dibujo, nunca un cuadro vacío
+    final sin = Container(width: size, height: size, color: fondo, child: Icon(LucideIcons.users, color: Colors.white, size: size * .45));
     return ClipRRect(
       borderRadius: BorderRadius.circular(size * .27),
-      child: url != null && url!.isNotEmpty
-          ? Image.network(
-              url!,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(width: size, height: size, color: fondo),
-            )
-          : Container(
-              width: size,
-              height: size,
-              color: fondo,
-              child: Icon(LucideIcons.users, color: Colors.white, size: size * .45),
-            ),
+      child: url == null || url!.isEmpty
+          ? sin
+          : Image.network(url!, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, frameBuilder: (_, img, n, ya) => ya || n != null ? img : sin, errorBuilder: (_, _, _) => sin),
     );
   }
 }
