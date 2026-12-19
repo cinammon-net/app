@@ -151,16 +151,47 @@ class ServidoresScreen extends StatefulWidget {
 class _ServidoresScreenState extends State<ServidoresScreen> {
   String scope = 'mine';
   Key key = UniqueKey();
+  Future<void> Function()? _reload;
+  bool _ok = false, _busy = false;
+  int _vez = 0; // cada «Actualizar»: las tarjetas vuelven a pedir su uso
+
+  /// Botón «Actualizar» (1.8.0): la lista y el uso de cada servidor, sin esperar ni salir de la pantalla.
+  Future<void> _actualiza() async {
+    final reload = _reload;
+    if (reload == null) return setState(() => key = UniqueKey()); // aún no había cargado: desde cero
+    setState(() => _busy = true);
+    await reload();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _vez++;
+    });
+    toast(context, _ok ? 'Servidores actualizados' : 'No se ha podido actualizar. Revisa internet y prueba otra vez.');
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Servidores', style: TextStyle(fontWeight: FontWeight.w800)),
+      actions: [
+        TextButton.icon(
+          onPressed: _busy ? null : _actualiza,
+          icon: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(LucideIcons.refreshCw, size: 18),
+          label: const Text('Actualizar'),
+        ),
+        const SizedBox(width: 8),
+      ],
     ),
     body: Loader<Map<String, dynamic>>(
       key: key,
-      load: () => Api.i.get('/servers?scope=$scope'),
+      load: () async {
+        _ok = false;
+        final d = await Api.i.get('/servers?scope=$scope');
+        _ok = true;
+        return d;
+      },
       builder: (context, d, reload) {
+        _reload = reload;
         final list = (d['servers'] as List? ?? []).cast<Map<String, dynamic>>();
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
@@ -176,6 +207,7 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
                   selected: {scope},
                   onSelectionChanged: (s) => setState(() {
                     scope = s.first;
+                    _reload = null;
                     key = UniqueKey();
                   }),
                 ),
@@ -193,7 +225,7 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
                   ],
                 ),
               ),
-            for (final s in list) _ServerCard(s: s, onBack: reload),
+            for (final s in list) _ServerCard(key: ValueKey(s['id']), s: s, vez: _vez, onBack: reload),
           ],
         );
       },
@@ -202,8 +234,9 @@ class _ServidoresScreenState extends State<ServidoresScreen> {
 }
 
 class _ServerCard extends StatefulWidget {
-  const _ServerCard({required this.s, required this.onBack});
+  const _ServerCard({super.key, required this.s, required this.onBack, this.vez = 0});
   final Map<String, dynamic> s;
+  final int vez;
   final Future<void> Function() onBack;
   @override
   State<_ServerCard> createState() => _ServerCardState();
@@ -216,8 +249,19 @@ class _ServerCardState extends State<_ServerCard> {
   @override
   void initState() {
     super.initState();
-    _usage();
+    _empieza();
+  }
+
+  void _empieza() {
+    t?.cancel();
     t = Timer.periodic(const Duration(seconds: 15), (_) => _usage());
+    _usage();
+  }
+
+  @override
+  void didUpdateWidget(_ServerCard o) {
+    super.didUpdateWidget(o);
+    if (o.vez != widget.vez) _empieza();
   }
 
   @override
