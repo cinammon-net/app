@@ -194,7 +194,7 @@ Future<void> openUrl(BuildContext context, String url, {String? title, bool exte
   final u = Uri.tryParse(url);
   final tab = u == null || external ? null : tabFor?.call(u);
   if (tab != null && goTab != null) {
-    Navigator.of(context).popUntil((r) => r.isFirst);
+    Navigator.of(context).popUntil((r) => r is! PopupRoute); // cierra la ventana que haya encima; cada sección guarda por dónde ibas
     goTab!(tab);
     return;
   }
@@ -204,7 +204,7 @@ Future<void> openUrl(BuildContext context, String url, {String? title, bool exte
     return;
   }
   if (!external && u != null && webInside && isCinammon(u)) {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => Platform.isWindows ? WinWebPage(url: url, title: title) : WebPage(url: url, title: title)));
+    await Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'web'), builder: (_) => Platform.isWindows ? WinWebPage(url: url, title: title) : WebPage(url: url, title: title)));
     return;
   }
   final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);

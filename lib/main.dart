@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -338,7 +339,8 @@ class _CinammonAppState extends State<CinammonApp> {
 
 /// Menú del ordenador con sitio de sobra (1.8.5): las pestañas y, debajo, todas las secciones por temas.
 class MenuLateral extends StatefulWidget {
-  const MenuLateral({super.key, required this.items, required this.tab, required this.onTab});
+  const MenuLateral({super.key, required this.items, required this.tab, required this.onTab, required this.onUrl});
+  final void Function(String url, String title) onUrl;
   final List<(IconData, String)> items;
   final int tab;
   final void Function(int) onTab;
@@ -420,7 +422,7 @@ class _MenuLateralState extends State<MenuLateral> {
           ),
           if (!cerrados.contains('${g['title']}'))
             for (final w in (g['webs'] as List).cast<Map<String, dynamic>>())
-              if (w['host'] != 'cinammon.net') _fila(WebsScreen.icon('${w['icon']}'), '${w['name']}', () => openUrl(context, '${w['url']}', title: '${w['name']}'), sub: true),
+              if (w['host'] != 'cinammon.net') _fila(WebsScreen.icon('${w['icon']}'), '${w['name']}', () => widget.onUrl('${w['url']}', '${w['name']}'), sub: true),
         ],
       ]),
     ),
@@ -480,8 +482,67 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   void _go(String id) {
     final i = _ids.indexOf(id == 'tienda' && !_ids.contains('tienda') ? 'gestion' : id);
-    if (i >= 0) setState(() => tab = i);
+    if (i < 0) return;
+    setState(() => tab = i);
+    _alPrincipio(id);
   }
+
+  /// Cada sección abre sus pantallas dentro de su propio navegador, así el menú se queda siempre a la vista.
+  final _navs = <String, GlobalKey<NavigatorState>>{};
+  GlobalKey<NavigatorState> _nav(String id) => _navs.putIfAbsent(id, () => GlobalKey<NavigatorState>(debugLabel: id));
+
+  /// Cierra lo abierto en una sección. Si algo tiene cambios sin guardar, pregunta y se queda: devuelve false.
+  Future<bool> _alPrincipio(String id) async {
+    while (true) {
+      final nav = _nav(id).currentState;
+      if (nav == null || !nav.canPop()) return true;
+      Route<dynamic>? arriba() {
+        Route<dynamic>? top;
+        nav.popUntil((r) {
+          top = r;
+          return true;
+        });
+        return top;
+      }
+
+      final top = arriba();
+      // Las webs usan «atrás» para su propio historial: se cierran enteras
+      if (top?.settings.name == 'web' || top?.popDisposition != RoutePopDisposition.doNotPop) {
+        nav.pop();
+      } else {
+        await nav.maybePop();
+      }
+      if (!nav.mounted) return false;
+      if (arriba() == top) return false;
+    }
+  }
+
+  void _menu(int i) {
+    if (i == tab) {
+      _alPrincipio(_ids[i]);
+    } else {
+      setState(() => tab = i);
+    }
+  }
+
+  Future<void> _abrir(String url, String title) async {
+    final id = _ids[tab];
+    if (!await _alPrincipio(id)) return;
+    final c = _nav(id).currentContext;
+    if (c != null && c.mounted) await openUrl(c, url, title: title);
+  }
+
+  /// Botón atrás del móvil: primero lo abierto en la sección, luego Inicio y, desde Inicio, sale de la app.
+  Future<void> _atras() async {
+    if (await _nav(_ids[tab]).currentState?.maybePop() ?? false) return;
+    if (!mounted) return;
+    if (tab != 0) {
+      setState(() => tab = 0);
+    } else {
+      await SystemNavigator.pop();
+    }
+  }
+
   String? _upShown;
 
   Future<void> _checkUpdate() async {
@@ -542,25 +603,49 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     };
     final ids = _ids;
     if (tab >= ids.length) tab = 0;
-    final pages = [for (final id in ids) KeyedSubtree(key: ValueKey(id), child: all[id]!.$3)];
     final items = [for (final id in ids) (all[id]!.$1, all[id]!.$2)];
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final body = IndexedStack(index: tab, children: pages);
+    final body = IndexedStack(index: tab, children: [
+      for (final id in ids)
+        KeyedSubtree(
+          key: ValueKey(id),
+          child: Navigator(
+            key: _nav(id),
+            pages: [MaterialPage<void>(key: ValueKey(id), child: wide ? Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: all[id]!.$3)) : all[id]!.$3)],
+            onDidRemovePage: (_) {},
+          ),
+        ),
+    ]);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (did, _) {
+        if (!did) _atras();
+      },
+      child: _armazon(context, items, body, wide),
+    );
+  }
+
+  Widget _armazon(BuildContext context, List<(IconData, String)> items, Widget body, bool wide) {
     if (wide) {
       // Ordenador (Windows y Mac): menú a la izquierda
       return Scaffold(
         body: Row(children: [
-          if (MediaQuery.sizeOf(context).width >= 1180) MenuLateral(items: items, tab: tab, onTab: (i) => setState(() => tab = i)) else NavigationRail(
+          if (MediaQuery.sizeOf(context).width >= 1180) MenuLateral(items: items, tab: tab, onTab: _menu, onUrl: _abrir) else NavigationRail(
             backgroundColor: C.bar,
             selectedIndex: tab,
-            onDestinationSelected: (i) => setState(() => tab = i),
+            onDestinationSelected: _menu,
             labelType: NavigationRailLabelType.all,
             indicatorColor: C.pink.withValues(alpha: .22),
             leading: Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Season.i.appIcon == null ? Image.asset('assets/icon/app-icon.png', width: 44) : Image.network(Season.i.appIcon!, width: 44, height: 44, errorBuilder: (_, _, _) => Image.asset('assets/icon/app-icon.png', width: 44))),
             destinations: [for (final it in items) NavigationRailDestination(icon: Icon(it.$1), label: Text(it.$2))],
           ),
           const VerticalDivider(width: 1, color: C.line),
-          Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: body))),
+          // Las pantallas miden el hueco que les queda, no la ventana entera
+          Expanded(
+            child: LayoutBuilder(
+              builder: (c, k) => MediaQuery(data: MediaQuery.of(c).copyWith(size: k.biggest), child: body),
+            ),
+          ),
         ]),
       );
     }
@@ -568,7 +653,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       body: body,
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() => tab = i),
+        onDestinationSelected: _menu,
         // Con 7 secciones (equipo) solo se lee el nombre de la elegida, que si no no caben
         labelBehavior: items.length > 6 ? NavigationDestinationLabelBehavior.onlyShowSelected : null,
         destinations: [for (final it in items) NavigationDestination(icon: Icon(it.$1), label: tr(it.$2))],

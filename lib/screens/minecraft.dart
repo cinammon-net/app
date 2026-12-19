@@ -98,12 +98,12 @@ class _Foto extends StatelessWidget {
       child: InkWell(
         onTap: () => showDialog(
           context: context,
-          builder: (_) => Dialog(
+          builder: (c) => Dialog(
             backgroundColor: Colors.black,
             insetPadding: const EdgeInsets.all(12),
             child: Stack(children: [
               InteractiveViewer(child: Image.network(url, fit: BoxFit.contain)),
-              Positioned(right: 4, top: 4, child: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(LucideIcons.x))),
+              Positioned(right: 4, top: 4, child: IconButton(onPressed: () => Navigator.pop(c), icon: const Icon(LucideIcons.x))),
             ]),
           ),
         ),

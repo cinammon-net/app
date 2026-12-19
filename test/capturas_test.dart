@@ -536,6 +536,26 @@ void main() {
   testWidgets('pc-servidor', (t) => shot(t, const ServidorScreen(server: {'id': 7, 'name': 'Survival con amigos', 'limits': {'cpu': 150, 'memory': 4096, 'disk': 20480}, 'web': 'x'}), 'pc-6-consola', pc: true));
   testWidgets('pc-inicio', (t) => shot(t, Shell(onLogout: () {}), 'pc-1-inicio', pc: true));
   testWidgets('comentarios', (t) => shot(t, const ComentariosScreen(ruta: '/sugerencias/19', kicker: 'Sugerencia', titulo: 'Conexión SFTP de 24 horas', texto: 'Que la conexión del SFTP esté activa 24 horas como mínimo, para no estar cambiándola cada 6.', thread: '1'), '44-comentarios'));
+  // Menú fijo (1.8.6): una pantalla abierta desde Inicio
+  Future<void> dentro(WidgetTester t) async {
+    nativeFor = pantallaDe; // en la app lo pone main()
+    addTearDown(() => nativeFor = null);
+    final f = find.text('Sugerencias');
+    for (var i = 0; i < 10 && f.evaluate().isEmpty; i++) {
+      await t.drag(find.byType(Scrollable).hitTestable().last, const Offset(0, -250));
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    await t.ensureVisible(f.last);
+    await t.pump();
+    await t.tap(f.last);
+    for (var i = 0; i < 4; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  testWidgets('menu-fijo', (t) => shot(t, Shell(onLogout: () {}), '46-menu-fijo', then: () => dentro(t)));
+  testWidgets('pc-menu-fijo', (t) => shot(t, Shell(onLogout: () {}), 'pc-6-menu-fijo', pc: true, then: () => dentro(t)));
   testWidgets('pc-tienda', (t) => shot(t, Shell(onLogout: () {}), 'pc-2-tienda', pc: true, then: () => tab(t, 'Tienda')));
   testWidgets('pc-tickets', (t) => shot(t, Shell(onLogout: () {}), 'pc-3-tickets', pc: true, then: () => tab(t, 'Tickets')));
   testWidgets('pc-comunidad', (t) => shot(t, Shell(onLogout: () {}), 'pc-4-comunidad', pc: true, then: () => tab(t, 'Comunidad')));
