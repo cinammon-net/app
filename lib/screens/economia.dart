@@ -9,6 +9,7 @@ import '../api.dart';
 import '../ui.dart';
 
 part 'economia_guia.dart';
+part 'economia_tienda.dart';
 
 /// Economía de Cinammon y Torre de Babel con pantallas propias (1.1.0): lo de babel.cinammon.net/yo,
 /// la diaria, la torre con sus acertijos, recolectar, la tienda de objetos y el ranking.
@@ -25,28 +26,27 @@ class EconomiaScreen extends StatelessWidget {
     child: Scaffold(
       appBar: AppBar(
         title: const Text('Economía', style: TextStyle(fontWeight: FontWeight.w800)),
-        bottom: TabBar(
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          indicatorColor: C.pink,
-          labelColor: C.text,
-          unselectedLabelColor: C.muted,
-          tabs: const [
-            Tab(icon: Icon(LucideIcons.wallet, size: 18), text: 'Cartera'),
-            Tab(icon: Icon(LucideIcons.compass, size: 18), text: 'Explorar'),
-            Tab(icon: Icon(LucideIcons.castle, size: 18), text: 'Torre de Babel'),
-            Tab(icon: Icon(LucideIcons.pickaxe, size: 18), text: 'Recolectar'),
-            Tab(icon: Icon(LucideIcons.store, size: 18), text: 'Tienda'),
-            Tab(icon: Icon(LucideIcons.trophy, size: 18), text: 'Ranking'),
-          ],
-        ),
       ),
-      body: TabBarView(
+      body: Column(
         children: [
-          for (final w in const [_Cartera(), _Explorar(), _Torre(), _Recolectar(), _Tienda(), _Ranking()])
-            Center(
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: w),
+          const _MenuPestanas([
+            (LucideIcons.wallet, 'Cartera'),
+            (LucideIcons.compass, 'Explorar'),
+            (LucideIcons.castle, 'Torre de Babel'),
+            (LucideIcons.pickaxe, 'Recolectar'),
+            (LucideIcons.store, 'Tienda'),
+            (LucideIcons.trophy, 'Ranking'),
+          ]),
+          Expanded(
+            child: TabBarView(
+              children: [
+                for (final w in const [_Cartera(), _Explorar(), _Torre(), _Recolectar(), _Tienda(), _Ranking()])
+                  Center(
+                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: w),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     ),
@@ -295,7 +295,16 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
   bool get wantKeepAlive => true;
 
   /// Los mismos apartados que babel.cinammon.net/yo (1.8.0).
-  static const _apartados = ['Resumen', 'Misiones', 'Mis cosas', 'Negocios', 'Mascotas', 'Tradeos', 'Movimientos'];
+  static const _apartados = [
+    (LucideIcons.layoutDashboard, 'Resumen'),
+    (LucideIcons.scrollText, 'Misiones'),
+    (LucideIcons.backpack, 'Mis cosas'),
+    (LucideIcons.building2, 'Negocios'),
+    (LucideIcons.pawPrint, 'Mascotas'),
+    (LucideIcons.arrowLeftRight, 'Tradeos'),
+    (LucideIcons.receiptText, 'Movimientos'),
+    (LucideIcons.shoppingBag, 'Comprar'),
+  ];
   int _ap = 0;
   int _filtro = 0; // movimientos: todo, ganado, gastado
 
@@ -342,7 +351,7 @@ class _CarteraState extends State<_Cartera> with AutomaticKeepAliveClientMixin {
               _cabecera(p, d),
               if (cobrado != null) ...[const SizedBox(height: 10), Box(color: const Color(0xFF1C3324), child: Text(cobrado, style: const TextStyle(color: Color(0xFFD4F5DF))))],
               const SizedBox(height: 12),
-              _Chips(nombres: _apartados, sel: _ap, onSel: (i) => setState(() => _ap = i)),
+              _Opciones(items: _apartados, sel: _ap, cols: 4, onSel: (i) => i == 7 ? DefaultTabController.of(context).animateTo(4) : setState(() => _ap = i)),
               const SizedBox(height: 4),
               ...switch (_ap) {
                 1 => _verMisiones(d, hacer),
@@ -1612,106 +1621,6 @@ class _RecolectarState extends State<_Recolectar> with AutomaticKeepAliveClientM
 }
 
 /* ------------------------------------------------------------------ tienda */
-
-class _Tienda extends StatefulWidget {
-  const _Tienda();
-  @override
-  State<_Tienda> createState() => _TiendaState();
-}
-
-class _TiendaState extends State<_Tienda> with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return Loader<Map<String, dynamic>>(
-      load: () => Api.i.get('/eco/tienda'),
-      builder: (context, d, reload) {
-        final mios = _m(d['mios']);
-        Future<void> hacer(String accion, Map<String, dynamic> it) async {
-          final r = await _run(context, '/eco/tienda', {'accion': accion, 'item': it['k'], 'qty': 1});
-          if (r == null) return;
-          if (context.mounted) {
-            toast(context, accion == 'comprar' ? 'Comprado: ${r['nombre']} por ${fmtN(_i(r['pagado']))}. Te quedan ${fmtN(_i(r['cartera']))}.' : limpio('${r['mensaje'] ?? 'Usado.'}'));
-          }
-          await reload();
-        }
-
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-          children: [
-            const Text('Los precios suben un poco con cada compra y bajan solos con el tiempo.', style: TextStyle(color: C.muted, fontSize: 13)),
-            const SizedBox(height: 10),
-            for (final it in _l(d['items']))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Box(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          EcoIcon('i-${it['k']}', size: 42),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('${it['nombre']}${mios[it['k']] != null ? '  · tienes ${mios[it['k']]}' : ''}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 2),
-                                Text(limpio('${it['desc']}'), style: const TextStyle(color: C.muted, fontSize: 13)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const Cinabrio(size: 20),
-                          const SizedBox(width: 6),
-                          Text(
-                            fmtN(_i(it['precio'])),
-                            style: const TextStyle(fontWeight: FontWeight.w800, color: C.amber),
-                          ),
-                          const Spacer(),
-                          if (mios[it['k']] != null) ...[EsperaBoton(label: 'Usar', icon: LucideIcons.sparkles, onPressed: () => hacer('usar', it), filled: false), const SizedBox(width: 8)],
-                          EsperaBoton(label: 'Comprar', icon: LucideIcons.shoppingBag, onPressed: () => hacer('comprar', it)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            if (_l(d['anuncios']).isNotEmpty) ...[
-              const SectionTitle('Mercado entre personas'),
-              Box(
-                child: Column(
-                  children: [
-                    for (final a in _l(d['anuncios']))
-                      _Fila(
-                        icon: EcoIcon('i-${a['item']}', size: 30),
-                        title: '${a['nombre']}  ×${a['qty']}',
-                        sub: 'De ${a['vendedor'] ?? 'alguien'} · se compra en Discord',
-                        trailing: Text(
-                          fmtN(_i(a['precio'])),
-                          style: const TextStyle(fontWeight: FontWeight.w800, color: C.amber),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
 
 /* ------------------------------------------------------------------ ranking */
 

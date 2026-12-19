@@ -468,6 +468,9 @@ void main() {
   for (final i in [0, 1, 2, 3, 4]) {
     testWidgets('eco-b-$i', (t) => shot(t, BabelMasScreen(tab: i), '113-babel-$i'));
   }
+  for (final (i, n) in ['Objetos', 'Títulos', 'Marcos', 'Colores', 'De otras personas'].indexed) {
+    testWidgets('eco-t-$n', (t) => shot(t, const EconomiaScreen(tab: 4), '116-eco-tienda-$i', then: () => tab(t, n)));
+  }
   testWidgets('eco-tradeo', (t) => shot(t, const TradeoScreen(code: 'T-7K2Q-9MXA'), '114-tradeo'));
   testWidgets('eco-pliegue', (t) => shot(t, const EcoSeccionScreen(k: 'pelajes'), '115-eco-pliegue', then: () => tab(t, 'Gato negro')));
   testWidgets('pc-eco-explorar', (t) => shot(t, const EconomiaScreen(tab: 1), 'pc-8-explorar', pc: true));

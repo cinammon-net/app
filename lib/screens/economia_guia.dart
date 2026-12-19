@@ -18,7 +18,11 @@ class _Dib extends StatelessWidget {
     height: h,
     fit: fit,
     filterQuality: FilterQuality.none,
-    errorBuilder: (_, _, _) => SizedBox(width: w, height: h, child: const Icon(LucideIcons.package, color: C.muted)),
+    errorBuilder: (_, _, _) => SizedBox(
+      width: w,
+      height: h,
+      child: const Icon(LucideIcons.package, color: C.muted),
+    ),
   );
 }
 
@@ -42,7 +46,10 @@ class _Precio extends StatelessWidget {
     children: [
       const Cinabrio(size: 16),
       const SizedBox(width: 4),
-      Text(fmtN(n), style: const TextStyle(fontWeight: FontWeight.w800, color: C.amber, fontSize: 13.5)),
+      Text(
+        fmtN(n),
+        style: const TextStyle(fontWeight: FontWeight.w800, color: C.amber, fontSize: 13.5),
+      ),
     ],
   );
 }
@@ -117,24 +124,40 @@ class _ExplorarState extends State<_Explorar> with AutomaticKeepAliveClientMixin
           for (final g in _l(d['grupos'])) ...[
             SectionTitle('${g['nombre']}'),
             _Columnas(
-              min: 260,
+              min: 150,
               children: [
                 for (final a in _l(g['apartados']))
                   Box(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EcoSeccionScreen(k: '${a['k']}', nombre: '${a['nombre']}'))),
-                    child: _Fila(
-                      icon: _Dib('${a['img']}', w: 44, h: 44),
-                      title: '${a['nombre']}',
-                      sub: '${a['desc']}',
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (a['n'] != null) Text(fmtN(_i(a['n'])), style: const TextStyle(color: C.muted, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                          const SizedBox(width: 4),
-                          const Icon(LucideIcons.chevronRight, size: 18, color: C.muted),
-                        ],
-                      ),
+                    padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+                    onTap: () {
+                      final cat = const {'roles': 0, 'mercado': 1}[a['k']]; // lo que se compra, directo a la tienda
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => cat != null ? TiendaEcoScreen(cat: cat) : EcoSeccionScreen(k: '${a['k']}', nombre: '${a['nombre']}'),
+                        ),
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        _Dib('${a['img']}', w: 40, h: 40),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('${a['nombre']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, height: 1.2)),
+                              Text(
+                                '${a['desc']}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: C.muted, fontSize: 11.5, height: 1.25),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
               ],
@@ -185,7 +208,9 @@ class EcoSeccionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(nombre ?? 'Economía', style: const TextStyle(fontWeight: FontWeight.w800))),
+    appBar: AppBar(
+      title: Text(nombre ?? 'Economía', style: const TextStyle(fontWeight: FontWeight.w800)),
+    ),
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 900),
@@ -232,7 +257,10 @@ class _EcoBloques extends StatelessWidget {
         child: FilledButton.icon(onPressed: () => openUrl(context, '${b['url']}', external: true), icon: const Icon(LucideIcons.externalLink, size: 18), label: Text('${b['s']}')),
       ),
       'tarjetas' => _Columnas(min: 250, gap: 10, children: [for (final x in items) _tarjeta(context, x)]),
-      'lista' => Box(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), child: Column(children: [for (final x in items) _linea(context, x)])),
+      'lista' => Box(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Column(children: [for (final x in items) _linea(context, x)]),
+      ),
       'rejilla' => _Columnas(min: 104, children: [for (final x in items) _casilla(context, x)]),
       'etiquetas' => Wrap(
         spacing: 6,
@@ -241,11 +269,21 @@ class _EcoBloques extends StatelessWidget {
           for (final x in items)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-              decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(9), border: Border.all(color: C.line)),
+              decoration: BoxDecoration(
+                color: C.card,
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: C.line),
+              ),
               child: Text.rich(
                 TextSpan(
                   text: '${x['nombre']}',
-                  children: [if (x['nota'] != null) TextSpan(text: '  ${x['nota']}', style: const TextStyle(color: C.muted, fontSize: 12, fontWeight: FontWeight.w500))],
+                  children: [
+                    if (x['nota'] != null)
+                      TextSpan(
+                        text: '  ${x['nota']}',
+                        style: const TextStyle(color: C.muted, fontSize: 12, fontWeight: FontWeight.w500),
+                      ),
+                  ],
                 ),
                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
               ),
@@ -278,7 +316,9 @@ class _EcoBloques extends StatelessWidget {
                 Row(
                   children: [
                     if (x['mini'] != null) ...[_Dib('${x['mini']}', w: 26, h: 26), const SizedBox(width: 8)],
-                    Expanded(child: Text('${x['nombre']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                    Expanded(
+                      child: Text('${x['nombre']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    ),
                   ],
                 ),
                 if (x['desc'] != null) ...[const SizedBox(height: 4), Text('${x['desc']}', style: const TextStyle(color: C.muted, fontSize: 13.5, height: 1.4))],
@@ -288,7 +328,9 @@ class _EcoBloques extends StatelessWidget {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Expanded(child: Text(pie ?? '', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5))),
+                      Expanded(
+                        child: Text(pie ?? '', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                      ),
                       if (x['precio'] != null) _Precio(_i(x['precio'])),
                     ],
                   ),
@@ -326,13 +368,21 @@ class _EcoBloques extends StatelessWidget {
                 if (_l(x['imgs']).isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Wrap(spacing: 4, runSpacing: 4, children: [for (final m in _l(x['imgs'])) Tooltip(message: '${m['nombre']}', child: _Dib('${m['img']}', w: 34, h: 34))]),
+                    child: Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [for (final m in _l(x['imgs'])) Tooltip(message: '${m['nombre']}', child: _Dib('${m['img']}', w: 34, h: 34))],
+                    ),
                   ),
               ],
             ),
           ),
           if (x['precio'] != null) ...[const SizedBox(width: 8), _Precio(_i(x['precio']))],
-          if (x['copia'] != null) const Padding(padding: EdgeInsets.only(left: 8, top: 10), child: Icon(LucideIcons.copy, size: 16, color: C.muted)),
+          if (x['copia'] != null)
+            const Padding(
+              padding: EdgeInsets.only(left: 8, top: 10),
+              child: Icon(LucideIcons.copy, size: 16, color: C.muted),
+            ),
         ],
       ),
     );
@@ -352,7 +402,10 @@ class _EcoBloques extends StatelessWidget {
             alignment: Alignment.topLeft,
             maxWidth: s * 5,
             maxHeight: s * 5,
-            child: Transform.translate(offset: Offset(-s * (i % 5), -s * (i ~/ 5)), child: _Dib('${x['img']}', w: s * 5, h: s * 5, fit: BoxFit.fill)),
+            child: Transform.translate(
+              offset: Offset(-s * (i % 5), -s * (i ~/ 5)),
+              child: _Dib('${x['img']}', w: s * 5, h: s * 5, fit: BoxFit.fill),
+            ),
           ),
         ),
       );
@@ -362,7 +415,10 @@ class _EcoBloques extends StatelessWidget {
         width: s,
         height: s,
         alignment: Alignment.center,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(s * .2), border: Border.all(color: c, width: s * .08)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(s * .2),
+          border: Border.all(color: c, width: s * .08),
+        ),
         child: Cinabrio(size: s * .5),
       );
     }
@@ -370,16 +426,25 @@ class _EcoBloques extends StatelessWidget {
       return SizedBox(
         height: s,
         child: Center(
-          child: FittedBox(child: Text('Tu nombre', style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 15))),
+          child: FittedBox(
+            child: Text(
+              'Tu nombre',
+              style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 15),
+            ),
+          ),
         ),
       );
     }
-    if (x['img'] == null) return SizedBox(height: s, child: Icon(LucideIcons.award, size: s * .6, color: C.amber));
+    if (x['img'] == null)
+      return SizedBox(
+        height: s,
+        child: Icon(LucideIcons.award, size: s * .6, color: C.amber),
+      );
     return _Dib('${x['img']}', w: s, h: s);
   }
 
   Widget _casilla(BuildContext context, Map<String, dynamic> x) {
-    final mas = x['desc'] != null || x['receta'] != null;
+    final mas = x['desc'] != null || x['receta'] != null || x['comprar'] != null;
     return Box(
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
       onTap: mas ? () => _ficha(context, x) : null,
@@ -387,8 +452,19 @@ class _EcoBloques extends StatelessWidget {
         children: [
           _muestra(x, 56),
           const SizedBox(height: 6),
-          Text('${x['nombre']}', textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.25)),
-          if (x['nota'] != null) Text('${x['nota']}', textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 11.5)),
+          Text(
+            '${x['nombre']}',
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.25),
+          ),
+          if (x['nota'] != null)
+            Text(
+              '${x['nota']}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: C.muted, fontSize: 11.5),
+            ),
           if (x['precio'] != null) ...[const SizedBox(height: 4), FittedBox(fit: BoxFit.scaleDown, child: _Precio(_i(x['precio'])))],
         ],
       ),
@@ -406,7 +482,11 @@ class _EcoBloques extends StatelessWidget {
           children: [
             _muestra(x, 112),
             const SizedBox(height: 12),
-            Text('${x['nombre']}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+            Text(
+              '${x['nombre']}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19),
+            ),
             if (x['nota'] != null) Text('${x['nota']}', style: const TextStyle(color: C.muted)),
             if (x['desc'] != null) ...[const SizedBox(height: 8), Text(limpio('${x['desc']}'), textAlign: TextAlign.center, style: const TextStyle(height: 1.45))],
             if (x['precio'] != null) ...[const SizedBox(height: 10), _Precio(_i(x['precio']))],
@@ -415,6 +495,19 @@ class _EcoBloques extends StatelessWidget {
               const Text('Para fabricarlo', style: TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               for (final r in _textos(x['receta'])) Text(r, style: const TextStyle(color: C.muted, height: 1.5)),
+            ],
+            if (x['comprar'] != null) ...[
+              const SizedBox(height: 16),
+              EsperaBoton(
+                label: 'Comprar y ponérmelo',
+                icon: LucideIcons.shoppingBag,
+                onPressed: () async {
+                  final r = await _run(context, '/eco/tienda', {'accion': 'objeto', 'item': x['comprar']});
+                  if (r == null || !context.mounted) return;
+                  Navigator.pop(context);
+                  toast(context, 'Comprado: ${r['nombre']} por ${fmtN(_i(r['pagado']))}. Ya lo llevas puesto.');
+                },
+              ),
             ],
           ],
         ),
@@ -425,7 +518,10 @@ class _EcoBloques extends StatelessWidget {
   Widget _tabla(Map<String, dynamic> b) {
     Widget celda(String s, bool cab) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-      child: Text(s, style: TextStyle(fontSize: cab ? 12 : 13.5, color: cab ? C.muted : C.text, fontWeight: cab ? FontWeight.w600 : FontWeight.w700)),
+      child: Text(
+        s,
+        style: TextStyle(fontSize: cab ? 12 : 13.5, color: cab ? C.muted : C.text, fontWeight: cab ? FontWeight.w600 : FontWeight.w700),
+      ),
     );
     return Box(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -464,8 +560,14 @@ class _EcoBloques extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                FittedBox(fit: BoxFit.scaleDown, child: Text(_dec(_d(x['p']), 2), style: const TextStyle(fontWeight: FontWeight.w800))),
-                Text('${sube ? '+' : ''}${_dec(cam, 1)} %', style: TextStyle(color: col, fontSize: 12, fontWeight: FontWeight.w700)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(_dec(_d(x['p']), 2), style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+                Text(
+                  '${sube ? '+' : ''}${_dec(cam, 1)} %',
+                  style: TextStyle(color: col, fontSize: 12, fontWeight: FontWeight.w700),
+                ),
               ],
             ),
           ),
@@ -490,7 +592,14 @@ class _Linea extends CustomPainter {
       final x = size.width * i / (h.length - 1), y = size.height - 2 - (size.height - 4) * (b == 0 ? .5 : (v - a) / b);
       i == 0 ? p.moveTo(x, y) : p.lineTo(x, y);
     }
-    canvas.drawPath(p, Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 2..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
@@ -517,24 +626,17 @@ class _PestanasState extends State<_Pestanas> {
   );
 }
 
-/// Fila de opciones que se desliza, una elegida.
+/// Opciones en las líneas que hagan falta: se ven todas, sin deslizar.
 class _Chips extends StatelessWidget {
   const _Chips({required this.nombres, required this.sel, required this.onSel});
   final List<String> nombres;
   final int sel;
   final void Function(int) onSel;
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (final (i, n) in nombres.indexed)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: ChoiceChip(label: Text(n), selected: i == sel, showCheckmark: false, selectedColor: C.tintStrong, onSelected: (_) => onSel(i)),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [for (final (i, n) in nombres.indexed) ChoiceChip(label: Text(n), selected: i == sel, showCheckmark: false, selectedColor: C.tintStrong, onSelected: (_) => onSel(i))],
   );
 }
 
@@ -580,7 +682,10 @@ class _PliegueState extends State<_Pliegue> {
                 padding: const EdgeInsets.all(10),
                 child: Row(
                   children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(8), child: _Dib('${x['img']}', w: x['ancha'] == true ? 78 : 48, h: 48, fit: x['ancha'] == true ? BoxFit.cover : BoxFit.contain)),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: _Dib('${x['img']}', w: x['ancha'] == true ? 78 : 48, h: 48, fit: x['ancha'] == true ? BoxFit.cover : BoxFit.contain),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -608,7 +713,10 @@ class _PliegueState extends State<_Pliegue> {
                     else if (_error != null)
                       TextButton.icon(onPressed: _pide, icon: const Icon(LucideIcons.refreshCw, size: 16), label: Text('$_error Tocar para reintentar.'))
                     else if (x['trozo'] != null)
-                      const Padding(padding: EdgeInsets.all(18), child: Center(child: CircularProgressIndicator())),
+                      const Padding(
+                        padding: EdgeInsets.all(18),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
                   ],
                 ),
               ),
@@ -654,18 +762,28 @@ class TradeoScreen extends StatelessWidget {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: ActionChip(avatar: const Icon(LucideIcons.copy, size: 14, color: C.muted), label: Text('${d['code']}'), onPressed: () => _copia(context, '${d['code']}')),
+                  child: ActionChip(
+                    avatar: const Icon(LucideIcons.copy, size: 14, color: C.muted),
+                    label: Text('${d['code']}'),
+                    onPressed: () => _copia(context, '${d['code']}'),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text('Hecho el ${f.day}/${f.month}/${f.year} a las ${_hora(_i(d['at']))}.', style: const TextStyle(color: C.muted)),
                 const SizedBox(height: 14),
                 lado(_m(d['a'])),
-                const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Icon(LucideIcons.arrowUpDown, color: C.muted)),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Icon(LucideIcons.arrowUpDown, color: C.muted),
+                ),
                 lado(_m(d['b'])),
                 const SizedBox(height: 14),
                 const Box(
                   color: Color(0xFF0F2A1B),
-                  child: Text('Este recibo lo guarda Cinammon en el momento del tradeo y no se puede cambiar. Si alguien dice que fue distinto, este es el que vale.', style: TextStyle(color: Color(0xFFB7F0CC), height: 1.45)),
+                  child: Text(
+                    'Este recibo lo guarda Cinammon en el momento del tradeo y no se puede cambiar. Si alguien dice que fue distinto, este es el que vale.',
+                    style: TextStyle(color: Color(0xFFB7F0CC), height: 1.45),
+                  ),
                 ),
               ],
             );
@@ -722,35 +840,55 @@ class BabelMasScreen extends StatelessWidget {
     length: 5,
     initialIndex: tab,
     child: Scaffold(
-      appBar: AppBar(
-        title: const Text('La Torre de Babel'),
-        bottom: const TabBar(
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          tabs: [Tab(text: 'Zonas'), Tab(text: 'Plantas'), Tab(text: 'Ascenso'), Tab(text: 'Economía'), Tab(text: 'Reglas')],
-        ),
-      ),
-      body: Loader<Map<String, dynamic>>(
-        load: () => Api.i.get('/eco/babel'),
-        builder: (context, d, reload) => TabBarView(
-          children: [
-            _pagina('Diez zonas, diez guardianes', 'El último piso de cada zona lo defiende alguien. Los acertijos se complican cuanto más alto estamos.', _zonas(d)),
-            _pagina('Quién vive en cada planta', 'Es la torre de rangos, de 300 pisos. Subes con lo que tienes, tu experiencia y lo que aportas a la obra. En el 300 solo cabe quien va primero.', _plantas(context, d)),
-            _pagina('Prueba el ascenso', 'Son 30 pisos. En cada uno hay una piedra agrietada: si la pisas, lo pierdes todo. Cada cinco pisos, una puerta con un acertijo. Puedes plantarte antes de abrirla, pero no después.', [AscensoPrueba(_m(d['ascenso']))]),
-            _pagina('Cómo va la economía', 'Cuantos más cinabrios hay por persona, más sube el índice: la tienda se encarece y cambiar a cinetas cuesta más.', _economia(_m(d['economia']))),
-            _pagina('Las reglas', null, [
-              for (final e in reglas.entries) ...[
-                SectionTitle(e.key),
-                Box(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [for (final r in e.value) Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text('· $r', style: const TextStyle(height: 1.4)))],
+      appBar: AppBar(title: const Text('La Torre de Babel')),
+      body: Column(
+        children: [
+          const _MenuPestanas([
+            (LucideIcons.shield, 'Zonas'),
+            (LucideIcons.users, 'Plantas'),
+            (LucideIcons.arrowUpFromLine, 'Ascenso'),
+            (LucideIcons.chartLine, 'Economía'),
+            (LucideIcons.scale, 'Reglas'),
+          ], cols: 5),
+          Expanded(
+            child: Loader<Map<String, dynamic>>(
+              load: () => Api.i.get('/eco/babel'),
+              builder: (context, d, reload) => TabBarView(
+                children: [
+                  _pagina('Diez zonas, diez guardianes', 'El último piso de cada zona lo defiende alguien. Los acertijos se complican cuanto más alto estamos.', _zonas(d)),
+                  _pagina(
+                    'Quién vive en cada planta',
+                    'Es la torre de rangos, de 300 pisos. Subes con lo que tienes, tu experiencia y lo que aportas a la obra. En el 300 solo cabe quien va primero.',
+                    _plantas(context, d),
                   ),
-                ),
-              ],
-            ]),
-          ],
-        ),
+                  _pagina(
+                    'Prueba el ascenso',
+                    'Son 30 pisos. En cada uno hay una piedra agrietada: si la pisas, lo pierdes todo. Cada cinco pisos, una puerta con un acertijo. Puedes plantarte antes de abrirla, pero no después.',
+                    [AscensoPrueba(_m(d['ascenso']))],
+                  ),
+                  _pagina('Cómo va la economía', 'Cuantos más cinabrios hay por persona, más sube el índice: la tienda se encarece y cambiar a cinetas cuesta más.', _economia(_m(d['economia']))),
+                  _pagina('Las reglas', null, [
+                    for (final e in reglas.entries) ...[
+                      SectionTitle(e.key),
+                      Box(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final r in e.value)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 5),
+                                child: Text('· $r', style: const TextStyle(height: 1.4)),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -786,7 +924,10 @@ class BabelMasScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${z['nombre']}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: _colorHex(z['color']))),
+                      Text(
+                        '${z['nombre']}',
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: _colorHex(z['color'])),
+                      ),
                       Text('${z['guardian']}', style: const TextStyle(color: C.muted, fontSize: 13)),
                       if (z['sala'] != null) Text('${z['sala']}', style: const TextStyle(color: C.muted, fontSize: 12.5)),
                       Text(
@@ -814,7 +955,9 @@ class BabelMasScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text('${p['nombre']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))),
+                  Expanded(
+                    child: Text('${p['nombre']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                  ),
                   Text(p['desde'] == p['hasta'] ? 'Piso ${p['desde']}' : 'Pisos ${p['desde']} a ${p['hasta']}', style: const TextStyle(color: C.muted, fontSize: 12.5)),
                 ],
               ),
@@ -848,7 +991,10 @@ class BabelMasScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text(n, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20))),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(n, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20)),
+          ),
           Text(t, style: const TextStyle(color: C.muted, fontSize: 12.5)),
         ],
       ),
@@ -904,7 +1050,11 @@ class BabelMasScreen extends StatelessWidget {
             children: [
               const Text('1,00 es lo normal. Por debajo, trabajar paga más; por encima, menos.', style: TextStyle(color: C.muted, fontSize: 13)),
               const SizedBox(height: 12),
-              SizedBox(height: 90, width: double.infinity, child: CustomPaint(painter: _Linea([for (final x in h) _d(x['indice'])], C.pink))),
+              SizedBox(
+                height: 90,
+                width: double.infinity,
+                child: CustomPaint(painter: _Linea([for (final x in h) _d(x['indice'])], C.pink)),
+              ),
               const SizedBox(height: 6),
               _extremos('${dia(h.first)} · ${_dec(_d(h.first['indice']), 2)}', '${dia(h.last)} · ${_dec(_d(h.last['indice']), 2)}'),
             ],
@@ -1019,7 +1169,10 @@ class _AscensoPruebaState extends State<AscensoPrueba> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(_fin == null ? 'Llevas ${fmtN(_lleva)}' : (_lleva > 0 ? 'Te llevas ${fmtN(_lleva)}' : 'Te quedas sin nada'), style: const TextStyle(fontWeight: FontWeight.w800, color: C.amber)),
+                    child: Text(
+                      _fin == null ? 'Llevas ${fmtN(_lleva)}' : (_lleva > 0 ? 'Te llevas ${fmtN(_lleva)}' : 'Te quedas sin nada'),
+                      style: const TextStyle(fontWeight: FontWeight.w800, color: C.amber),
+                    ),
                   ),
                   FilledButton(onPressed: _fin != null ? _otra : (_piso == 0 || _puerta > 0 ? null : _planta), child: Text(_fin != null ? 'Jugar otra vez' : 'Plantarme')),
                 ],
@@ -1028,7 +1181,10 @@ class _AscensoPruebaState extends State<AscensoPrueba> {
           ),
         ),
         const SizedBox(height: 12),
-        const Text('El de verdad se juega en Discord con /babel ascender. Las piedras se fijan antes de empezar y al acabar puedes comprobar que no han cambiado.', style: TextStyle(color: C.muted, fontSize: 13, height: 1.4)),
+        const Text(
+          'El de verdad se juega en Discord con /babel ascender. Las piedras se fijan antes de empezar y al acabar puedes comprobar que no han cambiado.',
+          style: TextStyle(color: C.muted, fontSize: 13, height: 1.4),
+        ),
         const SectionTitle('Lo que paga cada piso'),
         _Columnas(
           min: 96,
@@ -1144,7 +1300,10 @@ class _Formato extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(vertical: 6),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(9)),
-                  child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Text(p.replaceAll(RegExp(r'^\n|\n$'), ''), style: const TextStyle(fontFamily: 'monospace', height: 1.4))),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Text(p.replaceAll(RegExp(r'^\n|\n$'), ''), style: const TextStyle(fontFamily: 'monospace', height: 1.4)),
+                  ),
                 )
               : Text(limpio(p), style: const TextStyle(fontWeight: FontWeight.w600, height: 1.4)),
     ],
@@ -1176,7 +1335,10 @@ Widget _etiquetas(List<(String, bool)> l) => Wrap(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(color: (bien ? C.green : const Color(0xFFEF4444)).withValues(alpha: .13), borderRadius: BorderRadius.circular(9)),
-        child: Text(t, style: TextStyle(color: bien ? const Color(0xFF8FE0A0) : const Color(0xFFFF9A9F), fontWeight: FontWeight.w600, fontSize: 12.5)),
+        child: Text(
+          t,
+          style: TextStyle(color: bien ? const Color(0xFF8FE0A0) : const Color(0xFFFF9A9F), fontWeight: FontWeight.w600, fontSize: 12.5),
+        ),
       ),
   ],
 );
@@ -1188,7 +1350,11 @@ Widget _progreso(Map<String, dynamic> p, Map<String, dynamic> g) {
   return Box(
     child: Column(
       children: [
-        _Fila(icon: const EcoIcon('o-babel', size: 40), title: _i(p['piso']) > 0 ? 'Piso ${p['piso']} de la torre de rangos' : 'Fuera de la torre de rangos', sub: '${p['puesto'] != null ? 'Puesto ${p['puesto']}. ' : ''}Has aportado ${fmtN(_i(st['aportado']))}.'),
+        _Fila(
+          icon: const EcoIcon('o-babel', size: 40),
+          title: _i(p['piso']) > 0 ? 'Piso ${p['piso']} de la torre de rangos' : 'Fuera de la torre de rangos',
+          sub: '${p['puesto'] != null ? 'Puesto ${p['puesto']}. ' : ''}Has aportado ${fmtN(_i(st['aportado']))}.',
+        ),
         _Fila(icon: const EcoIcon('o-monedas', size: 40), title: '${fmtN(_i(s['ganado']))} esta semana', sub: '${fmtN(_i(s['juego']))} en juegos. Cuenta para el ranking.'),
         _Fila(icon: const EcoIcon('o-trofeo', size: 40), title: '${fmtN(_i(p['logros']))} de ${fmtN(_i(p['logros_total']))} logros', sub: 'Se cobran solos al abrir la cartera.'),
         if (ma.isNotEmpty) _Fila(icon: EcoIcon(_foto(ma['tipo']), size: 40), title: '${ma['nombre']}', sub: '${ma['especie']} de nivel ${ma['nivel']}'),
@@ -1224,7 +1390,10 @@ Widget _pase(Map<String, dynamic> p) => Column(
                 for (final x in _l(p['proximos']))
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('Nivel ${x['nivel']}: ${fmtN(_i(x['n']))} cinabrios${x['objeto'] != null ? ' y ${x['objeto']}' : ''}${x['titulo'] != null ? ' y el título ${x['titulo']}' : ''}', style: const TextStyle(fontSize: 13.5)),
+                    child: Text(
+                      'Nivel ${x['nivel']}: ${fmtN(_i(x['n']))} cinabrios${x['objeto'] != null ? ' y ${x['objeto']}' : ''}${x['titulo'] != null ? ' y el título ${x['titulo']}' : ''}',
+                      style: const TextStyle(fontSize: 13.5),
+                    ),
                   ),
               ],
             ),
@@ -1243,7 +1412,9 @@ List<Widget> _mascotas(Map<String, dynamic> d) {
       children: [
         Row(
           children: [
-            Expanded(child: Text(n, style: const TextStyle(fontSize: 12.5, color: C.muted))),
+            Expanded(
+              child: Text(n, style: const TextStyle(fontSize: 12.5, color: C.muted)),
+            ),
             Text(t ?? '$v %', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           ],
         ),
@@ -1254,7 +1425,15 @@ List<Widget> _mascotas(Map<String, dynamic> d) {
   );
   final out = <Widget>[];
   if (m == null) {
-    out.add(Box(child: _Fila(icon: const EcoIcon('m-gato', size: 64), title: 'Todavía no tienes mascota', sub: 'Elige un huevo en Discord con /mascota: hay ${fmtN(_i(d['especies']))} especies y cada una te da una ventaja.')));
+    out.add(
+      Box(
+        child: _Fila(
+          icon: const EcoIcon('m-gato', size: 64),
+          title: 'Todavía no tienes mascota',
+          sub: 'Elige un huevo en Discord con /mascota: hay ${fmtN(_i(d['especies']))} especies y cada una te da una ventaja.',
+        ),
+      ),
+    );
   } else if (m['huevo'] != null) {
     final h = _m(m['huevo']);
     out.add(
@@ -1287,7 +1466,13 @@ List<Widget> _mascotas(Map<String, dynamic> d) {
             const SizedBox(height: 10),
             Text('${m['nombre']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 21)),
             Text(
-              ['${m['especie']}', if ('${m['pelaje'] ?? ''}'.isNotEmpty) '${m['pelaje']}', '${m['etapa']}', 'nivel ${m['nivel']}', if (_i(m['estrellas']) > 0) '${m['estrellas']} de ${m['max_estrellas']} estrellas'].join(' · '),
+              [
+                '${m['especie']}',
+                if ('${m['pelaje'] ?? ''}'.isNotEmpty) '${m['pelaje']}',
+                '${m['etapa']}',
+                'nivel ${m['nivel']}',
+                if (_i(m['estrellas']) > 0) '${m['estrellas']} de ${m['max_estrellas']} estrellas',
+              ].join(' · '),
               style: const TextStyle(color: C.muted),
             ),
             Text('Elemento ${m['elemento_nombre']} (gana a ${m['gana_a']})', style: const TextStyle(color: C.muted)),
@@ -1310,7 +1495,14 @@ List<Widget> _mascotas(Map<String, dynamic> d) {
             _Columnas(
               min: 120,
               children: [
-                for (final (n, x) in [('Ataque', st['ataque']), ('Defensa', st['defensa']), ('Resistencia', st['resistencia']), ('Caza', st['caza']), ('Combates', '${_i(m['ganados'])} ganados, ${_i(m['perdidos'])} perdidos'), ('Viajes', fmtN(_i(m['viajes'])))])
+                for (final (n, x) in [
+                  ('Ataque', st['ataque']),
+                  ('Defensa', st['defensa']),
+                  ('Resistencia', st['resistencia']),
+                  ('Caza', st['caza']),
+                  ('Combates', '${_i(m['ganados'])} ganados, ${_i(m['perdidos'])} perdidos'),
+                  ('Viajes', fmtN(_i(m['viajes']))),
+                ])
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(10)),
@@ -1343,7 +1535,13 @@ List<Widget> _mascotas(Map<String, dynamic> d) {
                   _Fila(
                     icon: EcoIcon(_foto(r['tipo']), size: 48),
                     title: '${r['nombre']}',
-                    sub: ['${r['especie']}', 'nivel ${r['nivel']}', if (_i(r['estrellas']) > 0) '${r['estrellas']} estrellas', 'energía ${r['energia']} %', if (r['viaje'] != null) 'de viaje'].join(' · '),
+                    sub: [
+                      '${r['especie']}',
+                      'nivel ${r['nivel']}',
+                      if (_i(r['estrellas']) > 0) '${r['estrellas']} estrellas',
+                      'energía ${r['energia']} %',
+                      if (r['viaje'] != null) 'de viaje',
+                    ].join(' · '),
                   ),
               ],
             ),
@@ -1365,7 +1563,9 @@ List<Widget> _tradeos(BuildContext context, List<Map<String, dynamic>> l) => [
   const Text('Cada tradeo que haces en Discord queda guardado con su recibo. Si alguien dice que fue distinto, el recibo es el que vale.', style: TextStyle(color: C.muted)),
   const SizedBox(height: 10),
   if (l.isEmpty)
-    const Box(child: Text('Todavía no has hecho ningún tradeo. En Discord: /inventario › Tradeo, o escribe tradeo @persona.', style: TextStyle(color: C.muted))),
+    const Box(
+      child: Text('Todavía no has hecho ningún tradeo. En Discord: /inventario › Tradeo, o escribe tradeo @persona.', style: TextStyle(color: C.muted)),
+    ),
   for (final t in l)
     Padding(
       padding: const EdgeInsets.only(bottom: 8),
