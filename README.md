@@ -15,6 +15,21 @@
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white">
 </p>
 
+<p align="center">
+  <img src="docs/capturas/ordenador-inicio.jpg" alt="La app en el ordenador" width="820">
+</p>
+
+<p align="center">
+  <img src="docs/capturas/inicio.jpg" alt="Inicio" width="15%">
+  <img src="docs/capturas/servidores.jpg" alt="Servidores" width="15%">
+  <img src="docs/capturas/consola.jpg" alt="Consola" width="15%">
+  <img src="docs/capturas/tickets.jpg" alt="Tickets" width="15%">
+  <img src="docs/capturas/economia.jpg" alt="Economía" width="15%">
+  <img src="docs/capturas/tienda.jpg" alt="Tienda" width="15%">
+</p>
+
+<p align="center"><sub>Inicio · Servidores · Consola · Tickets · Economía · Tienda (capturas con datos de ejemplo)</sub></p>
+
 ---
 
 ## Descargar
