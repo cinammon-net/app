@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api.dart';
 import '../i18n.dart';
 import '../ui.dart';
+import '../nieve.dart';
 import 'bots_otros.dart' show Volumen;
 import 'discord_ui.dart';
 import 'bots.dart' show fmt;
@@ -131,7 +132,7 @@ class _RadioScreenState extends State<RadioScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Radio')),
       body: x == null
-          ? Center(child: error == null ? CircularProgressIndicator(color: C.pink) : Text(error!, style: const TextStyle(color: C.muted)))
+          ? Center(child: error == null ? const Cargando() : Text(error!, style: const TextStyle(color: C.muted)))
           : RefreshIndicator(color: C.pink, onRefresh: load, child: _body(x)),
     );
   }
@@ -198,7 +199,7 @@ class _RadioScreenState extends State<RadioScreen> {
         if (todas.isEmpty)
           sinLista
               ? Row(children: [const Expanded(child: Text('No se han podido cargar las emisoras.', style: TextStyle(color: C.muted))), TextButton(onPressed: _lista, child: const Text('Reintentar'))])
-              : Center(child: CircularProgressIndicator(color: C.pink))
+              : Center(child: Cargando())
         else ...[
           Text('${fmt(todas.length)} emisoras de ${paises.length} países', style: const TextStyle(color: C.muted, fontSize: 12.5)),
           const SizedBox(height: 8),

@@ -12,6 +12,7 @@ import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Soy Cinammon en la app (2026-12-17): la página personal (soy.cinammon.net), su editor, las 1.486 plantillas y
 /// las páginas de otras personas (soy.cinammon.net/`nombre`) con pantallas propias. Datos: /api/app/v1/soy
@@ -360,7 +361,7 @@ class _Insignia extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
     message: name,
-    child: Container(
+    child: Nevado(radio: 99, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: color.withValues(alpha: .16), borderRadius: BorderRadius.circular(99), border: Border.all(color: color.withValues(alpha: .5))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -368,7 +369,7 @@ class _Insignia extends StatelessWidget {
         const SizedBox(width: 4),
         Text(name, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
       ]),
-    ),
+    )),
   );
 }
 
@@ -760,7 +761,7 @@ class _SoyScreenState extends State<SoyScreen> with SingleTickerProviderStateMix
       return Scaffold(
         appBar: AppBar(title: const Text('Soy Cinammon')),
         body: error == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: Cargando())
             : Center(
                 child: Padding(
                   padding: const EdgeInsets.all(28),
@@ -1872,7 +1873,7 @@ class _PlantillasState extends State<_Plantillas> with AutomaticKeepAliveClientM
                     itemBuilder: (_, i) {
                       if (i >= items.length) {
                         _next();
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(child: Cargando());
                       }
                       final o = items[i];
                       return _Percha(

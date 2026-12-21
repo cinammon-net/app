@@ -5,6 +5,7 @@ import '../nombres.dart';
 import '../ui.dart';
 import 'discord_ui.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Mensajes de ticket con lo mismo que la web de tickets (2026-12-17, «que se vean igual en la web y en la app,
 /// pero con el diseño de la app»): foto con marco de Discord, nombre con el color de su rol, insignia del servidor,
@@ -319,7 +320,7 @@ class TicketMessage extends StatelessWidget {
                       bottom: 40,
                       child: ClipRRect(
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                        child: banner != null ? Image.network(banner, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: accent)) : Container(color: accent),
+                        child: Stack(fit: StackFit.expand, children: [banner != null ? Image.network(banner, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: accent)) : Container(color: accent), if (banner != null) const NieveBanner()]),
                       ),
                     ),
                     Positioned(

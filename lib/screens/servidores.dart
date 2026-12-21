@@ -12,6 +12,7 @@ import '../ui.dart';
 import 'secciones.dart';
 import 'consola.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Panel de servidores dentro de la app (1.0.9, fase 1 de «toda la web como una app»): lista, consola con
 /// encendido y comandos, archivos con editor y gráficas de uso. Todo por /api/app/v1/servers.
@@ -472,7 +473,7 @@ class _ServerCardState extends State<_ServerCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (fondo != null) Image.network('$fondo', height: 92, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+            if (fondo != null) Stack(children: [Image.network('$fondo', height: 92, width: double.infinity, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink()), const Positioned.fill(child: NieveBanner())]),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -973,7 +974,7 @@ class _EditorState extends State<_Editor> {
       ],
     ),
     body: loading
-        ? const Center(child: CircularProgressIndicator())
+        ? const Center(child: Cargando())
         : error != null
         ? Center(
             child: Padding(

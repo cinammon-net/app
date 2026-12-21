@@ -10,6 +10,7 @@ import '../ui.dart';
 import 'ajustes.dart';
 import 'tiendas_extra.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// minecraft.cinammon.net en la app (2026-12-17): portada (estado, dirección, novedades, Crónicas, minijuegos,
 /// parejas, cómo entrar, rangos), Mi cuenta (código, portal del amanecer, panel del jugador) y La Obra.
@@ -685,7 +686,7 @@ class _MinecraftCuentaScreenState extends State<MinecraftCuentaScreen> {
     final x = d;
     Widget body;
     if (x == null && error == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Center(child: Cargando());
     } else if (x == null) {
       body = Center(
         child: Padding(

@@ -11,6 +11,7 @@ import 'ajustes.dart';
 import 'herramientas.dart';
 import 'pagar.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Cuenta: perfil, insignias, carnet, ajustes y cerrar sesión.
 class CuentaScreen extends StatelessWidget {
@@ -54,14 +55,17 @@ class CuentaScreen extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         for (final r in roles.take(8))
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: C.pink.withValues(alpha: .14),
-                              borderRadius: BorderRadius.circular(99),
-                              border: Border.all(color: C.pink.withValues(alpha: .35)),
+                          Nevado(
+                            radio: 99,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: C.pink.withValues(alpha: .14),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(color: C.pink.withValues(alpha: .35)),
+                              ),
+                              child: Text(r, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                             ),
-                            child: Text(r, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                           ),
                       ],
                     ),

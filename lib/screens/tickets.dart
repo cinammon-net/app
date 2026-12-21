@@ -10,6 +10,7 @@ import '../ui.dart';
 import 'discord_ui.dart';
 import 'ticket_msg.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Tickets: lista, chat de cada ticket y abrir uno nuevo.
 class TicketsScreen extends StatefulWidget {
@@ -410,7 +411,7 @@ class _TicketChatState extends State<TicketChat> {
                     child: Text(error!, style: const TextStyle(color: C.muted)),
                   )
                 : ticket == null
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: Cargando())
                 : ListView(
                     controller: scroll,
                     padding: const EdgeInsets.all(14),

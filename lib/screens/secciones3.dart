@@ -9,6 +9,7 @@ import '../api.dart';
 import '../ui.dart';
 import 'secciones.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Secciones que solo salen en algunos servidores, igual que en la web (2026-12-17): Jugadores y Ajustes del juego
 /// (Minecraft), Plugins y mods, Aplicaciones, lo de GTA (MTA / SA-MP / FiveM / RageMP), WhatsApp y Publicidad.
@@ -495,7 +496,7 @@ class _BuscarState extends State<_Buscar> {
       ),
     ),
     body: hits == null
-        ? const Center(child: CircularProgressIndicator())
+        ? const Center(child: Cargando())
         : lista([
             if (error != null) vacio(LucideIcons.cloudOff, error!),
             for (final h in hits!)
@@ -895,7 +896,7 @@ class _WhatsappSeccionState extends State<WhatsappSeccion> {
     return Scaffold(
       appBar: AppBar(title: const Text('WhatsApp', style: TextStyle(fontWeight: FontWeight.w800))),
       body: x == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: Cargando())
           : lista([
               Box(
                 child: Row(

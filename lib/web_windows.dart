@@ -7,6 +7,7 @@ import 'package:webview_windows/webview_windows.dart';
 
 import 'ui.dart';
 import 'i18n.dart';
+import 'nieve.dart';
 
 /// Las webs de Cinammon dentro de la app en Windows (1.0.7): webview_flutter no funciona en Windows, así que aquí
 /// se usa WebView2, el visor de Microsoft que viene con Windows 10 y 11. Si no lo tiene, se abre en el navegador.
@@ -89,7 +90,7 @@ class _WinWebPageState extends State<WinWebPage> {
             ],
             bottom: loading ? PreferredSize(preferredSize: const Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2, color: C.pink, backgroundColor: Colors.transparent)) : null,
           ),
-          body: ready ? Webview(web) : Center(child: CircularProgressIndicator(color: C.pink)),
+          body: ready ? Webview(web) : Center(child: Cargando()),
         ),
       );
 }

@@ -9,6 +9,7 @@ import 'bots.dart';
 import 'discord_ui.dart';
 import 'radio.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Los otros bots en la app (1.3.0, 2026-12-17): Cinammon Music, Live y Security en cada servidor (como el dashboard
 /// de bot.cinammon.net) y sus webs: musica., live., security. y shards.cinammon.net.
@@ -955,7 +956,7 @@ class _MusicaScreenState extends State<MusicaScreen> {
       appBar: AppBar(title: const Text('Música')),
       body: data == null
           ? Center(
-              child: error == null ? CircularProgressIndicator(color: C.pink) : Text(error!, style: const TextStyle(color: C.muted)),
+              child: error == null ? const Cargando() : Text(error!, style: const TextStyle(color: C.muted)),
             )
           : RefreshIndicator(
               color: C.pink,

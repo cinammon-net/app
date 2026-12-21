@@ -10,6 +10,7 @@ import '../api.dart';
 import '../ui.dart';
 import 'pagar.dart' show fechaCorta;
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Ajustes de la cuenta con pantallas propias (1.1.3): perfil, seguridad, Discord y carnet.
 /// Las mismas reglas que panel.cinammon.net/settings (nombre permitido, correo único, contraseña segura…).
@@ -757,6 +758,7 @@ class _Tarjeta extends StatelessWidget {
               child: Image.network(banner!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
             ),
           ),
+        if (banner != null) const Positioned.fill(child: NieveBanner()),
         Padding(padding: const EdgeInsets.all(18), child: child),
       ],
     ),

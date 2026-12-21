@@ -10,6 +10,7 @@ import '../ui.dart';
 import 'ayuda.dart';
 import 'tickets.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Herramientas de la cuenta (1.5.0, 2026-12-17): Mis correos, Contraseñas guardadas, Crear web con IA y el
 /// Laboratorio beta con pantallas propias en vez de la web. Datos: /api/app/v1/{correos,claves,crear-web,beta}
@@ -908,7 +909,7 @@ class _CrearWebSitioScreenState extends State<CrearWebSitioScreen> {
         ],
       ),
       body: s == null
-          ? Center(child: error == null ? const CircularProgressIndicator() : Text(error!, style: const TextStyle(color: C.muted)))
+          ? Center(child: error == null ? const Cargando() : Text(error!, style: const TextStyle(color: C.muted)))
           : Column(children: [
               Expanded(
                 child: ListView(

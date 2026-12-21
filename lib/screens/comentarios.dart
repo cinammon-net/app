@@ -10,6 +10,7 @@ import '../i18n.dart';
 import '../ui.dart';
 import 'discord_ui.dart';
 import 'ticket_msg.dart';
+import '../nieve.dart';
 
 /// Comentarios de una sugerencia o de un fallo tuyo (1.8.5, «que en las sugerencias y eso se pueda escribir en ellas»):
 /// el mismo hilo de Discord, leído y escrito desde la app. [ruta]: '/sugerencias/19' o '/ayuda/fallos/14'.
@@ -118,7 +119,7 @@ class _ComentariosScreenState extends State<ComentariosScreen> {
                 ],
                 const SectionTitle('Comentarios'),
                 if (!cargado)
-                  const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
+                  const Padding(padding: EdgeInsets.all(16), child: Center(child: Cargando()))
                 else if (falla && msgs.isEmpty)
                   const Text('Ahora mismo no se pueden cargar los comentarios.', style: TextStyle(color: C.muted))
                 else if (msgs.isEmpty)

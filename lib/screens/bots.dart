@@ -13,6 +13,7 @@ import 'comandos_propios.dart';
 import 'discord_ui.dart';
 import 'plantillas.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Los bots en la app (1.3.0, 2026-12-17): lo de bot.cinammon.net (portada, comandos y el dashboard de tus servidores)
 /// con pantallas propias. API: /api/app/v1/bot (AppBotController en el panel), que habla con el bot como la web.
@@ -729,7 +730,7 @@ class _Resumen extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             child: AspectRatio(
               aspectRatio: 3.2,
-              child: Image.network(banner, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
+              child: Stack(fit: StackFit.expand, children: [Image.network(banner, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()), const NieveBanner()]),
             ),
           ),
         const SizedBox(height: 10),

@@ -9,6 +9,7 @@ import '../api.dart';
 import '../ui.dart';
 import 'servidores.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Patrocinio y Publicidad con pantallas propias (1.1.2): servidor a cambio de promoción. Portada con los
 /// paquetes, la solicitud, y Mi patrocinio / Mi publicidad con el enlace, los textos, las capturas semanales y el nivel.
@@ -142,7 +143,7 @@ Future<bool> _subirCaptura(BuildContext context, String path, Map<String, String
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const Center(child: Cargando()),
   );
   try {
     final r = await Api.i.multipart(path, fields, fileField: 'proof', files: [File(x.path)]);

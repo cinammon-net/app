@@ -715,7 +715,7 @@ class _PliegueState extends State<_Pliegue> {
                     else if (x['trozo'] != null)
                       const Padding(
                         padding: EdgeInsets.all(18),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(child: Cargando()),
                       ),
                   ],
                 ),

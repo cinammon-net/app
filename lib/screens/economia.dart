@@ -9,6 +9,7 @@ import '../api.dart';
 import '../nombres.dart';
 import '../ui.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 part 'economia_guia.dart';
 part 'economia_tienda.dart';
@@ -1382,7 +1383,7 @@ class _AcertijoScreenState extends State<AcertijoScreen> {
                 else if (a == null)
                   const Padding(
                     padding: EdgeInsets.all(40),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: Cargando()),
                   )
                 else ...[
                   Row(

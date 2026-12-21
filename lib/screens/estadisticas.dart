@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 import '../api.dart';
 import '../i18n.dart';
 import '../ui.dart';
+import '../nieve.dart';
 
 /// Estadísticas de Inicio (1.8.7): el servidor manda los grupos que le tocan al rol y aquí se dibujan.
 class PanelEstadisticas extends StatefulWidget {
@@ -122,7 +123,7 @@ class _PanelEstadisticasState extends State<PanelEstadisticas> {
           ),
         ],
         if (d == null && widget.mios.isNotEmpty) ...[const SectionTitle('Lo tuyo'), _rejilla(widget.mios)],
-        if (d == null && cargando) Padding(padding: const EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: C.pink))),
+        if (d == null && cargando) Padding(padding: const EdgeInsets.all(40), child: Center(child: Cargando())),
         for (final (i, g) in grupos.indexed) ...[
           SectionTitle('${g['titulo']}'),
           _rejilla([

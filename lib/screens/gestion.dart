@@ -15,6 +15,7 @@ import 'ayuda.dart' as ayuda;
 import 'servidores.dart';
 import 'tickets.dart';
 import '../i18n.dart';
+import '../nieve.dart';
 
 /// Gestión: lo del equipo de Cinammon dentro de la app, según el rol (2026-12-15).
 /// Owner y Admin: pedidos y pagos, usuarios, tickets, reportes, estado, staff y equipo.
@@ -1355,7 +1356,7 @@ class _ReporteScreenState extends State<ReporteScreen> {
                 _seccion(
                   where == 'discord' ? 'Conversación en el hilo de Discord' : 'Conversación del equipo',
                   !cargado
-                      ? const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
+                      ? const Padding(padding: EdgeInsets.all(16), child: Center(child: Cargando()))
                       : msgs.isEmpty
                           ? Text(
                               where == 'discord' ? 'Aún no hay mensajes en el hilo.' : 'Aún no hay notas. Lo que escribas aquí solo lo ve el equipo.',

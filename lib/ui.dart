@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
+import 'nieve.dart';
 import 'nombres.dart';
 import 'web.dart';
 import 'web_windows.dart';
@@ -90,10 +91,10 @@ ThemeData cinTheme() {
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: C.pink, width: 1.4)),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(backgroundColor: C.pink, foregroundColor: Colors.white, minimumSize: const Size(0, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 15)),
+      style: FilledButton.styleFrom(backgroundColor: C.pink, foregroundColor: Colors.white, minimumSize: const Size(0, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 15), backgroundBuilder: nieveBoton(12)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(foregroundColor: C.text, backgroundColor: C.card, minimumSize: const Size(0, 46), side: const BorderSide(color: C.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 14.5)),
+      style: OutlinedButton.styleFrom(foregroundColor: C.text, backgroundColor: C.card, minimumSize: const Size(0, 46), side: const BorderSide(color: C.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 14.5), backgroundBuilder: nieveBoton(12)),
     ),
   );
 }
@@ -162,7 +163,7 @@ class _LoaderState<T> extends State<Loader<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (busy && data == null) return const Center(child: CircularProgressIndicator());
+    if (busy && data == null) return const Center(child: Cargando());
     if (data == null) {
       return Center(
         child: Padding(
@@ -339,6 +340,7 @@ class Portada extends StatelessWidget {
                 const DecoratedBox(
                   decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0x990C0814)])),
                 ),
+                const NieveBanner(),
               ]),
             ),
           ),
@@ -368,10 +370,13 @@ class Portada extends StatelessWidget {
             padding: const EdgeInsets.only(left: 18, top: 14),
             child: Wrap(spacing: 6, runSpacing: 6, children: [
               for (final r in roles)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: C.tint, borderRadius: BorderRadius.circular(99), border: Border.all(color: C.pink.withValues(alpha: .35))),
-                  child: Text(r, style: TextStyle(color: C.pink, fontWeight: FontWeight.w700, fontSize: 12)),
+                Nevado(
+                  radio: 99,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: C.tint, borderRadius: BorderRadius.circular(99), border: Border.all(color: C.pink.withValues(alpha: .35))),
+                    child: Text(r, style: TextStyle(color: C.pink, fontWeight: FontWeight.w700, fontSize: 12)),
+                  ),
                 ),
             ]),
           )
