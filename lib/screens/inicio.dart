@@ -165,6 +165,11 @@ class InicioScreen extends StatelessWidget {
                     Navigator.pop(c);
                     openStore(context, 'renewals');
                   },
+                  // Anuncios del equipo (2026-12-21): abren su enlace, p. ej. las noticias de cinammon.net/posts
+                  'news' when a['url'] is String => () {
+                    Navigator.pop(c);
+                    openUrl(context, a['url'] as String, title: tr('Noticias'));
+                  },
                   _ => null,
                 },
               ),
@@ -177,11 +182,13 @@ class InicioScreen extends StatelessWidget {
   static IconData _icon(String k) => switch (k) {
     'ticket' => LucideIcons.messagesSquare,
     'renewal' => LucideIcons.calendarSync,
+    'news' => LucideIcons.newspaper,
     _ => LucideIcons.wrench,
   };
   static Color _color(String k) => switch (k) {
     'ticket' => C.pink,
     'renewal' => C.amber,
+    'news' => C.pink,
     _ => C.cyan,
   };
 }
